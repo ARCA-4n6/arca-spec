@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/timestamp-encodings.schema.json",
+  "title": "ARCA 0.1 timestamp encoding registry",
+  "version": "0.1.0",
+  "description": "Schema of timestamp-encodings.json, the registered list of values for timestamp.encoding (spec section 6.3) [Proposal]. $defs/registered_name lists the registered names for use by other schemas or tools.",
+  "type": "object",
+  "required": ["format_version", "encodings"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "format_version": {"const": "0.1"},
+    "status": {"enum": ["proposal", "confirmed"]},
+    "description": {"type": "string"},
+    "encodings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "description", "raw_type", "epoch", "unit", "example"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "description": {"type": "string", "minLength": 1},
+          "raw_type": {"enum": ["number", "string"]},
+          "epoch": {"anyOf": [{"$ref": "common.schema.json#/$defs/utc_datetime"}, {"type": "null"}]},
+          "unit": {"enum": ["s", "ms", "us", "ns", "100ns", null]},
+          "example": {
+            "type": "object",
+            "required": ["raw", "utc"],
+            "properties": {
+              "raw": {"type": ["string", "number"]},
+              "utc": {"$ref": "common.schema.json#/$defs/utc_datetime"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "registered_name": {
+      "enum": [
+        "unix_seconds",
+        "unix_milliseconds",
+        "unix_microseconds",
+        "unix_nanoseconds",
+        "apple_cocoa_seconds",
+        "apple_cocoa_nanoseconds",
+        "windows_filetime",
+        "webkit_microseconds",
+        "iso8601",
+        "text"
+      ]
+    }
+  }
+}

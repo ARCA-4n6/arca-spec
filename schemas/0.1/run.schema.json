@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/run.schema.json",
+  "title": "ARCA 0.1 run.json (container entry)",
+  "version": "0.1.0",
+  "description": "The run's manifest entry as stored in run.json inside each container segment (spec section 4): the entry without container hashes. Because entry_hash covers the containers, run.json carries neither 'containers' nor 'entry_hash'. $defs/core holds the fields shared with the manifest run entry.",
+  "$defs": {
+    "core": {
+      "type": "object",
+      "properties": {
+        "run_id": {"$ref": "common.schema.json#/$defs/uuid"},
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "Kind of run, e.g. import. The value list is not yet defined by the spec."
+        },
+        "plugin": {"$ref": "common.schema.json#/$defs/name_version"},
+        "tool": {
+          "anyOf": [{"$ref": "common.schema.json#/$defs/name_version"}, {"type": "null"}],
+          "description": "Tool that produced the input, as reported by the input; null if there is none (e.g. a worker run)"
+        },
+        "host": {"$ref": "common.schema.json#/$defs/name_version"},
+        "started_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
+        "finished_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
+        "operator": {"type": ["string", "null"]},
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "size", "sha256"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "size": {"type": "integer", "minimum": 0},
+              "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+              "md5": {"anyOf": [{"$ref": "common.schema.json#/$defs/md5"}, {"type": "null"}], "description": "Only when supplied, for comparison with tool reports"},
+              "sha1": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha1"}, {"type": "null"}], "description": "Only when supplied, for comparison with tool reports"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "counts": {
+          "type": "object",
+          "required": ["records", "files", "rejected"],
+          "properties": {
+            "records": {"type": "integer", "minimum": 0},
+            "files": {"type": "integer", "minimum": 0},
+            "derivations": {"type": "integer", "minimum": 0},
+            "rejected": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "prev_hash": {
+          "anyOf": [{"$ref": "common.schema.json#/$defs/sha256"}, {"type": "null"}],
+          "description": "entry_hash of the previous run in the manifest; null for the first run"
+        }
+      }
+    }
+  },
+  "allOf": [{"$ref": "#/$defs/core"}],
+  "required": ["run_id", "kind", "plugin", "tool", "host", "inputs", "counts"],
+  "unevaluatedProperties": false
+}

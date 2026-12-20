@@ -150,6 +150,8 @@ Every record MUST have a type, provenance and `raw`. Further required fields are
 
 Type-specific fields live in `attrs`, defined by one JSON Schema per type. Producers MAY add fields under a namespace `x-<producer>.<field>`; readers keep and index them without interpreting them. Every mapping of a tool field to a core field MUST be documented by the producer, because fields such as “deleted”, “read” or “direction” are not defined identically across tools.
 
+The field reference [`fields.md`](fields.md) lists every field of every schema, which fields are required, which values are allowed, and the version of each schema. It is generated from the JSON Schemas in `schemas/0.1/`.
+
 ### 5.3 SQLite settings
 
 - Closed packages SHOULD be opened with `mode=ro`, and with `immutable=1` on read-only or network media **\[Proposal\]**.
@@ -164,7 +166,7 @@ One message in any messaging service or e-mail. One record per message, not per 
 
 | Field | Values | Meaning |
 | --- | --- | --- |
-| `times[].role` | `sent`, `received`, `read`, `delivered`, `played`, `edited`, `deleted`, `expires`, or `x-...` | Which moment the timestamp describes |
+| `times[].role` | `message`, `sent`, `received`, `read`, `delivered`, `played`, `edited`, `deleted`, `expires`, or `x-...` | Which moment the timestamp describes. `message` = the time the tool shows for the message without saying which moment it is; a producer MUST NOT turn it into `sent` or `received` by guessing |
 | `parties[].role` | `from`, `to`, `cc`, `bcc`, `mentioned`, or `x-...` | Role of the identifier in this message |
 | `parties[].kind` | `phone`, `email`, `user_id`, `handle`, `name`, `other` | What the value is |
 | `parties[].is_self` | true, false, null | The identifier belongs to the device owner or account owner; null = unknown |
@@ -185,13 +187,13 @@ One message in any messaging service or e-mail. One record per message, not per 
 
 All `attrs` beyond these MUST use the `x-<producer>.<field>` namespace. Values that the source does not state stay null; a producer MUST NOT infer `direction`, `is_self` or `deleted` without saying so in its mapping documentation.
 
-**Mapping from the LEAPP conversation view** (`data_views.conversation` in `_lava_data.lava`, verified against iLEAPP and ALEAPP code, 2026-12-20):
+**Example mapping (informative, not normative): LEAPP conversation view** (`data_views.conversation` in `_lava_data.lava`, verified against iLEAPP and ALEAPP code, 2026-12-20). It shows that the `message` type covers every role of the view; it is a valid mapping, but importers may refine it per artifact (e.g. take read/delivered times from `raw`).
 
 | LEAPP role | ARCA |
 | --- | --- |
 | `textColumn` | `text` |
-| `timeColumn` | `times[]` with role `sent` (outgoing) or `received` (incoming) |
-| `directionColumn` = `directionSentValue` | `attrs.direction` = `outgoing`, else `incoming` |
+| `timeColumn` | `times[]` with role `message` (the view does not say which moment it is) |
+| `directionColumn` = `directionSentValue` | `attrs.direction` = `outgoing`, else `incoming`; no `directionColumn` in the view: `unknown` |
 | `senderColumn` | party `from` (incoming) |
 | `sentMessageLabelColumn` or `sentMessageStaticLabel` | party `from` with `is_self` = true (outgoing) |
 | `conversationDiscriminatorColumn` | `attrs.thread.id` |

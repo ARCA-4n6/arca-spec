@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/manifest.schema.json",
+  "title": "ARCA 0.1 manifest.json",
+  "version": "0.1.0",
+  "description": "Package identity, runs and the hashes needed to verify them (spec section 3). Runs form a hash chain: entry_hash = SHA-256 over the run entry without entry_hash, serialized as canonical JSON (RFC 8785) [Proposal]; prev_hash = entry_hash of the previous run, null for the first.",
+  "type": "object",
+  "required": ["format", "format_version", "package_id", "title", "created_utc", "origin", "runs", "signatures"],
+  "properties": {
+    "format": {"const": "arca"},
+    "format_version": {"const": "0.1"},
+    "package_id": {"$ref": "common.schema.json#/$defs/uuid"},
+    "title": {"type": "string"},
+    "created_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
+    "origin": {
+      "description": "For a package derived from another (e.g. a released subset): the source package_id and its latest entry_hash",
+      "anyOf": [
+        {
+          "type": "object",
+          "required": ["package_id", "entry_hash"],
+          "properties": {
+            "package_id": {"$ref": "common.schema.json#/$defs/uuid"},
+            "entry_hash": {"$ref": "common.schema.json#/$defs/sha256"}
+          },
+          "additionalProperties": false
+        },
+        {"type": "null"}
+      ]
+    },
+    "runs": {"type": "array", "items": {"$ref": "#/$defs/run_entry"}},
+    "signatures": {
+      "description": "Detached signatures over the latest entry_hash, algorithm and key identifier per entry [Proposal]. Field names are not yet defined by the spec.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["algorithm", "key_id"],
+        "properties": {
+          "algorithm": {"type": "string", "minLength": 1},
+          "key_id": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "run_entry": {
+      "allOf": [{"$ref": "run.schema.json#/$defs/core"}],
+      "type": "object",
+      "required": ["run_id", "kind", "plugin", "tool", "host", "started_utc", "finished_utc", "operator", "inputs", "containers", "counts", "prev_hash", "entry_hash"],
+      "properties": {
+        "containers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "size", "sha256"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^containers/r-[0-9a-f-]+-[0-9]{3}\\.zip$",
+                "description": "Segment path relative to the package root"
+              },
+              "size": {"type": "integer", "minimum": 0},
+              "sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "entry_hash": {"$ref": "common.schema.json#/$defs/sha256"}
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

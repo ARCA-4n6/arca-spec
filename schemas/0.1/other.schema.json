@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/other.schema.json",
+  "title": "ARCA 0.1 record type: other",
+  "version": "0.1.0",
+  "description": "A record without a better type, e.g. a table row the importer does not map, as delivered by a plugin in records.jsonl.",
+  "allOf": [{"$ref": "common.schema.json#/$defs/record_base"}],
+  "type": "object",
+  "properties": {
+    "type": {"const": "other"},
+    "attrs": {"type": "object"}
+  }
+}

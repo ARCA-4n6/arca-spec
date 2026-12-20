@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arca.example/0.1/message.schema.json",
   "title": "ARCA 0.1 record type: message",
+  "version": "0.1.0",
   "description": "A single message in any messaging service or e-mail, as delivered by a plugin in records.jsonl.",
   "allOf": [
     {
@@ -53,6 +54,7 @@
             "anyOf": [
               {
                 "enum": [
+                  "message",
                   "sent",
                   "received",
                   "read",

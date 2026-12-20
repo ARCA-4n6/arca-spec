@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0
+# Keeps spec/fields.md in sync with the JSON Schemas.
+# Push to main: regenerate the file and commit it if it changed.
+# Pull request: fail if the file is out of date.
+name: Field reference
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "schemas/**"
+      - "tools/gen_field_docs.py"
+      - "spec/fields.md"
+  pull_request:
+    paths:
+      - "schemas/**"
+      - "tools/gen_field_docs.py"
+      - "spec/fields.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: field-reference-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate field reference
+        run: python3 tools/gen_field_docs.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- spec/fields.md; then
+            echo "spec/fields.md is up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spec/fields.md
+          git commit -m "Regenerate field reference from schemas"
+          git push
+
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check field reference is up to date
+        run: python3 tools/gen_field_docs.py --check

@@ -66,7 +66,9 @@ for cat, arts in meta["artifacts"].items():
             if conv:
                 # Generic path: the LEAPP conversation view names which column plays which role.
                 col = lambda key: row[conv[key]] if conv.get(key) in row.keys() else None
-                sent = conv.get("directionColumn") in row.keys() and str(col("directionColumn")) == str(conv.get("directionSentValue"))
+                has_dir = conv.get("directionColumn") in row.keys()
+                sent = has_dir and str(col("directionColumn")) == str(conv.get("directionSentValue"))
+                direction = ("outgoing" if sent else "incoming") if has_dir else "unknown"
                 parties = []
                 if sent:
                     own = col("sentMessageLabelColumn") or conv.get("sentMessageStaticLabel")
@@ -80,12 +82,12 @@ for cat, arts in meta["artifacts"].items():
                     if re.fullmatch(r"\+?[\d\s()./-]{5,}", v): return "phone"
                     return "handle"
                 rec = {"type": "message",
-                       "times": [tstamp("sent" if sent else "received", row[tcol])] if tcol in row.keys() and row[tcol] not in (None, "") else [],
+                       "times": [tstamp("message", row[tcol])] if tcol in row.keys() and row[tcol] not in (None, "") else [],
                        "parties": [{"role": r, "kind": kind_of(v), "value": str(v),
                                     "value_norm": norm_phone(str(v)) if kind_of(v) == "phone" else str(v).lower(), "is_self": me}
                                    for r, v, me in parties],
                        "text": col("textColumn"),
-                       "attrs": {"direction": "outgoing" if sent else "incoming",
+                       "attrs": {"direction": direction,
                                  "thread": {"id": str(col("conversationDiscriminatorColumn")), "label": col("conversationLabelColumn"), "is_group": None},
                                  "source_artifact": art["name"]}}
                 refs = col("mediaColumn")

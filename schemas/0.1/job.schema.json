@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/job.schema.json",
+  "title": "ARCA 0.1 job file (job.json)",
+  "version": "0.1.0",
+  "description": "The job the host hands to a plugin: <entrypoint> run --job <path>/job.json (spec section 8.3).",
+  "type": "object",
+  "required": ["arca", "job_id", "kind", "inputs", "params", "output_dir", "temp_dir"],
+  "properties": {
+    "arca": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "job_id": {"$ref": "common.schema.json#/$defs/uuid"},
+    "kind": {"enum": ["preprocess", "importer", "mapping", "worker", "exporter"]},
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "size"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+          "size": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": false
+      }
+    },
+    "params": {"type": "object"},
+    "device": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": ["device_id"],
+          "properties": {
+            "device_id": {"type": "string", "minLength": 1},
+            "label": {"type": ["string", "null"]}
+          },
+          "additionalProperties": false
+        },
+        {"type": "null"}
+      ]
+    },
+    "output_dir": {"type": "string", "minLength": 1},
+    "temp_dir": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}

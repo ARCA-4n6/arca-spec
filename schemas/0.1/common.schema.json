@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arca.example/0.1/common.schema.json",
   "title": "ARCA 0.1 common definitions",
+  "version": "0.1.0",
   "$defs": {
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "timestamp": {
@@ -49,6 +50,69 @@
         "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}},
         "attrs": {"type": "object"},
         "raw": {"type": "object"}
+      }
+    },
+    "md5": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "sha1": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "uuid": {
+      "description": "Lowercase UUID in canonical form. Spec section 3: UUIDv7 [Proposal]; any version is accepted here.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "utc_datetime": {
+      "description": "RFC 3339 date-time in UTC with the suffix Z.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "record_id": {
+      "description": "Spec section 6.2: first 32 hex characters of SHA-256 over source_sha256 \\x00 locator \\x00 type [Proposal].",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "x_name": {
+      "description": "Producer namespace for extension fields: x-<producer>.<field>.",
+      "type": "string",
+      "pattern": "^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$"
+    },
+    "x_role": {
+      "description": "Extension value for role enums: x-...",
+      "type": "string",
+      "pattern": "^x-[a-z0-9_.-]+$"
+    },
+    "name_version": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "description": "Spec section 6.1. Added by the host when a run is committed; plugins do not deliver it.",
+      "type": "object",
+      "required": ["source_sha256", "locator", "tool", "tool_version", "plugin", "plugin_version", "run_id"],
+      "properties": {
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "locator": {"type": "string", "minLength": 1},
+        "tool": {"type": ["string", "null"]},
+        "tool_version": {"type": ["string", "null"]},
+        "plugin": {"type": "string", "minLength": 1},
+        "plugin_version": {"type": "string", "minLength": 1},
+        "run_id": {"$ref": "#/$defs/uuid"}
+      },
+      "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
+      "additionalProperties": false
+    },
+    "host_fields": {
+      "description": "Fields the host adds to a record before it is stored in a container (spec sections 6.1, 6.2, 8.4). Validate stored records against the record type schema and this definition.",
+      "type": "object",
+      "required": ["record_id", "run_id", "provenance"],
+      "properties": {
+        "record_id": {"$ref": "#/$defs/record_id"},
+        "run_id": {"$ref": "#/$defs/uuid"},
+        "provenance": {"$ref": "#/$defs/provenance"}
       }
     }
   }

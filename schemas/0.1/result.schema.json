@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/result.schema.json",
+  "title": "ARCA 0.1 plugin result (result.json)",
+  "version": "0.1.0",
+  "description": "Written by the plugin into output_dir (spec section 8.4): status, counts, and the tool name and version found in the input.",
+  "type": "object",
+  "required": ["status", "counts", "tool"],
+  "properties": {
+    "status": {"enum": ["ok", "partial", "failed"]},
+    "counts": {
+      "type": "object",
+      "properties": {
+        "records": {"type": "integer", "minimum": 0},
+        "files": {"type": "integer", "minimum": 0},
+        "derivations": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "tool": {
+      "anyOf": [{"$ref": "common.schema.json#/$defs/name_version"}, {"type": "null"}],
+      "description": "Tool name and version as found in the input; null if the input names none"
+    },
+    "message": {"type": ["string", "null"], "description": "Short human-readable summary, e.g. the reason for partial or failed"}
+  },
+  "additionalProperties": false
+}

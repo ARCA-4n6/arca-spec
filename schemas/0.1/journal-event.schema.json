@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/journal-event.schema.json",
+  "title": "ARCA 0.1 journal event",
+  "version": "0.1.0",
+  "description": "One line of journal/<writer_id>.jsonl (spec section 7). hash = SHA-256 over the canonical event (RFC 8785) without 'hash'; prev_hash = hash of the same writer's previous event, null for the first. Release targets and visibility values are [Proposal].",
+  "type": "object",
+  "required": ["event_id", "package_id", "writer_id", "seq", "author", "ts_utc", "kind", "target", "payload", "visibility", "prev_hash", "hash"],
+  "properties": {
+    "event_id": {"$ref": "common.schema.json#/$defs/uuid"},
+    "package_id": {"$ref": "common.schema.json#/$defs/uuid"},
+    "writer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "maxLength": 200,
+      "description": "Identifies the host instance; also the journal file name, so it MUST be a valid ASCII file name"
+    },
+    "seq": {"type": "integer", "minimum": 0, "description": "Position in the writer's journal"},
+    "author": {"type": "string", "minLength": 1},
+    "ts_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
+    "kind": {
+      "enum": [
+        "tag.add",
+        "tag.remove",
+        "comment.add",
+        "comment.edit",
+        "comment.delete",
+        "bookmark.add",
+        "bookmark.remove",
+        "review.set",
+        "release.set",
+        "release.revoke"
+      ]
+    },
+    "target": {"$ref": "#/$defs/target"},
+    "payload": {"type": "object"},
+    "visibility": {"enum": ["restricted", "all"]},
+    "prev_hash": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha256"}, {"type": "null"}]},
+    "hash": {"$ref": "common.schema.json#/$defs/sha256"}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"enum": ["tag.add", "tag.remove"]}}, "required": ["kind"]},
+      "then": {"properties": {"payload": {"required": ["tag"], "properties": {"tag": {"type": "string", "minLength": 1}}}}}
+    },
+    {
+      "if": {"properties": {"kind": {"not": {"enum": ["release.set", "release.revoke"]}}}, "required": ["kind"]},
+      "then": {"properties": {"target": {"$ref": "#/$defs/general_target"}}}
+    }
+  ],
+  "$defs": {
+    "target": {
+      "description": "Exactly one of: a record, a file, a derivation, a time range on a media file, and for release events also a run, a device, a record type within a device, or a saved filter [Proposal].",
+      "type": "object",
+      "oneOf": [
+        {"required": ["record"], "properties": {"record": {"$ref": "common.schema.json#/$defs/record_id"}}, "additionalProperties": false},
+        {"required": ["file"], "properties": {"file": {"$ref": "common.schema.json#/$defs/sha256"}}, "additionalProperties": false},
+        {"required": ["derivation"], "properties": {"derivation": {"type": "string", "minLength": 1}}, "additionalProperties": false},
+        {
+          "required": ["file", "range"],
+          "properties": {
+            "file": {"$ref": "common.schema.json#/$defs/sha256"},
+            "range": {
+              "type": "object",
+              "required": ["start_s", "end_s"],
+              "properties": {"start_s": {"type": "number", "minimum": 0}, "end_s": {"type": "number", "minimum": 0}},
+              "additionalProperties": false,
+              "description": "Offsets in seconds from the start of the media"
+            }
+          },
+          "additionalProperties": false
+        },
+        {"required": ["run"], "properties": {"run": {"$ref": "common.schema.json#/$defs/uuid"}}, "additionalProperties": false},
+        {"required": ["device"], "properties": {"device": {"type": "string", "minLength": 1}}, "additionalProperties": false},
+        {
+          "required": ["device", "record_type"],
+          "properties": {"device": {"type": "string", "minLength": 1}, "record_type": {"type": "string", "minLength": 1}},
+          "additionalProperties": false
+        },
+        {"required": ["filter"], "properties": {"filter": {"type": "object"}}, "additionalProperties": false}
+      ]
+    },
+    "general_target": {
+      "description": "Targets allowed for events other than release.*",
+      "anyOf": [
+        {"required": ["record"]},
+        {"required": ["derivation"]},
+        {"required": ["file"]}
+      ]
+    }
+  }
+}

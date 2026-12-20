@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/rejected-line.schema.json",
+  "title": "ARCA 0.1 rejected.jsonl line",
+  "version": "0.1.0",
+  "description": "A plugin output line the host rejected during validation, with the reason (spec sections 4, 8.5). Field names are a proposal.",
+  "type": "object",
+  "required": ["file", "line_number", "line", "reason"],
+  "properties": {
+    "file": {"type": "string", "minLength": 1, "description": "Output file the line came from, e.g. records.jsonl"},
+    "line_number": {"type": "integer", "minimum": 1},
+    "line": {"type": "string", "description": "The rejected line exactly as delivered"},
+    "reason": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}

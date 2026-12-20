@@ -28,7 +28,7 @@ The LEAPPs' conversation view (key `data_views.conversation` in `_lava_data.lava
 
 | LAVA | ARCA |
 | --- | --- |
-| Any artifact with `data_views.conversation` (iLEAPP: 46 artifact files, ALEAPP: 54, incl. SMS, WhatsApp, Signal) | `message`, mapped generically by role: `textColumn` -> text, `timeColumn` -> time, `directionColumn` = `directionSentValue` -> outgoing, `senderColumn` -> party `from`, `sentMessageLabelColumn` / `sentMessageStaticLabel` -> party `from_self` (device owner), `conversationDiscriminatorColumn` -> thread, `conversationLabelColumn` -> thread label, `mediaColumn` -> attachments |
+| Any artifact with `data_views.conversation` (iLEAPP: 46 artifact files, ALEAPP: 54, incl. SMS, WhatsApp, Signal) | `message`, mapped generically by role: `textColumn` -> text, `timeColumn` -> time with role `message` (the view does not say whether it is the sent or received time), `directionColumn` = `directionSentValue` -> outgoing (no `directionColumn` -> `unknown`), `senderColumn` -> party `from`, `sentMessageLabelColumn` / `sentMessageStaticLabel` -> party `from_self` (device owner), `conversationDiscriminatorColumn` -> thread, `conversationLabelColumn` -> thread label, `mediaColumn` -> attachments |
 | Table `callhistory` | `call`; start/end time, direction, number, call type, duration |
 | Any other table | `other`; every `datetime` column becomes a timestamp |
 | Every row | `raw` = complete LAVA row; locator `table=<t>;rowid=<n>`; provenance keeps LEAPP name/version, LAVA artifact name and category, original device path |

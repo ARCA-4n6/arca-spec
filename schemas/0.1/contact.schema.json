@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/contact.schema.json",
+  "title": "ARCA 0.1 record type: contact",
+  "version": "0.1.0",
+  "description": "An entry in an address book or an app's contact list, as delivered by a plugin in records.jsonl.",
+  "allOf": [
+    {"$ref": "common.schema.json#/$defs/record_base"},
+    {
+      "anyOf": [
+        {"properties": {"attrs": {"properties": {"name": {"type": "string", "minLength": 1}}, "required": ["name"]}}},
+        {"properties": {"parties": {"contains": {"properties": {"role": {"const": "contact"}}, "required": ["role"]}}}}
+      ]
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {"const": "contact"},
+    "times": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["created", "modified", "last_contacted"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "parties": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["contact", "owner"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "contact = identifier of the contact; owner = owner of the address book"}
+        }
+      }
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["avatar", "attachment"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "properties": {
+        "name": {"type": ["string", "null"], "description": "Display name as stored"},
+        "given_name": {"type": ["string", "null"]},
+        "family_name": {"type": ["string", "null"]},
+        "organization": {"type": ["string", "null"]},
+        "notes": {"type": ["string", "null"]},
+        "app": {"type": ["string", "null"], "description": "Bundle or package id of the app that stored the contact"},
+        "account": {"type": ["string", "null"], "description": "Account the contact belongs to, as stored"},
+        "deleted": {"type": ["boolean", "null"]},
+        "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
+        "source_contact_id": {"type": ["string", "null"], "description": "The app's own id for the contact"},
+        "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}
+      },
+      "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
+      "additionalProperties": false
+    }
+  }
+}

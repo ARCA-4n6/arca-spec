@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/event.schema.json",
+  "title": "ARCA 0.1 record type: event",
+  "version": "0.1.0",
+  "description": "Something that happened at a time, e.g. web history, app usage or a log entry, as delivered by a plugin in records.jsonl.",
+  "allOf": [{"$ref": "common.schema.json#/$defs/record_base"}],
+  "type": "object",
+  "required": ["text"],
+  "properties": {
+    "type": {"const": "event"},
+    "text": {"type": "string", "minLength": 1, "description": "Short text describing the event"},
+    "times": {
+      "minItems": 1,
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["occurred", "start", "end", "first_seen", "last_seen"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "parties": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["user", "actor", "target"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["attachment", "thumbnail", "source"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "required": ["category"],
+      "properties": {
+        "category": {"type": "string", "minLength": 1, "description": "Lowercase category, e.g. web_visit, app_usage, power, log"},
+        "url": {"type": ["string", "null"]},
+        "title": {"type": ["string", "null"]},
+        "app": {"type": ["string", "null"], "description": "Bundle or package id of the app, if known"},
+        "user": {"type": ["string", "null"], "description": "User or account name as stored"},
+        "outcome": {"type": ["string", "null"], "description": "Result as stored, e.g. success, failure"},
+        "count": {"type": ["integer", "null"], "minimum": 0, "description": "Repetition count as stated by the source, e.g. visit count"},
+        "deleted": {"type": ["boolean", "null"]},
+        "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
+        "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}
+      },
+      "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
+      "additionalProperties": false
+    }
+  }
+}

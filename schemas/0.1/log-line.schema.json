@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/log-line.schema.json",
+  "title": "ARCA 0.1 log line",
+  "version": "0.1.0",
+  "description": "One line of log.jsonl (spec sections 4, 8.4).",
+  "type": "object",
+  "required": ["ts_utc", "level", "msg"],
+  "properties": {
+    "ts_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
+    "level": {"enum": ["debug", "info", "warning", "error"]},
+    "msg": {"type": "string"},
+    "progress": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Fraction done, 0 to 1"}
+  },
+  "additionalProperties": false
+}

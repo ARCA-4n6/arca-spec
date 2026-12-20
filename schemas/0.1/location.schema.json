@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/location.schema.json",
+  "title": "ARCA 0.1 record type: location",
+  "version": "0.1.0",
+  "description": "A position at a point in time, as delivered by a plugin in records.jsonl.",
+  "allOf": [{"$ref": "common.schema.json#/$defs/record_base"}],
+  "type": "object",
+  "properties": {
+    "type": {"const": "location"},
+    "times": {
+      "minItems": 1,
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["recorded", "start", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "parties": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["owner"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["source", "thumbnail"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "required": ["latitude", "longitude"],
+      "properties": {
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90, "description": "WGS 84, decimal degrees"},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180, "description": "WGS 84, decimal degrees"},
+        "accuracy_m": {"type": ["number", "null"], "minimum": 0, "description": "Horizontal accuracy in metres as stated by the source"},
+        "altitude_m": {"type": ["number", "null"]},
+        "speed_mps": {"type": ["number", "null"]},
+        "heading_deg": {"type": ["number", "null"]},
+        "fix_source": {"enum": ["gps", "gnss", "wifi", "cell", "ip", "exif", "manual", "other", "unknown", null], "description": "Source of the fix"},
+        "label": {"type": ["string", "null"], "description": "Place name or address as stored"},
+        "app": {"type": ["string", "null"], "description": "Bundle or package id of the app that stored the location"},
+        "deleted": {"type": ["boolean", "null"]},
+        "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
+        "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}
+      },
+      "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/files-line.schema.json",
+  "title": "ARCA 0.1 files.jsonl line",
+  "version": "0.1.0",
+  "description": "One name of one file, as delivered in files.jsonl (spec sections 4, 5.1, 8.4). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object. Field names beyond those listed in the spec are a proposal.",
+  "type": "object",
+  "required": ["sha256", "size", "name"],
+  "properties": {
+    "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+    "size": {"type": "integer", "minimum": 0},
+    "name": {"type": "string", "minLength": 1, "description": "File name as found"},
+    "original_path": {"type": ["string", "null"], "description": "Path on the source, as reported; null if unknown (e.g. carved)"},
+    "mime": {"type": ["string", "null"]},
+    "md5": {"anyOf": [{"$ref": "common.schema.json#/$defs/md5"}, {"type": "null"}]},
+    "sha1": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha1"}, {"type": "null"}]},
+    "times": {
+      "type": "array",
+      "items": {
+        "allOf": [{"$ref": "common.schema.json#/$defs/timestamp"}],
+        "properties": {
+          "role": {"anyOf": [{"enum": ["created", "modified", "accessed", "changed", "added", "deleted"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "deleted": {"type": ["boolean", "null"]},
+    "locator": {"type": ["string", "null"], "description": "Position of the file in its input, scheme defined per plugin"},
+    "run_id": {"$ref": "common.schema.json#/$defs/uuid"},
+    "provenance": {"$ref": "common.schema.json#/$defs/provenance"}
+  },
+  "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
+  "additionalProperties": false
+}

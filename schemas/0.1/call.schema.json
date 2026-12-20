@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/call.schema.json",
+  "title": "ARCA 0.1 record type: call",
+  "version": "0.1.0",
+  "description": "A phone or VoIP call, as delivered by a plugin in records.jsonl.",
+  "allOf": [{"$ref": "common.schema.json#/$defs/record_base"}],
+  "type": "object",
+  "properties": {
+    "type": {"const": "call"},
+    "times": {
+      "minItems": 1,
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["start", "connected", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "parties": {
+      "minItems": 1,
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["from", "to", "participant"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["recording", "voicemail", "avatar"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "properties": {
+        "direction": {"enum": ["incoming", "outgoing", "unknown", null], "description": "From the device owner's point of view"},
+        "duration_s": {"type": ["number", "null"], "minimum": 0, "description": "Duration in seconds as stated by the source"},
+        "service": {"type": ["string", "null"], "description": "Lowercase service name, e.g. phone, facetime, whatsapp, signal"},
+        "app": {"type": ["string", "null"], "description": "Bundle or package id of the app, if known"},
+        "status": {"enum": ["answered", "missed", "rejected", "blocked", "cancelled", "failed", "unknown", null]},
+        "media": {"enum": ["audio", "video", "unknown", null]},
+        "is_group": {"type": ["boolean", "null"]},
+        "deleted": {"type": ["boolean", "null"]},
+        "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
+        "source_call_id": {"type": ["string", "null"], "description": "The app's own id for the call"},
+        "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}
+      },
+      "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
+      "additionalProperties": false
+    }
+  }
+}
