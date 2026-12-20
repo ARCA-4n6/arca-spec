@@ -15,7 +15,7 @@ Implementations of ARCA under any license, including closed source, are welcome.
 | --- | --- |
 | `spec/arca-0.1.md` | The specification |
 | `spec/fields.md` | Field reference: every field, required or optional, allowed values, schema version (generated from the schemas by `tools/gen_field_docs.py`, rebuilt automatically on schema changes) |
-| `schemas/0.1/` | JSON Schemas: common definitions, record types (`message`, `call`, `contact`, `location`, `media`, `web_visit`, `app_usage`, `log_entry`, `event`, `finding`, `other`), manifest and `run.json`, derivation, `files.jsonl` line, journal event, `plugin.toml`, job file, `result.json`, log line, rejected line; timestamp encoding registry |
+| `schemas/0.1/` | JSON Schemas: common definitions, record types (`message`, `call`, `contact`, `location`, `media`, `web_visit`, `app_usage`, `log_entry`, `event`, `finding`, `other`), manifest and `run.json`, derivation, `files.jsonl` line, journal event, `plugin.toml`, job file, `result.json`, log line, rejected line; timestamp encoding registry; `index.sql` (DDL of `index.sqlite`) |
 | `examples/lava/` | Worked example: LEAPP LAVA output to an ARCA package, synthetic data only |
 | `tools/` | Validation helpers |
 

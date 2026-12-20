@@ -21,6 +21,7 @@ Not yet tagged. All changes go into this section until the first tag `v0.1.0-dra
 - Timestamp encoding registry `timestamp-encodings.json` with its schema [Proposal].
 - Record types `web_visit`, `app_usage`, `log_entry`; `event` reworked (category list, time role `recorded`, `synced`/`source_device`).
 - Every schema carries its own `version` (all `0.1.0`).
+- `index.sql`: DDL of `index.sqlite` with all tables of section 5.1, the required indexes and the FTS5 table (section 5.3).
 
 ### Tools and examples
 
