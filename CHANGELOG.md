@@ -25,5 +25,6 @@ Not yet tagged. All changes go into this section until the first tag `v0.1.0-dra
 
 ### Tools and examples
 
+- Reference validator `tools/arca_validate` (CLI `arca-validate <package> [--full] [--json]`, exit code 0 = valid, 1 = invalid): layout and names, manifest schema and run hash chain (RFC 8785, own implementation), container size and SHA-256, every container entry against its schema, record ids, file references, index (local header name `files/<sha256>`, stored length), journal hash chains; full mode checks every stored file's SHA-256. Dependencies pinned in `requirements.txt`, listed in `DEPENDENCIES.md`.
 - Field reference `spec/fields.md`, generated from the schemas by `tools/gen_field_docs.py`; it has no version of its own and shows the version of each schema. A GitHub workflow regenerates it on schema changes (push to `main`) and checks it on pull requests.
 - Worked example LAVA -> ARCA with synthetic data. `timeColumn` maps to time role `message`; a conversation view without `directionColumn` gives `attrs.direction` = `unknown`.

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arca-validate"
+version = "0.1.0"
+description = "Reference validator for ARCA packages (Artifact Records and Case Archive)"
+readme = "tools/arca_validate/README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = ["jsonschema==4.26.0"]
+
+[project.scripts]
+arca-validate = "arca_validate.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "tools" }
+packages = ["arca_validate"]

@@ -1,0 +1,7 @@
+# Runtime dependencies of tools/arca_validate, pinned. Licenses: see DEPENDENCIES.md.
+jsonschema==4.26.0
+referencing==0.37.0
+jsonschema-specifications==2025.9.1
+rpds-py==2026.11.1
+attrs==26.1.0
+typing-extensions==4.16.0 ; python_version < "3.13"
