@@ -448,16 +448,3 @@ ARCA complements both rather than replacing them.
 | AFF4-L | Logical evidence container (ZIP64-based, RDF metadata) | Considered as internal container and not chosen: write libraries are immature, the format has no package-level integrity check, and RDF metadata is slow for millions of files. An ARCA-to-AFF4-L export is planned for hand-over to tools that read AFF4-L. |
 
 Both mappings are planned as companion documents, not part of v0.1.
-
-## 12. Open points
-
-- [ ] Rights clearance before publication.
-- [ ] Home of the spec (repository name and owner).
-- [ ] Detailed JSON Schema for `message` first, checked against synthetic LEAPP and UFDR output.
-- [ ] Registered list of timestamp encodings.
-- [ ] Release targets and visibility values.
-- [ ] Reading files in place from source ZIP containers (e.g. UFDR) instead of copying them.
-- [ ] Signature algorithm and key handling for `signatures`.
-- [ ] Check every record schema against real tool output (LEAPPs, EZTools, UFDR, AXIOM) as done for `message`, `web_visit`, `app_usage`, `log_entry` and `event`; Apple unified log fields still to verify.
-- [ ] Own types for web searches and downloads (now `event` categories `search` and `download`).
-- [ ] Confirm or change every item tagged **\[Proposal\]**.

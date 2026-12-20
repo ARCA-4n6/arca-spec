@@ -78,7 +78,7 @@
     },
     {
       "name": "text",
-      "description": "Local date and time text read with a strftime-style pattern (as in the mapping file field 'pattern'); tz_assumed states the zone applied. The timestamp object has no field for the pattern yet, see spec/OPEN_POINTS.md.",
+      "description": "Local date and time text read with a strftime-style pattern (as in the mapping file field 'pattern'); tz_assumed states the zone applied. The timestamp object has no field for the pattern yet.",
       "raw_type": "string",
       "epoch": null,
       "unit": null,

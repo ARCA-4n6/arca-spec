@@ -735,4 +735,4 @@ Version **0.1.0** · Registry: `schemas/0.1/timestamp-encodings.json`
 | `windows_filetime` | number | 1601-01-01T00:00:00Z | 100ns | 100-nanosecond intervals since 1601-01-01T00:00:00Z (Windows FILETIME). |
 | `webkit_microseconds` | number | 1601-01-01T00:00:00Z | us | Microseconds since 1601-01-01T00:00:00Z (WebKit / Chromium time). |
 | `iso8601` | string |  |  | ISO 8601 / RFC 3339 text. If the text carries no offset, tz_assumed states the zone applied. |
-| `text` | string |  |  | Local date and time text read with a strftime-style pattern (as in the mapping file field 'pattern'); tz_assumed states the zone applied. The timestamp object has no field for the pattern yet, see spec/OPEN_POINTS.md. |
+| `text` | string |  |  | Local date and time text read with a strftime-style pattern (as in the mapping file field 'pattern'); tz_assumed states the zone applied. The timestamp object has no field for the pattern yet. |
