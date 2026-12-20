@@ -17,3 +17,7 @@ arca-validate = "arca_validate.cli:main"
 [tool.setuptools]
 package-dir = { "" = "tools" }
 packages = ["arca_validate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+xfail_strict = true

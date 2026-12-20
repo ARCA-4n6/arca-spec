@@ -76,11 +76,11 @@ def _serialize(v, out: list) -> None:
             _serialize(item, out)
         out.append("]")
     elif isinstance(v, dict):
+        if not all(isinstance(k, str) for k in v):
+            raise CanonicalizationError("object keys must be strings")
         out.append("{")
         # Keys are sorted by their UTF-16 code units (RFC 8785 section 3.2.3).
         for i, key in enumerate(sorted(v, key=lambda k: k.encode("utf-16-be"))):
-            if not isinstance(key, str):
-                raise CanonicalizationError("object keys must be strings")
             if i:
                 out.append(",")
             out.append(_string(key))
