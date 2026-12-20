@@ -1,0 +1,14 @@
+{
+  "vector": "valid-full",
+  "description": "Two runs (hash chain), every core record type, stored files deduplicated across runs, files.jsonl, a derivation, a rejected line counted in the manifest, two journal writers.",
+  "quick": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+  }
+}

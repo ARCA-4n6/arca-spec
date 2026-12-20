@@ -1,0 +1,18 @@
+{
+  "vector": "broken-manifest-missing-title",
+  "description": "manifest.json without the required field 'title'.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "manifest.schema"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "manifest.schema"
+    ],
+    "warning_codes": []
+  }
+}

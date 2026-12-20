@@ -1,0 +1,53 @@
+{
+  "format": "arca",
+  "format_version": "0.1",
+  "package_id": "0193f4b2-6c1e-7a3d-9f20-5b8e2c1d4a77",
+  "title": "Test vector broken-record-missing-raw",
+  "created_utc": "2026-12-20T17:00:00Z",
+  "origin": null,
+  "runs": [
+    {
+      "run_id": "0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e",
+      "kind": "import",
+      "plugin": {
+        "name": "example-importer",
+        "version": "0.1.0"
+      },
+      "tool": {
+        "name": "ExampleTool",
+        "version": "1.0"
+      },
+      "host": {
+        "name": "arca-test-vectors",
+        "version": "0.1.0"
+      },
+      "started_utc": "2026-12-20T17:00:00Z",
+      "finished_utc": "2026-12-20T17:00:30Z",
+      "operator": "analyst01",
+      "inputs": [
+        {
+          "name": "export.db",
+          "size": 32,
+          "sha256": "48a82d32d2d0a5b3082fe0ec70bc03d4da4f7eb4cff88439c3f668f7b27cc3f8",
+          "md5": null,
+          "sha1": null
+        }
+      ],
+      "counts": {
+        "records": 1,
+        "files": 0,
+        "rejected": 0
+      },
+      "prev_hash": null,
+      "containers": [
+        {
+          "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
+          "size": 1177,
+          "sha256": "47a1e6fd9f0eb70a81217294db521a2ebd8008d963c4636f91dba0634bd741d7"
+        }
+      ],
+      "entry_hash": "2736162ee486055decae308a14211a8e3e38d2f8933ba8a5b7e2ad395783f0b1"
+    }
+  ],
+  "signatures": []
+}

@@ -1,0 +1,18 @@
+{
+  "vector": "broken-record-id",
+  "description": "A record whose record_id is not derived from source_sha256, locator and type.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "record.record_id"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "record.record_id"
+    ],
+    "warning_codes": []
+  }
+}

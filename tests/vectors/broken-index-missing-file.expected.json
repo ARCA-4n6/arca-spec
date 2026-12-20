@@ -1,0 +1,18 @@
+{
+  "vector": "broken-index-missing-file",
+  "description": "Stored files are not in the index table 'file'.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "index.file_missing"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "index.file_missing"
+    ],
+    "warning_codes": []
+  }
+}

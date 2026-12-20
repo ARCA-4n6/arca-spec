@@ -1,0 +1,18 @@
+{
+  "vector": "broken-message-schema",
+  "description": "A message record with attrs.direction = 'sideways'.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "record.schema"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "record.schema"
+    ],
+    "warning_codes": []
+  }
+}

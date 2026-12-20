@@ -1,0 +1,18 @@
+{
+  "vector": "broken-format-version",
+  "description": "format_version 1.0, a major version the validator does not know.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "manifest.format_version"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "manifest.format_version"
+    ],
+    "warning_codes": []
+  }
+}

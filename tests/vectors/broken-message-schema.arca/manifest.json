@@ -1,0 +1,53 @@
+{
+  "format": "arca",
+  "format_version": "0.1",
+  "package_id": "0193f4b2-6c1e-7a3d-9f20-5b8e2c1d4a77",
+  "title": "Test vector broken-message-schema",
+  "created_utc": "2026-12-20T17:00:00Z",
+  "origin": null,
+  "runs": [
+    {
+      "run_id": "0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e",
+      "kind": "import",
+      "plugin": {
+        "name": "example-importer",
+        "version": "0.1.0"
+      },
+      "tool": {
+        "name": "ExampleTool",
+        "version": "1.0"
+      },
+      "host": {
+        "name": "arca-test-vectors",
+        "version": "0.1.0"
+      },
+      "started_utc": "2026-12-20T17:00:00Z",
+      "finished_utc": "2026-12-20T17:00:30Z",
+      "operator": "analyst01",
+      "inputs": [
+        {
+          "name": "export.db",
+          "size": 32,
+          "sha256": "48a82d32d2d0a5b3082fe0ec70bc03d4da4f7eb4cff88439c3f668f7b27cc3f8",
+          "md5": null,
+          "sha1": null
+        }
+      ],
+      "counts": {
+        "records": 1,
+        "files": 0,
+        "rejected": 0
+      },
+      "prev_hash": null,
+      "containers": [
+        {
+          "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
+          "size": 1188,
+          "sha256": "1feb4464e1507539277c60512d486ba2afb686308dc3877cf5959f5a1c621b7c"
+        }
+      ],
+      "entry_hash": "132897ffb35d0741027dad7b937f9302b8a91d24fb6496c5b0699b15a17dca01"
+    }
+  ],
+  "signatures": []
+}

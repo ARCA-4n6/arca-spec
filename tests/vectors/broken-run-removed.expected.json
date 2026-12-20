@@ -1,0 +1,18 @@
+{
+  "vector": "broken-run-removed",
+  "description": "The middle of three runs was removed from the manifest and its container deleted; the chain shows the gap.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "manifest.hash_chain.prev_hash"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "manifest.hash_chain.prev_hash"
+    ],
+    "warning_codes": []
+  }
+}

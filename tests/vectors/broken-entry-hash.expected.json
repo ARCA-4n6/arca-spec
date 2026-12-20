@@ -1,0 +1,18 @@
+{
+  "vector": "broken-entry-hash",
+  "description": "entry_hash of the only run is not the hash of the entry.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "manifest.hash_chain.entry_hash"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "manifest.hash_chain.entry_hash"
+    ],
+    "warning_codes": []
+  }
+}

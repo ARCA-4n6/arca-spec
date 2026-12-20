@@ -1,0 +1,96 @@
+{
+  "format": "arca",
+  "format_version": "0.1",
+  "package_id": "0193f4b2-6c1e-7a3d-9f20-5b8e2c1d4a77",
+  "title": "Test vector valid-full",
+  "created_utc": "2026-12-20T17:00:00Z",
+  "origin": null,
+  "runs": [
+    {
+      "run_id": "0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e",
+      "kind": "import",
+      "plugin": {
+        "name": "example-importer",
+        "version": "0.1.0"
+      },
+      "tool": {
+        "name": "ExampleTool",
+        "version": "1.0"
+      },
+      "host": {
+        "name": "arca-test-vectors",
+        "version": "0.1.0"
+      },
+      "started_utc": "2026-12-20T17:00:00Z",
+      "finished_utc": "2026-12-20T17:00:30Z",
+      "operator": "analyst01",
+      "inputs": [
+        {
+          "name": "export.db",
+          "size": 32,
+          "sha256": "48a82d32d2d0a5b3082fe0ec70bc03d4da4f7eb4cff88439c3f668f7b27cc3f8",
+          "md5": null,
+          "sha1": null
+        }
+      ],
+      "counts": {
+        "records": 12,
+        "files": 2,
+        "rejected": 1,
+        "derivations": 1
+      },
+      "prev_hash": null,
+      "containers": [
+        {
+          "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
+          "size": 4058,
+          "sha256": "d81ffd56b316d5c4a4d4e61e0a02c4aaf9c7fdbf7daaf216c682bcbf9f341575"
+        }
+      ],
+      "entry_hash": "991da4e5a9c09efbffa3fde8663ec1f1e8bb686e816a194a2d853b7014a9a060"
+    },
+    {
+      "run_id": "0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f",
+      "kind": "import",
+      "plugin": {
+        "name": "example-importer",
+        "version": "0.1.0"
+      },
+      "tool": {
+        "name": "ExampleTool",
+        "version": "1.0"
+      },
+      "host": {
+        "name": "arca-test-vectors",
+        "version": "0.1.0"
+      },
+      "started_utc": "2026-12-20T17:01:00Z",
+      "finished_utc": "2026-12-20T17:01:30Z",
+      "operator": "analyst01",
+      "inputs": [
+        {
+          "name": "history.db",
+          "size": 33,
+          "sha256": "920714032044c17714bc0e06dffe0f56d05c8d1827195c81085436f8e023d931",
+          "md5": null,
+          "sha1": null
+        }
+      ],
+      "counts": {
+        "records": 1,
+        "files": 0,
+        "rejected": 0
+      },
+      "prev_hash": "991da4e5a9c09efbffa3fde8663ec1f1e8bb686e816a194a2d853b7014a9a060",
+      "containers": [
+        {
+          "name": "containers/r-0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f-000.zip",
+          "size": 1696,
+          "sha256": "8c8656d873daaeb4b540ea9af6a006a06dfe12fcbc45dd4c548b5044b2fa3333"
+        }
+      ],
+      "entry_hash": "684ffe8214a41662d22ca75ede1a9d9315413b51c25d0dd182b89a2fa0cdf5ca"
+    }
+  ],
+  "signatures": []
+}

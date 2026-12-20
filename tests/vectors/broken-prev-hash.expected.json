@@ -1,0 +1,18 @@
+{
+  "vector": "broken-prev-hash",
+  "description": "Run 2's prev_hash does not point to run 1's entry_hash (consistently written in run.json and covered by entry_hash): broken hash chain.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "manifest.hash_chain.prev_hash"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "manifest.hash_chain.prev_hash"
+    ],
+    "warning_codes": []
+  }
+}

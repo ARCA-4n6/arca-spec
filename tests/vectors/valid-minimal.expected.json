@@ -1,0 +1,14 @@
+{
+  "vector": "valid-minimal",
+  "description": "One run with one message record; no files, no journal.",
+  "quick": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+  }
+}

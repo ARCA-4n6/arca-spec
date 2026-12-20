@@ -1,0 +1,21 @@
+{
+  "vector": "broken-local-header",
+  "description": "The local file header of a stored file is not named files/<sha256> (the central directory is); container hashes are consistent.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "container.local_header",
+      "index.local_header_name"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "container.local_header",
+      "file.read",
+      "index.local_header_name"
+    ],
+    "warning_codes": []
+  }
+}
