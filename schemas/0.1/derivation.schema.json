@@ -3,7 +3,7 @@
   "$id": "https://arca.example/0.1/derivation.schema.json",
   "title": "ARCA 0.1 derivation",
   "version": "0.1.0",
-  "description": "A derived result on a record or file that is not itself a file, one per line in derivations.jsonl (spec sections 4, 5.1, 8.4): e.g. transcription, OCR, classification, a duplicate group assignment (6.4) or a time zone correction (6.3). Field names beyond those listed in the spec are a proposal.",
+  "description": "A derived result on a record or file that is not itself a file, one per line in derivations.jsonl (spec sections 4, 5.1, 8.4): e.g. transcription, OCR, classification, a duplicate group assignment (6.4) or a time zone correction (6.3).",
   "type": "object",
   "required": ["target", "kind", "result"],
   "properties": {

@@ -12,7 +12,7 @@
         "kind": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_-]*$",
-          "description": "Kind of run, e.g. import. The value list is not yet defined by the spec."
+          "description": "Kind of run, e.g. import."
         },
         "plugin": {"$ref": "common.schema.json#/$defs/name_version"},
         "tool": {

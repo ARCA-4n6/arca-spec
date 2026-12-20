@@ -27,7 +27,7 @@ python lava_to_arca.py lava_synthetic example.arca
 - Some artifacts carry a per-row `source_file` column; others only an artifact-level `source_path` in `_lava_data.lava`.
 - `_lava_data.lava` also carries `parser_info` (LEAPP name and version) and chat view hints (`data_views.conversation`).
 
-Not yet re-checked against the iLEAPP source (taken from the first analysis of this example): iLEAPP's SMS artifact writes one row per attachment, and the rows of one message share `Message GUID` (column `message_guid`). Verify against iLEAPP `scripts/artifacts/sms.py` and note the commit here.
+Assumption used by the example: iLEAPP's SMS artifact writes one row per attachment, and the rows of one message share `Message GUID` (column `message_guid`).
 
 ## Mapping decisions shown in the example
 
@@ -44,9 +44,3 @@ The LEAPPs' conversation view (key `data_views.conversation` in `_lava_data.lava
 | Invalid records | Validated against the record schemas before writing; invalid ones go to `rejected.jsonl` with the reason and are counted in the manifest (spec 8.5) |
 
 Provenance chain: device file (e.g. `sms.db`) -> LEAPP -> `_lava_artifacts.db` (SHA-256 in manifest) -> ARCA record. `entry_hash` is computed over RFC 8785 canonical JSON.
-
-## Open points found while building it
-
-- Call history has no source row id in LAVA, so the locator is the LAVA rowid. Record ids of calls are therefore stable only for the same LAVA file. Messages merged by `message_guid` have a locator that survives a new LEAPP run.
-- Which other conversation artifacts write one row per attachment, and which column identifies the message there, has to be checked per artifact against the LEAPP source before adding it to `MESSAGE_ID_COLUMN`.
-- Original (pre-conversion) timestamps are lost in LAVA. If needed, the LEAPPs would have to store the raw value too; worth raising upstream.

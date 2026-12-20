@@ -21,7 +21,7 @@ CREATE TABLE run (
     operator        TEXT,
     prev_hash       TEXT,
     entry_hash      TEXT NOT NULL UNIQUE,
-    status          TEXT NOT NULL,            -- e.g. committed; value list not yet defined by the spec
+    status          TEXT NOT NULL,            -- e.g. committed
     entry           TEXT NOT NULL CHECK (json_valid(entry))  -- the complete manifest run entry
 );
 

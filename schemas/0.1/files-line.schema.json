@@ -3,7 +3,7 @@
   "$id": "https://arca.example/0.1/files-line.schema.json",
   "title": "ARCA 0.1 files.jsonl line",
   "version": "0.1.0",
-  "description": "One name of one file, as delivered in files.jsonl (spec sections 4, 5.1, 8.4). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object. Field names beyond those listed in the spec are a proposal.",
+  "description": "One name of one file, as delivered in files.jsonl (spec sections 4, 5.1, 8.4). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object.",
   "type": "object",
   "required": ["sha256", "size", "name"],
   "properties": {

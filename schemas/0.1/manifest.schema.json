@@ -29,7 +29,7 @@
     },
     "runs": {"type": "array", "items": {"$ref": "#/$defs/run_entry"}},
     "signatures": {
-      "description": "Detached signatures over the latest entry_hash, algorithm and key identifier per entry [Proposal]. Field names are not yet defined by the spec.",
+      "description": "Detached signatures over the latest entry_hash, algorithm and key identifier per entry [Proposal].",
       "type": "array",
       "items": {
         "type": "object",

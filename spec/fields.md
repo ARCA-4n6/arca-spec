@@ -489,7 +489,7 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `origin` | yes | yes | object | For a package derived from another (e.g. a released subset): the source package_id and its latest entry_hash |
 | `runs` | yes |  | array of object |  |
 | `runs[].run_id` | yes |  | UUID |  |
-| `runs[].kind` | yes |  | string, pattern `^[a-z][a-z0-9_-]*$` | Kind of run, e.g. import. The value list is not yet defined by the spec. |
+| `runs[].kind` | yes |  | string, pattern `^[a-z][a-z0-9_-]*$` | Kind of run, e.g. import. |
 | `runs[].plugin` | yes |  | [Name and version](#name-and-version) |  |
 | `runs[].tool` | yes | yes | [Name and version](#name-and-version) | Tool that produced the input, as reported by the input; null if there is none (e.g. a worker run) |
 | `runs[].host` | yes |  | [Name and version](#name-and-version) |  |
@@ -513,7 +513,7 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `runs[].containers[].size` | yes |  | integer, ≥ 0 |  |
 | `runs[].containers[].sha256` | yes |  | SHA-256 (64 hex) |  |
 | `runs[].entry_hash` | yes |  | SHA-256 (64 hex) |  |
-| `signatures` | yes |  | array of object | Detached signatures over the latest entry_hash, algorithm and key identifier per entry [Proposal]. Field names are not yet defined by the spec. |
+| `signatures` | yes |  | array of object | Detached signatures over the latest entry_hash, algorithm and key identifier per entry [Proposal]. |
 | `signatures[].algorithm` | yes |  | string, non-empty |  |
 | `signatures[].key_id` | yes |  | string, non-empty |  |
 
@@ -526,7 +526,7 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `run_id` | yes |  | UUID |  |
-| `kind` | yes |  | string, pattern `^[a-z][a-z0-9_-]*$` | Kind of run, e.g. import. The value list is not yet defined by the spec. |
+| `kind` | yes |  | string, pattern `^[a-z][a-z0-9_-]*$` | Kind of run, e.g. import. |
 | `plugin` | yes |  | [Name and version](#name-and-version) |  |
 | `tool` | yes | yes | [Name and version](#name-and-version) | Tool that produced the input, as reported by the input; null if there is none (e.g. a worker run) |
 | `host` | yes |  | [Name and version](#name-and-version) |  |
@@ -548,7 +548,7 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 
 ### files.jsonl line
 
-One name of one file, as delivered in files.jsonl (spec sections 4, 5.1, 8.4). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object. Field names beyond those listed in the spec are a proposal.
+One name of one file, as delivered in files.jsonl (spec sections 4, 5.1, 8.4). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object.
 
 Version **0.1.0** · Schema: `schemas/0.1/files-line.schema.json`
 
@@ -571,7 +571,7 @@ Version **0.1.0** · Schema: `schemas/0.1/files-line.schema.json`
 
 ### derivation
 
-A derived result on a record or file that is not itself a file, one per line in derivations.jsonl (spec sections 4, 5.1, 8.4): e.g. transcription, OCR, classification, a duplicate group assignment (6.4) or a time zone correction (6.3). Field names beyond those listed in the spec are a proposal.
+A derived result on a record or file that is not itself a file, one per line in derivations.jsonl (spec sections 4, 5.1, 8.4): e.g. transcription, OCR, classification, a duplicate group assignment (6.4) or a time zone correction (6.3).
 
 Version **0.1.0** · Schema: `schemas/0.1/derivation.schema.json`
 
@@ -707,7 +707,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log-line.schema.json`
 
 ### rejected.jsonl line
 
-A plugin output line the host rejected during validation, with the reason (spec sections 4, 8.5). Field names are a proposal.
+A plugin output line the host rejected during validation, with the reason (spec sections 4, 8.5).
 
 Version **0.1.0** · Schema: `schemas/0.1/rejected-line.schema.json`
 
