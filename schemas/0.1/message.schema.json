@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/message.schema.json",
+  "title": "ARCA 0.1 record type: message",
+  "description": "A single message in any messaging service or e-mail, as delivered by a plugin in records.jsonl.",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/record_base"
+    },
+    {
+      "anyOf": [
+        {
+          "properties": {
+            "times": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "attrs": {
+              "properties": {
+                "thread": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "thread"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "message"
+    },
+    "times": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sent",
+                  "received",
+                  "read",
+                  "delivered",
+                  "played",
+                  "edited",
+                  "deleted",
+                  "expires"
+                ]
+              },
+              {
+                "pattern": "^x-[a-z0-9_.-]+$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "parties": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "from",
+                  "to",
+                  "cc",
+                  "bcc",
+                  "mentioned"
+                ]
+              },
+              {
+                "pattern": "^x-[a-z0-9_.-]+$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "role": {
+            "enum": [
+              "attachment",
+              "thumbnail",
+              "voice_note",
+              "sticker",
+              "avatar"
+            ]
+          }
+        }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "required": [
+        "direction"
+      ],
+      "properties": {
+        "direction": {
+          "enum": [
+            "incoming",
+            "outgoing",
+            "unknown"
+          ]
+        },
+        "service": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Lowercase service name, e.g. sms, mms, rcs, imessage, whatsapp, signal, telegram, email"
+        },
+        "app": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Bundle or package id of the app, if known"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "media",
+            "location",
+            "contact",
+            "call_event",
+            "system",
+            "other",
+            null
+          ]
+        },
+        "thread": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "label": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "is_group": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "source_message_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The app's own id, e.g. a GUID"
+        },
+        "reply_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "source_message_id of the message replied to"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "pending",
+            "sent",
+            "delivered",
+            "read",
+            "failed",
+            "unknown",
+            null
+          ]
+        },
+        "deleted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deleted_how": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "e.g. recoverable, carved, wal, as reported by the tool"
+        },
+        "edited": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "forwarded": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_artifact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the tool's artifact the record came from"
+        }
+      },
+      "patternProperties": {
+        "^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}
+      },
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    {
+      "properties": {
+        "files": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "attrs": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "system",
+                "call_event",
+                "location",
+                "contact"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      }
+    }
+  ]
+}

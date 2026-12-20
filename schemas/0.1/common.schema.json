@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/common.schema.json",
+  "title": "ARCA 0.1 common definitions",
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "timestamp": {
+      "type": "object",
+      "required": ["role", "raw", "encoding"],
+      "properties": {
+        "role": {"type": "string"},
+        "raw": {"type": ["string", "number"]},
+        "encoding": {"type": "string"},
+        "utc": {"type": ["string", "null"], "format": "date-time"},
+        "tz_assumed": {"type": ["string", "null"]},
+        "precision": {"enum": ["s", "ms", "us", "ns", "min", "day", null]},
+        "source_note": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "party": {
+      "type": "object",
+      "required": ["role", "kind", "value"],
+      "properties": {
+        "role": {"type": "string"},
+        "kind": {"enum": ["phone", "email", "user_id", "handle", "name", "other"]},
+        "value": {"type": "string", "minLength": 1},
+        "value_norm": {"type": ["string", "null"]},
+        "display_name": {"type": ["string", "null"]},
+        "is_self": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "file_ref": {
+      "type": "object",
+      "required": ["sha256", "role"],
+      "properties": {"sha256": {"$ref": "#/$defs/sha256"}, "role": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "record_base": {
+      "type": "object",
+      "required": ["type", "locator", "times", "parties", "files", "attrs", "raw"],
+      "properties": {
+        "type": {"type": "string"},
+        "locator": {"type": "string", "minLength": 1},
+        "times": {"type": "array", "items": {"$ref": "#/$defs/timestamp"}},
+        "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}},
+        "text": {"type": ["string", "null"]},
+        "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}},
+        "attrs": {"type": "object"},
+        "raw": {"type": "object"}
+      }
+    }
+  }
+}
