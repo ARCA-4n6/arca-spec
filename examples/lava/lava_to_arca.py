@@ -1,172 +1,353 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Minimal LAVA (iLEAPP/ALEAPP, LAVA schema v2) -> ARCA v0.1 converter. Example only, not production code.
-Maps 'sms' -> message and 'callhistory' -> call; every other table -> 'other'. Every LAVA row is kept in 'raw'."""
-import datetime, hashlib, json, os, re, sqlite3, sys, uuid, zipfile, time
+"""LAVA (iLEAPP/ALEAPP, LAVA schema v2) -> ARCA v0.1 package. Example code, not production code.
 
-lava_dir, out = sys.argv[1], sys.argv[2]
-os.makedirs(os.path.join(out, "containers"), exist_ok=True)
-os.makedirs(os.path.join(out, "journal"), exist_ok=True)
+Usage: python lava_to_arca.py <lava folder> <output>.arca
 
-def sha256_file(p):
+Plays both roles of spec section 8: the importer (reads LAVA, produces records and files) and the host (adds
+record ids and provenance, validates every record, writes the container, index.sqlite and manifest.json).
+At the end it validates its own output with the reference validator (tools/arca_validate) in full mode and
+exits 1 if the package is invalid.
+
+Mapping:
+- Artifacts with a conversation view (data_views.conversation) -> message, mapped by the roles the view names.
+  Rows that belong to the same message are merged by the artifact's message id column (MESSAGE_ID_COLUMN),
+  e.g. iLEAPP SMS writes one row per attachment.
+- callhistory -> call. Every other table -> other. Every LAVA row is kept in raw.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import sys
+import time
+import uuid
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from arca_validate import validate  # noqa: E402
+from arca_validate.jcs import canonicalize, sha256_hex  # noqa: E402
+from arca_validate.schemas import SchemaSet  # noqa: E402
+
+PLUGIN = {"name": "lava-importer-example", "version": "1.0.0"}  # 1.0.0: locator scheme changed for merged messages
+HOST = {"name": "lava_to_arca.py (example host)", "version": "1.0.0"}
+DEVICE = ("dev-01", "Synthetic device")
+SCHEMAS = ROOT / "schemas" / "0.1"
+# Artifact-specific refinement of the generic conversation mapping: column that identifies one message.
+# iLEAPP SMS: one row per attachment, rows of one message share 'Message GUID' (column message_guid).
+MESSAGE_ID_COLUMN = {"sms": "message_guid"}
+
+
+def canon(obj) -> str:
+    return canonicalize(obj).decode("utf-8")
+
+
+def sha256_file(path) -> str:
     h = hashlib.sha256()
-    with open(p, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
     return h.hexdigest()
 
-def uuid7():
+
+def uuid7() -> str:
     ms = int(time.time() * 1000)
-    r = int.from_bytes(os.urandom(10), "big")
-    v = (ms << 80) | (0x7 << 76) | ((r >> 64) & 0xfff) << 64 | (0b10 << 62) | (r & ((1 << 62) - 1))
-    return str(uuid.UUID(int=v))
+    rand = int.from_bytes(os.urandom(10), "big")
+    value = (ms << 80) | (0x7 << 76) | (((rand >> 64) & 0xFFF) << 64) | (0b10 << 62) | (rand & ((1 << 62) - 1))
+    return str(uuid.UUID(int=value))
 
-def canon(o): return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-def utc(ts):
-    if ts in (None, ""): return None
-    return datetime.datetime.fromtimestamp(float(ts), datetime.timezone.utc).isoformat().replace("+00:00", "Z")
-def norm_phone(v): return re.sub(r"[^\d+]", "", v or "")
-def rec_id(src_sha, locator, typ):
-    return hashlib.sha256(f"{src_sha}\x00{locator}\x00{typ}".encode()).hexdigest()[:32]
 
-db_path = os.path.join(lava_dir, "_lava_artifacts.db")
-meta = json.load(open(os.path.join(lava_dir, "_lava_data.lava")))
-db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True); db.row_factory = sqlite3.Row
-src_sha = sha256_file(db_path)
-tool = {"name": meta["parser_info"]["leapp_name"], "version": meta["parser_info"]["leapp_version"]}
-plugin = {"name": "lava-importer-example", "version": "0.0.1"}
-run_id, package_id = uuid7(), uuid7()
+def utc_now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
-media = {r["media_ref_id"]: dict(r) for r in db.execute("SELECT * FROM _lava_media_info")}
-files, records, file_rows = {}, [], []
 
-def add_file(ref):
-    m = media.get(ref)
-    if not m: return None
-    p = os.path.join(lava_dir, m["extraction_path"])
-    sha = sha256_file(p)
-    if sha not in files:
-        files[sha] = p
-        file_rows.append({"sha256": sha, "size": os.path.getsize(p), "mime": m["type"],
-                          "original_path": m["source_path"], "name": os.path.basename(m["source_path"])})
-    return sha
+def utc(seconds) -> str | None:
+    if seconds in (None, ""):
+        return None
+    return datetime.datetime.fromtimestamp(float(seconds), datetime.timezone.utc).isoformat().replace("+00:00", "Z")
 
-def tstamp(role, v):
-    return {"role": role, "raw": v, "encoding": "unix_seconds", "utc": utc(v), "tz_assumed": "UTC", "precision": "s",
-            "source_note": "already converted to UTC by the LEAPP; the value stored by the app is not in LAVA"}
 
-for cat, arts in meta["artifacts"].items():
-    for art in arts:
-        t = art["tablename"]
-        types = {c["name"]: c["type"] for c in art.get("object_columns", [])}
-        for row in db.execute(f'SELECT rowid AS _rowid, * FROM "{t}"'):
-            raw = {k: row[k] for k in row.keys() if k != "_rowid"}
-            loc = f"table={t};rowid={row['_rowid']}"
-            prov = {"source_sha256": src_sha, "locator": loc, "tool": tool["name"], "tool_version": tool["version"],
-                    "lava_artifact": art["name"], "lava_category": cat, "original_source_path": art.get("source_path")}
-            conv = (art.get("data_views") or {}).get("conversation")
-            if conv:
-                # Generic path: the LEAPP conversation view names which column plays which role.
-                col = lambda key: row[conv[key]] if conv.get(key) in row.keys() else None
-                has_dir = conv.get("directionColumn") in row.keys()
-                sent = has_dir and str(col("directionColumn")) == str(conv.get("directionSentValue"))
-                direction = ("outgoing" if sent else "incoming") if has_dir else "unknown"
-                parties = []
-                if sent:
-                    own = col("sentMessageLabelColumn") or conv.get("sentMessageStaticLabel")
-                    if own: parties.append(("from", own, True))
-                elif col("senderColumn"):
-                    parties.append(("from", col("senderColumn"), None))
-                tcol = conv.get("timeColumn")
-                def kind_of(v):
-                    v = str(v)
-                    if "@" in v: return "email"
-                    if re.fullmatch(r"\+?[\d\s()./-]{5,}", v): return "phone"
-                    return "handle"
-                rec = {"type": "message",
-                       "times": [tstamp("message", row[tcol])] if tcol in row.keys() and row[tcol] not in (None, "") else [],
-                       "parties": [{"role": r, "kind": kind_of(v), "value": str(v),
-                                    "value_norm": norm_phone(str(v)) if kind_of(v) == "phone" else str(v).lower(), "is_self": me}
-                                   for r, v, me in parties],
-                       "text": col("textColumn"),
-                       "attrs": {"direction": direction,
-                                 "thread": {"id": str(col("conversationDiscriminatorColumn")), "label": col("conversationLabelColumn"), "is_group": None},
-                                 "source_artifact": art["name"]}}
-                refs = col("mediaColumn")
-                refs = json.loads(refs) if isinstance(refs, str) and refs.startswith("[") else ([refs] if refs else [])
-                rec["files"] = [{"sha256": sh, "role": "attachment"} for sh in (add_file(r) for r in refs) if sh]
-            elif t == "callhistory":
-                rec = {"type": "call", "times": [tstamp("start", row["starting_timestamp"]), tstamp("end", row["ending_timestamp"])],
-                       "parties": [{"role": "to" if row["call_direction"] == "Outgoing" else "from", "kind": "phone",
-                                    "value": row["phone_number"], "value_norm": norm_phone(row["phone_number"])}],
-                       "text": None, "attrs": {"direction": (row["call_direction"] or "").lower(), "call_type": row["call_type"],
-                       "duration": row["call_duration"]}, "files": []}
-            else:
-                rec = {"type": "other", "times": [tstamp(k, row[k]) for k, v in types.items() if v == "datetime" and row[k] not in (None, "")],
-                       "parties": [], "text": None, "attrs": {"lava_table": t}, "files": []}
-            rec.update({"record_id": rec_id(src_sha, loc, rec["type"]), "locator": loc, "provenance": prov, "raw": raw})
+def tstamp(role: str, value) -> dict:
+    return {"role": role, "raw": value, "encoding": "unix_seconds", "utc": utc(value), "tz_assumed": "UTC",
+            "precision": "s", "source_note": "already converted to UTC by the LEAPP; the value stored by the app is not in LAVA"}
+
+
+def kind_of(value: str) -> str:
+    if "@" in value:
+        return "email"
+    if re.fullmatch(r"\+?[\d\s()./-]{5,}", value):
+        return "phone"
+    return "handle"
+
+
+def party(role: str, value, is_self=None) -> dict:
+    value = str(value)
+    kind = kind_of(value)
+    norm = re.sub(r"[^\d+]", "", value) if kind == "phone" else value.lower()
+    return {"role": role, "kind": kind, "value": value, "value_norm": norm, "is_self": is_self}
+
+
+def duration_seconds(text) -> float | None:
+    """'HH:MM:SS' as shown by iLEAPP call history -> seconds; None if it does not have that form."""
+    m = re.fullmatch(r"(\d+):(\d{2}):(\d{2})", str(text or ""))
+    return int(m[1]) * 3600 + int(m[2]) * 60 + int(m[3]) if m else None
+
+
+def record_id(source_sha256: str, locator: str, rtype: str) -> str:
+    return hashlib.sha256(f"{source_sha256}\x00{locator}\x00{rtype}".encode("utf-8")).hexdigest()[:32]
+
+
+class Importer:
+    """Reads a LAVA folder and produces records, files and file names (the plugin part)."""
+
+    def __init__(self, lava_dir: Path):
+        self.dir = lava_dir
+        self.db_path = lava_dir / "_lava_artifacts.db"
+        self.meta = json.loads((lava_dir / "_lava_data.lava").read_text(encoding="utf-8"))
+        self.db = sqlite3.connect(f"{self.db_path.resolve().as_uri()}?mode=ro", uri=True)
+        self.db.row_factory = sqlite3.Row
+        info = self.meta["parser_info"]
+        self.tool = {"name": info["leapp_name"], "version": info["leapp_version"]}
+        self.media = {r["media_ref_id"]: dict(r) for r in self.db.execute("SELECT * FROM _lava_media_info")}
+        self.files: dict[str, Path] = {}          # sha256 -> path in the LAVA folder
+        self.file_lines: dict[tuple, dict] = {}   # (sha256, original path) -> files.jsonl line
+        self.log: list[tuple[str, str]] = []
+
+    def add_file(self, ref) -> str | None:
+        m = self.media.get(ref)
+        if not m:
+            self.log.append(("warning", f"media reference {ref} not found in _lava_media_info"))
+            return None
+        path = self.dir / m["extraction_path"]
+        if not path.is_file():
+            self.log.append(("warning", f"media file {m['extraction_path']} missing"))
+            return None
+        sha = sha256_file(path)
+        self.files.setdefault(sha, path)
+        self.file_lines.setdefault((sha, m["source_path"]), {
+            "sha256": sha, "size": path.stat().st_size, "name": os.path.basename(m["source_path"] or m["extraction_path"]),
+            "original_path": m["source_path"], "mime": m["type"], "locator": f"media_ref={ref}"})
+        return sha
+
+    def records(self):
+        """Yield (record without host fields, x-lava provenance fields)."""
+        for category, artifacts in self.meta["artifacts"].items():
+            for art in artifacts:
+                table = art["tablename"]
+                prov = {"x-lava.artifact": art["name"], "x-lava.category": category,
+                        "x-lava.source_path": art.get("source_path")}
+                rows = list(self.db.execute(f'SELECT rowid AS _rowid, * FROM "{table}"'))
+                conv = (art.get("data_views") or {}).get("conversation")
+                if conv:
+                    for group in self.group_messages(table, rows):
+                        yield self.message(table, art, conv, group), prov
+                elif table == "callhistory":
+                    for row in rows:
+                        yield self.call(table, row), prov
+                else:
+                    types = {c["name"]: c["type"] for c in art.get("object_columns", [])}
+                    for row in rows:
+                        yield self.other(table, row, types), prov
+
+    @staticmethod
+    def raw(row) -> dict:
+        return {k: row[k] for k in row.keys() if k != "_rowid"}
+
+    def group_messages(self, table: str, rows: list) -> list[list]:
+        """Rows of one message, in table order. Without a message id column every row is its own message."""
+        id_col = MESSAGE_ID_COLUMN.get(table)
+        groups: dict = {}
+        for row in rows:
+            key = row[id_col] if id_col and id_col in row.keys() and row[id_col] not in (None, "") else ("rowid", row["_rowid"])
+            groups.setdefault(key, []).append(row)
+        return list(groups.values())
+
+    def message(self, table: str, art: dict, conv: dict, group: list) -> dict:
+        row = group[0]
+        col = lambda key, r=row: r[conv[key]] if conv.get(key) in r.keys() else None
+        has_dir = conv.get("directionColumn") in row.keys()
+        sent = has_dir and str(col("directionColumn")) == str(conv.get("directionSentValue"))
+        direction = ("outgoing" if sent else "incoming") if has_dir else "unknown"
+        parties = []
+        if sent:
+            own = col("sentMessageLabelColumn") or conv.get("sentMessageStaticLabel")
+            if own:
+                parties.append(party("from", own, True))
+        elif col("senderColumn"):
+            parties.append(party("from", col("senderColumn")))
+        tcol = conv.get("timeColumn")
+        times = [tstamp("message", row[tcol])] if tcol in row.keys() and row[tcol] not in (None, "") else []
+        files, seen = [], set()
+        for r in group:  # every row of the message may carry one attachment
+            refs = col("mediaColumn", r)
+            refs = json.loads(refs) if isinstance(refs, str) and refs.startswith("[") else ([refs] if refs else [])
+            for ref in refs:
+                sha = self.add_file(ref)
+                if sha and sha not in seen:
+                    seen.add(sha)
+                    files.append({"sha256": sha, "role": "attachment"})
+        thread_id = col("conversationDiscriminatorColumn")
+        attrs = {"direction": direction, "source_artifact": art["name"],
+                 "thread": {"id": str(thread_id), "label": col("conversationLabelColumn"), "is_group": None}
+                 if thread_id not in (None, "") else None}
+        id_col = MESSAGE_ID_COLUMN.get(table)
+        if len(group) > 1 or (id_col and id_col in row.keys() and row[id_col]):
+            attrs["source_message_id"] = str(row[id_col])
+            locator = f"table={table};{id_col}={row[id_col]}"
+            raw = {"lava_rows": [dict(self.raw(r), _rowid=r["_rowid"]) for r in group]}
+        else:
+            locator = f"table={table};rowid={row['_rowid']}"
+            raw = self.raw(row)
+        return {"type": "message", "locator": locator, "times": times, "parties": parties,
+                "text": col("textColumn"), "files": files, "attrs": attrs, "raw": raw}
+
+    def call(self, table: str, row) -> dict:
+        direction = (row["call_direction"] or "").lower()
+        direction = direction if direction in ("incoming", "outgoing") else "unknown"
+        role = {"outgoing": "to", "incoming": "from"}.get(direction, "participant")
+        times = [tstamp(r, row[c]) for r, c in (("start", "starting_timestamp"), ("end", "ending_timestamp"))
+                 if row[c] not in (None, "")]
+        return {"type": "call", "locator": f"table={table};rowid={row['_rowid']}", "times": times,
+                "parties": [party(role, row["phone_number"])] if row["phone_number"] else [], "text": None, "files": [],
+                "attrs": {"direction": direction, "duration_s": duration_seconds(row["call_duration"]),
+                          "source_artifact": "Call History", "x-lava.call_type": row["call_type"],
+                          "x-lava.answered": row["answered"]},
+                "raw": self.raw(row)}
+
+    def other(self, table: str, row, types: dict) -> dict:
+        times = [tstamp(c, row[c]) for c, t in types.items() if t == "datetime" and c in row.keys() and row[c] not in (None, "")]
+        return {"type": "other", "locator": f"table={table};rowid={row['_rowid']}", "times": times, "parties": [],
+                "text": None, "files": [], "attrs": {"lava_table": table}, "raw": self.raw(row)}
+
+
+def write_package(imp: Importer, out: Path) -> None:
+    """The host part: host fields, validation, container, index, manifest."""
+    schemas = SchemaSet(SCHEMAS)
+    run_id, package_id = uuid7(), uuid7()
+    started = utc_now()
+    src_sha = sha256_file(imp.db_path)
+    records, rejected = [], []
+    for n, (rec, prov) in enumerate(imp.records(), 1):
+        rec["record_id"] = record_id(src_sha, rec["locator"], rec["type"])
+        rec["run_id"] = run_id
+        rec["provenance"] = {"source_sha256": src_sha, "locator": rec["locator"], "tool": imp.tool["name"],
+                             "tool_version": imp.tool["version"], "plugin": PLUGIN["name"],
+                             "plugin_version": PLUGIN["version"], "run_id": run_id, **prov}
+        errors = schemas.errors(schemas.record_types[rec["type"]], rec) + schemas.host_field_errors(rec)
+        if errors:  # spec 8.5: invalid lines go to rejected.jsonl with the reason, never dropped silently
+            rejected.append({"file": "records.jsonl", "line_number": n, "line": canon(rec), "reason": "; ".join(errors)})
+        else:
             records.append(rec)
+    file_lines = [dict(line, run_id=run_id) for line in imp.file_lines.values()
+                  if line["sha256"] in imp.files]
+    entry = {"run_id": run_id, "kind": "import", "plugin": PLUGIN, "tool": imp.tool, "host": HOST,
+             "started_utc": started, "finished_utc": None, "operator": "example",
+             "inputs": [{"name": imp.db_path.name, "size": imp.db_path.stat().st_size, "sha256": src_sha,
+                         "md5": None, "sha1": None}],
+             "counts": {"records": len(records), "files": len(imp.files), "rejected": len(rejected)}, "prev_hash": None}
+    log = [{"ts_utc": started, "level": "info", "msg": f"reading {imp.dir.name}", "progress": 0}]
+    log += [{"ts_utc": utc_now(), "level": lvl, "msg": msg, "progress": None} for lvl, msg in imp.log]
+    log += [{"ts_utc": utc_now(), "level": "warning", "msg": f"rejected line {r['line_number']}: {r['reason'][:200]}",
+             "progress": None} for r in rejected]
+    entry["finished_utc"] = utc_now()
+    log.append({"ts_utc": entry["finished_utc"], "level": "info",
+                "msg": f"{len(records)} records, {len(imp.files)} files, {len(rejected)} rejected", "progress": 1})
 
-# container (ZIP64, files stored, metadata deflated)
-seg = f"containers/r-{run_id[:8]}-000.zip"
-part = os.path.join(out, seg + ".partial")
-run_entry = {"run_id": run_id, "kind": "import", "plugin": plugin, "tool": tool,
-             "inputs": [{"name": "_lava_artifacts.db", "size": os.path.getsize(db_path), "sha256": src_sha, "md5": None, "sha1": None}],
-             "counts": {"records": len(records), "files": len(files), "rejected": 0}}
-with zipfile.ZipFile(part, "w", allowZip64=True) as z:
-    z.writestr("run.json", json.dumps(run_entry, indent=2), zipfile.ZIP_DEFLATED)
-    z.writestr("records.jsonl", "\n".join(canon(r) for r in records) + "\n", zipfile.ZIP_DEFLATED)
-    z.writestr("files.jsonl", "\n".join(canon(f) for f in file_rows) + "\n", zipfile.ZIP_DEFLATED)
-    for sha, p in files.items(): z.write(p, f"files/{sha}", zipfile.ZIP_STORED)
-    z.writestr("log.jsonl", canon({"ts_utc": utc(time.time()), "level": "info", "msg": "example run"}) + "\n", zipfile.ZIP_DEFLATED)
-os.replace(part, os.path.join(out, seg))
+    (out / "containers").mkdir(parents=True, exist_ok=False)
+    seg = f"containers/r-{run_id}-000.zip"
+    partial = out / (seg + ".partial")
+    with zipfile.ZipFile(partial, "w", allowZip64=True) as z:  # spec 4: written as .partial, renamed when complete
+        for sha, path in imp.files.items():
+            z.write(path, f"files/{sha}", zipfile.ZIP_STORED)
+        z.writestr("run.json", canon(entry), zipfile.ZIP_DEFLATED)
+        z.writestr("records.jsonl", "".join(canon(r) + "\n" for r in records), zipfile.ZIP_DEFLATED)
+        if file_lines:
+            z.writestr("files.jsonl", "".join(canon(x) + "\n" for x in file_lines), zipfile.ZIP_DEFLATED)
+        if rejected:
+            z.writestr("rejected.jsonl", "".join(canon(x) + "\n" for x in rejected), zipfile.ZIP_DEFLATED)
+        z.writestr("log.jsonl", "".join(canon(x) + "\n" for x in log), zipfile.ZIP_DEFLATED)
+    os.replace(partial, out / seg)
+    entry["containers"] = [{"name": seg, "size": (out / seg).stat().st_size, "sha256": sha256_file(out / seg)}]
+    entry["entry_hash"] = sha256_hex(entry)  # RFC 8785 canonical JSON of the entry without entry_hash
+    write_index(out, entry, records, file_lines, src_sha)
+    manifest = {"format": "arca", "format_version": "0.1", "package_id": package_id, "title": "Synthetic LAVA example",
+                "created_utc": started, "origin": None, "runs": [entry], "signatures": []}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(records)} records, {len(imp.files)} files, {len(rejected)} rejected -> {out}")
 
-# index database (subset of ARCA 5.1)
-idx = sqlite3.connect(os.path.join(out, "index.sqlite"))
-idx.executescript("""
-CREATE TABLE run(run_id TEXT PRIMARY KEY, kind TEXT, plugin TEXT, plugin_version TEXT, tool TEXT, tool_version TEXT, status TEXT);
-CREATE TABLE file(sha256 TEXT PRIMARY KEY, size INTEGER, mime TEXT, segment TEXT, header_offset INTEGER, stored_length INTEGER);
-CREATE TABLE file_name(sha256 TEXT, run_id TEXT, original_path TEXT, name TEXT);
-CREATE TABLE record(record_id TEXT PRIMARY KEY, type TEXT, run_id TEXT, device_id TEXT, ts_utc TEXT, text TEXT, attrs TEXT, raw TEXT, dup_group_id TEXT);
-CREATE TABLE record_time(record_id TEXT, role TEXT, raw TEXT, encoding TEXT, utc TEXT, tz_assumed TEXT, precision TEXT, source_note TEXT);
-CREATE TABLE identifier(identifier_id INTEGER PRIMARY KEY, kind TEXT, value_raw TEXT, value_norm TEXT, UNIQUE(kind, value_norm));
-CREATE TABLE record_party(record_id TEXT, role TEXT, identifier_id INTEGER);
-CREATE TABLE record_file(record_id TEXT, sha256 TEXT, role TEXT);
-CREATE TABLE provenance(record_id TEXT PRIMARY KEY, source_sha256 TEXT, locator TEXT, tool TEXT, tool_version TEXT, plugin TEXT, plugin_version TEXT, run_id TEXT, extra TEXT);
-CREATE VIRTUAL TABLE record_fts USING fts5(record_id UNINDEXED, text, attrs, raw, tokenize='unicode61 remove_diacritics 2');
-CREATE INDEX i_rec_type_ts ON record(type, ts_utc); CREATE INDEX i_party ON record_party(identifier_id);
-CREATE INDEX i_ident ON identifier(value_norm); CREATE INDEX i_rfile ON record_file(sha256);
-""")
-idx.execute("INSERT INTO run VALUES (?,?,?,?,?,?,?)", (run_id, "import", plugin["name"], plugin["version"], tool["name"], tool["version"], "committed"))
-with zipfile.ZipFile(os.path.join(out, seg)) as z:
-    for info in z.infolist():
-        if info.filename.startswith("files/"):
-            sha = info.filename[6:]
-            fr = next(f for f in file_rows if f["sha256"] == sha)
-            idx.execute("INSERT INTO file VALUES (?,?,?,?,?,?)", (sha, fr["size"], fr["mime"], seg, info.header_offset, info.compress_size))
-            idx.execute("INSERT INTO file_name VALUES (?,?,?,?)", (sha, run_id, fr["original_path"], fr["name"]))
-for r in records:
-    first = next((t["utc"] for t in r["times"] if t["utc"]), None)
-    idx.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?,?)", (r["record_id"], r["type"], run_id, "dev-01", first, r["text"], canon(r["attrs"]), canon(r["raw"]), None))
-    for t in r["times"]:
-        idx.execute("INSERT INTO record_time VALUES (?,?,?,?,?,?,?,?)", (r["record_id"], t["role"], str(t["raw"]), t["encoding"], t["utc"], t["tz_assumed"], t["precision"], t["source_note"]))
-    for p in r["parties"]:
-        p.setdefault("value_norm", p["value"])
-        idx.execute("INSERT OR IGNORE INTO identifier(kind, value_raw, value_norm) VALUES (?,?,?)", (p["kind"], p["value"], p["value_norm"]))
-        iid = idx.execute("SELECT identifier_id FROM identifier WHERE kind=? AND value_norm=?", (p["kind"], p["value_norm"])).fetchone()[0]
-        idx.execute("INSERT INTO record_party VALUES (?,?,?)", (r["record_id"], p["role"], iid))
-    for f in r["files"]:
-        idx.execute("INSERT INTO record_file VALUES (?,?,?)", (r["record_id"], f["sha256"], f["role"]))
-    pv = r["provenance"]
-    idx.execute("INSERT INTO provenance VALUES (?,?,?,?,?,?,?,?,?)", (r["record_id"], pv["source_sha256"], pv["locator"], pv["tool"], pv["tool_version"],
-                plugin["name"], plugin["version"], run_id, canon({k: pv[k] for k in ("lava_artifact", "lava_category", "original_source_path")})))
-    idx.execute("INSERT INTO record_fts VALUES (?,?,?,?)", (r["record_id"], r["text"] or "", canon(r["attrs"]), canon(r["raw"])))
-idx.commit(); idx.close()
 
-# manifest with hash chain
-run_entry.update({"started_utc": None, "finished_utc": utc(time.time()), "operator": "example",
-                  "containers": [{"name": seg, "size": os.path.getsize(os.path.join(out, seg)), "sha256": sha256_file(os.path.join(out, seg))}],
-                  "prev_hash": None})
-run_entry["entry_hash"] = hashlib.sha256(canon(run_entry).encode()).hexdigest()
-manifest = {"format": "arca", "format_version": "0.1", "package_id": package_id, "title": "Synthetic LAVA example",
-            "created_utc": utc(time.time()), "origin": None, "runs": [run_entry], "signatures": []}
-json.dump(manifest, open(os.path.join(out, "manifest.json"), "w"), indent=2)
-print(f"{len(records)} records, {len(files)} files -> {out}")
+def write_index(out: Path, entry: dict, records: list, file_lines: list, src_sha: str) -> None:
+    con = sqlite3.connect(out / "index.sqlite")
+    con.execute("PRAGMA foreign_keys = ON")
+    con.executescript((SCHEMAS / "index.sql").read_text(encoding="utf-8"))
+    run_id, seg = entry["run_id"], entry["containers"][0]["name"]
+    con.execute("INSERT INTO run VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (run_id, entry["kind"], PLUGIN["name"], PLUGIN["version"], entry["tool"]["name"], entry["tool"]["version"],
+                 HOST["name"], HOST["version"], entry["started_utc"], entry["finished_utc"], entry["operator"],
+                 entry["prev_hash"], entry["entry_hash"], "committed", canon(entry)))
+    for inp in entry["inputs"]:
+        con.execute("INSERT INTO source(run_id, name, size, sha256) VALUES (?,?,?,?)",
+                    (run_id, inp["name"], inp["size"], inp["sha256"]))
+    con.execute("INSERT INTO device VALUES (?, ?, NULL)", DEVICE)
+    mime = {x["sha256"]: x["mime"] for x in file_lines}
+    with zipfile.ZipFile(out / seg) as z:  # location of every stored file for direct access (spec 4, rule 4)
+        for info in z.infolist():
+            if info.filename.startswith("files/"):
+                sha = info.filename[6:]
+                con.execute("INSERT INTO file(sha256, size, mime, segment, header_offset, stored_length, method) "
+                            "VALUES (?,?,?,?,?,?,?)", (sha, info.file_size, mime.get(sha), seg, info.header_offset,
+                                                       info.compress_size, info.compress_type))
+    for x in file_lines:
+        con.execute("INSERT INTO file_name(sha256, run_id, original_path, name, source_sha256, locator, line) "
+                    "VALUES (?,?,?,?,?,?,?)", (x["sha256"], run_id, x["original_path"], x["name"], src_sha,
+                                               x["locator"], canon(x)))
+    for r in records:
+        first = next((t["utc"] for t in r["times"] if t["utc"]), None)
+        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?,?)", (r["record_id"], r["type"], run_id, DEVICE[0], first,
+                    r["text"], canon(r["attrs"]), canon(r["raw"]), None))
+        for t in r["times"]:
+            con.execute("INSERT OR IGNORE INTO record_time VALUES (?,?,?,?,?,?,?,?)", (r["record_id"], t["role"],
+                        t["raw"], t["encoding"], t["utc"], t["tz_assumed"], t["precision"], t["source_note"]))
+        for p in r["parties"]:
+            con.execute("INSERT OR IGNORE INTO identifier(kind, value_norm, value_raw) VALUES (?,?,?)",
+                        (p["kind"], p["value_norm"], p["value"]))
+            iid = con.execute("SELECT identifier_id FROM identifier WHERE kind=? AND value_norm=?",
+                              (p["kind"], p["value_norm"])).fetchone()[0]
+            is_self = None if p["is_self"] is None else int(p["is_self"])
+            con.execute("INSERT OR IGNORE INTO record_party VALUES (?,?,?,?,?,?)",
+                        (r["record_id"], p["role"], iid, p["value"], None, is_self))
+        for f in r["files"]:
+            con.execute("INSERT OR IGNORE INTO record_file VALUES (?,?,?)", (r["record_id"], f["sha256"], f["role"]))
+        pv = r["provenance"]
+        extra = {k: v for k, v in pv.items() if k.startswith("x-")}
+        con.execute("INSERT INTO provenance VALUES (?,?,?,?,?,?,?,?,?)", (r["record_id"], pv["source_sha256"],
+                    pv["locator"], pv["tool"], pv["tool_version"], pv["plugin"], pv["plugin_version"], run_id,
+                    canon(extra) if extra else None))
+        con.execute("INSERT INTO record_fts VALUES (?,?,?,?,?)",
+                    (r["record_id"], r["text"] or "", canon(r["attrs"]), canon(r["raw"]), ""))
+    con.commit()
+    con.close()
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 2:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    lava_dir, out = Path(argv[0]), Path(argv[1])
+    if out.exists():
+        print(f"{out} already exists; choose a new output folder", file=sys.stderr)
+        return 2
+    write_package(Importer(lava_dir), out)
+    report = validate(out, full=True)  # the example checks its own output with the reference validator
+    print(report.to_text())
+    return 0 if report.valid else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

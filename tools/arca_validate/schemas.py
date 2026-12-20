@@ -42,8 +42,12 @@ class SchemaSet:
 
 
 def _describe(err) -> str:
-    path = "".join(f"[{p}]" if isinstance(p, int) else f".{p}" for p in err.absolute_path).lstrip(".")
-    return f"{path or '<root>'}: {err.message}" if len(err.message) < 300 else f"{path or '<root>'}: {err.message[:300]}..."
+    path = "".join(f"[{p}]" if isinstance(p, int) else f".{p}" for p in err.absolute_path).lstrip(".") or "<root>"
+    if err.validator in ("anyOf", "oneOf") and err.context:
+        # The default message repeats the whole instance; name the alternatives that failed instead.
+        reasons = sorted({c.message if len(c.message) < 120 else c.message[:120] + "..." for c in err.context})
+        return f"{path}: none of the {err.validator} alternatives holds: " + "; ".join(reasons)
+    return f"{path}: {err.message}" if len(err.message) < 300 else f"{path}: {err.message[:300]}..."
 
 
 def find_folder(root: Path, format_version: str) -> Path | None:

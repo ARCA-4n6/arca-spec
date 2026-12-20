@@ -43,20 +43,30 @@ def table(name, headers):
 sms_map, sms_obj = table('sms', sms_headers)
 call_map, call_obj = table('callhistory', call_headers)
 
-# one synthetic attachment
-img = png(4, 4, (200, 60, 60))
-src = "private/var/mobile/Library/SMS/Attachments/aa/00/IMG_0001.png"
-item_id = hashlib.sha1(src.encode()).hexdigest()
-open(os.path.join(out, "media", item_id + ".png"), "wb").write(img)
-db.execute("INSERT INTO _lava_media_items VALUES (?,?,?,?,?,?,?,?)", (item_id, src, "media/" + item_id + ".png", "image/png", None, None, None, 0))
-ref_id = hashlib.sha1((item_id + "sms").encode()).hexdigest()
-db.execute("INSERT INTO _lava_media_references VALUES (?,?,?,?,?)", (ref_id, item_id, "sms", "SMS", "IMG_0001.png"))
+def media(name, rgb):
+    """One synthetic attachment: media item, reference, file in media/. Returns (reference id, image bytes)."""
+    data = png(4, 4, rgb)
+    src = f"private/var/mobile/Library/SMS/Attachments/aa/00/{name}"
+    item_id = hashlib.sha1(src.encode()).hexdigest()
+    open(os.path.join(out, "media", item_id + ".png"), "wb").write(data)
+    db.execute("INSERT INTO _lava_media_items VALUES (?,?,?,?,?,?,?,?)", (item_id, src, "media/" + item_id + ".png", "image/png", None, None, None, 0))
+    ref = hashlib.sha1((item_id + "sms").encode()).hexdigest()
+    db.execute("INSERT INTO _lava_media_references VALUES (?,?,?,?,?)", (ref, item_id, "sms", "SMS", name))
+    return ref, data
+
+ref_id, img = media("IMG_0001.png", (200, 60, 60))
+ref_id2, img2 = media("IMG_0002.png", (60, 200, 60))
+ref_id3, img3 = media("IMG_0003.png", (60, 60, 200))
 
 A, B = "+999 0000001", "+999 0000002"
 t0 = 1700000000  # 2023-11-14T22:13:20Z
+att = lambda name, data: (name, f"~/Library/SMS/Attachments/aa/00/{name}", "image/png", len(data))
+# iLEAPP's SMS artifact writes one row per attachment: GUID-0003 has two attachments, so two rows.
 sms_rows = [
   (t0, t0+60, t0+5, None, None, 0, A, A, "Synthetic hello", None, "", A, "SMS", "Incoming", 0, 1, 1, "", "", "", "", "", "", "", 101, "GUID-0001", 1),
-  (t0+120, None, t0+125, None, None, 1, "", A, "Synthetic reply with photo", ref_id, "", A, "iMessage", "Outgoing", 1, 1, 0, "e:", "", B, "IMG_0001.png", "~/Library/SMS/Attachments/aa/00/IMG_0001.png", "image/png", len(img), 102, "GUID-0002", 1),
+  (t0+120, None, t0+125, None, None, 1, "", A, "Synthetic reply with photo", ref_id, "", A, "iMessage", "Outgoing", 1, 1, 0, "e:", "", B, *att("IMG_0001.png", img), 102, "GUID-0002", 1),
+  (t0+180, t0+200, t0+185, None, None, 0, A, A, "Synthetic message with two photos", ref_id2, "", A, "iMessage", "Incoming", 0, 1, 1, "e:", "", "", *att("IMG_0002.png", img2), 103, "GUID-0003", 1),
+  (t0+180, t0+200, t0+185, None, None, 0, A, A, "Synthetic message with two photos", ref_id3, "", A, "iMessage", "Incoming", 0, 1, 1, "e:", "", "", *att("IMG_0003.png", img3), 103, "GUID-0003", 1),
 ]
 db.executemany(f'INSERT INTO sms VALUES ({",".join("?"*27)})', sms_rows)
 call_rows = [
@@ -74,7 +84,7 @@ lava = {"lava_schema_version": 2,
     "Calls & Contacts": [{"artifact_key": "callHistory", "name": "Call History", "tablename": "callhistory", "module": "callHistory",
        "column_map": call_map, "record_count": 2, "source_path": "private/var/mobile/Library/CallHistoryDB/CallHistory.storedata",
        "object_columns": [{"name": k, "type": v} for k, v in call_obj.items()]}],
-    "Messaging": [{"artifact_key": "sms", "name": "SMS", "tablename": "sms", "module": "sms", "column_map": sms_map, "record_count": 2,
+    "Messaging": [{"artifact_key": "sms", "name": "SMS", "tablename": "sms", "module": "sms", "column_map": sms_map, "record_count": 4,
        "source_path": "private/var/mobile/Library/SMS/sms.db",
        "object_columns": [{"name": k, "type": v} for k, v in sms_obj.items()],
        "data_views": {"conversation": {"conversationDiscriminatorColumn": "chat_id", "conversationLabelColumn": "chat_contact_id",
