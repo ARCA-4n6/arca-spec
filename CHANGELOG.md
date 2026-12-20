@@ -10,6 +10,8 @@ Not yet tagged. All changes go into this section until the first tag `v0.1.0-dra
 - Record type `message`: neutral time role `message` for a time the tool shows without saying whether it was sent or received; producers MUST NOT guess `sent`/`received` (section 5.4).
 - The LEAPP conversation-view mapping in section 5.4 is an informative example, not normative.
 - Section 5.2 refers to the generated field reference `spec/fields.md`.
+- Time-based artifacts split into the record types `web_visit`, `app_usage` and `log_entry`; `event` keeps only what fits no specific type and gets a fixed category list (section 5.5). Value lists are [Proposal]. Example mappings from LEAPPs, EvtxECmd and journald, verified against their sources.
+- Versioning rule: spec and schemas are released as one set with one version; unchanged schemas are carried forward and keep their own `version` (section 10).
 
 ### Schemas
 
@@ -17,6 +19,7 @@ Not yet tagged. All changes go into this section until the first tag `v0.1.0-dra
 - Remaining record types: `call`, `contact`, `location`, `media`, `event`, `finding`, `other`.
 - Manifest with run entry and hash chain fields, `run.json`, derivation, `files.jsonl` line, journal event, `plugin.toml`, job file, `result.json`, log line, `rejected.jsonl` line.
 - Timestamp encoding registry `timestamp-encodings.json` with its schema [Proposal].
+- Record types `web_visit`, `app_usage`, `log_entry`; `event` reworked (category list, time role `recorded`, `synced`/`source_device`).
 - Every schema carries its own `version` (all `0.1.0`).
 
 ### Tools and examples

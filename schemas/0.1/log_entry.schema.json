@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/log_entry.schema.json",
+  "title": "ARCA 0.1 record type: log_entry",
+  "version": "0.1.0",
+  "description": "One entry of a system or application log (e.g. Windows event log, systemd journal, Apple unified log, syslog, logcat), as delivered by a plugin in records.jsonl. text holds the message as stored or rendered by the tool.",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/record_base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "log_entry"
+    },
+    "times": {
+      "minItems": 1,
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "logged",
+                  "occurred",
+                  "recorded"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      },
+      "description": "Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened."
+    },
+    "parties": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "actor",
+                  "target"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "source"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "required": [
+        "log_format"
+      ],
+      "properties": {
+        "log_format": {
+          "enum": [
+            "evtx",
+            "journald",
+            "unified_log",
+            "syslog",
+            "logcat",
+            "text",
+            "other"
+          ]
+        },
+        "level": {
+          "enum": [
+            "critical",
+            "error",
+            "warning",
+            "notice",
+            "info",
+            "debug",
+            "trace",
+            "unknown",
+            null
+          ],
+          "description": "Normalized level; the mapping MUST be documented by the producer"
+        },
+        "level_as_stored": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Event id as stored, e.g. EVTX EventID, journald MESSAGE_ID"
+        },
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Emitting component, e.g. EVTX Provider, journald SYSLOG_IDENTIFIER, unified log subsystem, logcat tag"
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Log or category, e.g. EVTX Channel, unified log category, syslog facility"
+        },
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Computer or host name as stored"
+        },
+        "process": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pid": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "tid": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "user_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "User name as stored or resolved by the tool"
+        },
+        "user_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "SID, UID or other user id as stored"
+        },
+        "boot_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boot or session id, e.g. journald _BOOT_ID, unified log boot UUID"
+        },
+        "record_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sequence number as stored, e.g. EVTX EventRecordID, journald __SEQNUM"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Interpretation added by the tool, not part of the log (e.g. EvtxECmd MapDescription)"
+        },
+        "recovered": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "The tool recovered the entry from slack or unallocated space"
+        },
+        "synced": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated"
+        },
+        "source_device": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifier of the device the entry originated on, as stored, if the source names one"
+        },
+        "deleted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deleted_how": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "e.g. recoverable, carved, wal, as reported by the tool"
+        },
+        "source_artifact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the tool's artifact the record came from"
+        }
+      },
+      "patternProperties": {
+        "^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}
+      },
+      "additionalProperties": false
+    }
+  }
+}

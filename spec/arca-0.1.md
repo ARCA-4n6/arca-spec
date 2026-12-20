@@ -8,7 +8,7 @@ Draft, 2026-12-20
 
 Draft v0.1, not yet published. ARCA defines how the results of different forensic tools are stored together as one case package and exchanged between applications, without losing the original data or its provenance.
 
-**Goals.** One normalized model for common artifact types (messages, calls, contacts, locations, media, events, findings), so that any application can search, correlate and present results from any tool. The original record always stays next to the normalized one.
+**Goals.** One normalized model for common artifact types (messages, calls, contacts, locations, media, web visits, app usage, log entries, events, findings), so that any application can search, correlate and present results from any tool. The original record always stays next to the normalized one.
 
 **In scope:** package layout, manifest, file containers, index database, core record types, provenance, record IDs, timestamps, duplicates, journal (annotations and release), plugin contract, mapping files, conformance.
 
@@ -144,7 +144,10 @@ Every record MUST have a type, provenance and `raw`. Further required fields are
 | `contact` | Name or at least one identifier | Organization, notes, source app | Address books, app contacts |
 | `location` | Time, latitude, longitude (WGS 84) | Accuracy, altitude, source of fix | GPS, Wi-Fi, EXIF |
 | `media` | One file (`record_file` role `self`) | Capture time, camera, location | Photos, videos, audio, documents |
-| `event` | Time, category, short text | URL, app, user, outcome | Web history, app usage, logs |
+| `web_visit` | Time, URL, scope (`visit` or `url`) | Title, browser, profile, counts, transition, referrer | Browser and web view history |
+| `app_usage` | Time, app, activity | Duration, launch count, component, user, source device | knowledgeC, Biome, Screen Time, usagestats, Digital Wellbeing |
+| `log_entry` | Time, log format | Level, event id, provider, channel, process, user | EVTX, systemd journal, Apple unified log, syslog, logcat |
+| `event` | Time, category | Subject, state, value, app, user | Screen lock, power, connectivity, notifications, web searches, downloads |
 | `finding` | Category, short text | Confidence, linked records and files | Crypto hits, keyword hits, rule matches |
 | `other` | Nothing further | Anything | Tables without a better type |
 
@@ -201,6 +204,35 @@ All `attrs` beyond these MUST use the `x-<producer>.<field>` namespace. Values t
 | `mediaColumn` | `files[]` with role `attachment` |
 
 The view does not name recipients, read or delivery times, service or message ids; those stay in `raw` until an artifact-specific mapping adds them.
+
+### 5.5 Time-based record types: `web_visit`, `app_usage`, `log_entry`, `event`
+
+Time-based artifacts are split into specific types, so that each has required fields a reader can rely on. `event` takes only what fits no specific type. JSON Schemas: `web_visit.schema.json`, `app_usage.schema.json`, `log_entry.schema.json`, `event.schema.json`; all fields in [`fields.md`](fields.md). The value lists of `scope`, `activity`, `log_format`, `level` and `category` are **\[Proposal\]**.
+
+**Common to all four.** At least one timestamp. Time role `recorded` = when the source wrote the entry (e.g. knowledgeC `ZCREATIONDATE`, Biome SEGB timestamp), as opposed to when the activity happened. `attrs.synced` and `attrs.source_device` mark entries that the source says came from another device (e.g. Safari history origin, knowledgeC `Source Device ID`, Biome sync origin); a reader MUST NOT attribute such entries to the examined device without checking them.
+
+**`web_visit`.** `attrs.scope` says what one record stands for: `visit` = one single visit (Chromium `visits`, Firefox `moz_historyvisits`, Safari `history_visits`), `url` = one history entry per URL with counters and the last visit time (Chromium `urls`, Firefox `moz_places`). A `url` record is not a visit; its time role is `last_visited`. `attrs.transition` keeps the transition or visit type as stored, because browsers define it differently.
+
+**`app_usage`.** `attrs.activity`: `in_focus` (an interval of use, requires a `start` time), `launch`, `foreground`, `background`, `stop`, `visible` (single state changes), `summary` (usage aggregated over `attrs.period`, requires `duration_s` or `launch_count`), `other`. `attrs.activity_as_stored` keeps the source value (e.g. `MOVE_TO_FOREGROUND`).
+
+**`log_entry`.** `text` holds the message as stored or rendered. `attrs.description` is an interpretation added by the tool (e.g. EvtxECmd `MapDescription`) and is kept apart from the log content. `attrs.level` is normalized; the producer MUST document its level mapping and keep `level_as_stored`.
+
+**`event`.** `attrs.category` from a fixed list, or `x-<producer>.<name>`. `subject`, `state_as_stored` and `value` describe what happened, as stored.
+
+**Example mappings (informative, not normative).** Field names verified on 2026-12-20 against iLEAPP (commit 60c65f7), ALEAPP (commit 6ee9fca), EvtxECmd (`evtx` commit d1364c1, `EventRecord.cs`) and the systemd journal field documentation (`man/systemd.journal-fields.xml`).
+
+| Source | ARCA |
+| --- | --- |
+| LEAPP Chromium – Web Visits: Visit Timestamp, URL, Title, Duration, Transition (As Stored), From Visit URL | `web_visit`, scope `visit`, role `visited`; `duration_s`, `transition`, `from_url` |
+| LEAPP Chromium – Web History: Last Visit Time, URL, Title, Visit Count, Typed Count, Hidden | `web_visit`, scope `url`, role `last_visited`; `visit_count`, `typed_count`, `hidden` |
+| iLEAPP Safari Browser – History: Visit Timestamp, Title, URL, Visit Count, Redirect Source/Destination, Visit ID, Origin (as stored), Profile | `web_visit`, scope `visit`; `source_visit_id`, `from_visit_id`, `redirect_to_visit_id`, `profile`; origin to `synced` only as documented by the producer |
+| iLEAPP knowledgeC – Application In Focus: Start Time, End Time, Time Added, Application | `app_usage`, activity `in_focus`, roles `start`, `end`, `recorded` |
+| iLEAPP Biome – In Focus: SEGB Timestamp, Absolute Timestamp, Bundle ID, Starting, Launch Reason, Sync Origin | `app_usage`; `launch_reason`, `source_device`/`synced` from the sync origin |
+| ALEAPP Digital Wellbeing – Events: Timestamp, Package Name, Event Type, Android User | `app_usage`, activity from the event type, `activity_as_stored`, `user` |
+| ALEAPP Usage Stats: Time Active, App Launch Count, Package, Event Type, Class | `app_usage`, activity `summary` or a state change by row kind; `duration_s`, `launch_count`, `component` |
+| EvtxECmd CSV: TimeCreated, EventId, Level, Provider, Channel, Computer, ProcessId, ThreadId, UserId, UserName, EventRecordId, MapDescription, Recovered/HiddenRecord | `log_entry`, format `evtx`, role `logged`; `event_id`, `level_as_stored`, `provider`, `channel`, `host`, `process`, `user_id`, `user_name`, `record_number`, `description`, `recovered` |
+| journald: `__REALTIME_TIMESTAMP`, `_SOURCE_REALTIME_TIMESTAMP`, `MESSAGE`, `PRIORITY`, `MESSAGE_ID`, `SYSLOG_IDENTIFIER`, `_PID`, `_COMM`, `_EXE`, `_UID`, `_HOSTNAME`, `_BOOT_ID`, `__SEQNUM` | `log_entry`, format `journald`; roles `logged` and `occurred`; `text`, `level`, `event_id`, `provider`, `process`, `user_id`, `host`, `boot_id`, `record_number` |
+| iLEAPP knowledgeC – Device Lock Status / Battery Percentage | `event`, category `device_state` / `power`; `state_as_stored` / `value` |
 
 ## 6. Provenance, IDs, timestamps, duplicates
 
@@ -402,7 +434,9 @@ Conformance levels **\[Proposal\]**:
 2. **Writer:** creates packages and runs that pass the validator.
 3. **Journal:** reads, writes and merges journals, including release and visibility.
 
-All test data MUST be synthetic. The spec and schemas are versioned with semantic versioning; a reader MUST refuse a major version it does not know and SHOULD read newer minor versions, ignoring unknown fields.
+All test data MUST be synthetic.
+
+**Versioning.** The spec and its schemas are released together as one set with one version (semantic versioning). Each release has its own folder `schemas/<major.minor>/`; a package states the set in `manifest.format_version` and is validated against exactly that folder. A schema that did not change is carried into the next folder unchanged, and its own `version` keyword shows in which release it last changed (e.g. `message` stays `0.1.0` while `event` becomes `0.2.0`); the changelog names the changed schemas. Because every record type builds on `common.schema.json`, a change there is a change for all types. A reader MUST refuse a major version it does not know and SHOULD read newer minor versions, ignoring unknown fields.
 
 ## 11. Relation to CASE/UCO and AFF4-L
 
@@ -424,4 +458,6 @@ Both mappings are planned as companion documents, not part of v0.1.
 - [ ] Release targets and visibility values.
 - [ ] Reading files in place from source ZIP containers (e.g. UFDR) instead of copying them.
 - [ ] Signature algorithm and key handling for `signatures`.
+- [ ] Check every record schema against real tool output (LEAPPs, EZTools, UFDR, AXIOM) as done for `message`, `web_visit`, `app_usage`, `log_entry` and `event`; Apple unified log fields still to verify.
+- [ ] Own types for web searches and downloads (now `event` categories `search` and `download`).
 - [ ] Confirm or change every item tagged **\[Proposal\]**.

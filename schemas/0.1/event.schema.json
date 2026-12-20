@@ -3,51 +3,213 @@
   "$id": "https://arca.example/0.1/event.schema.json",
   "title": "ARCA 0.1 record type: event",
   "version": "0.1.0",
-  "description": "Something that happened at a time, e.g. web history, app usage or a log entry, as delivered by a plugin in records.jsonl.",
-  "allOf": [{"$ref": "common.schema.json#/$defs/record_base"}],
+  "description": "Something that happened at a time and fits no more specific type (web_visit, app_usage, log_entry, call, message, location), e.g. screen lock, power, connectivity or notification events, web searches and downloads, as delivered by a plugin in records.jsonl.",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/record_base"
+    }
+  ],
   "type": "object",
-  "required": ["text"],
   "properties": {
-    "type": {"const": "event"},
-    "text": {"type": "string", "minLength": 1, "description": "Short text describing the event"},
+    "type": {
+      "const": "event"
+    },
     "times": {
       "minItems": 1,
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["occurred", "start", "end", "first_seen", "last_seen"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "occurred",
+                  "start",
+                  "end",
+                  "first_seen",
+                  "last_seen",
+                  "recorded"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
         }
-      }
+      },
+      "description": "Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened."
     },
     "parties": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["user", "actor", "target"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "actor",
+                  "target"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
         }
       }
     },
     "files": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["attachment", "thumbnail", "source"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "attachment",
+                  "thumbnail",
+                  "source"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
         }
       }
     },
     "attrs": {
       "type": "object",
-      "required": ["category"],
+      "required": [
+        "category"
+      ],
       "properties": {
-        "category": {"type": "string", "minLength": 1, "description": "Lowercase category, e.g. web_visit, app_usage, power, log"},
-        "url": {"type": ["string", "null"]},
-        "title": {"type": ["string", "null"]},
-        "app": {"type": ["string", "null"], "description": "Bundle or package id of the app, if known"},
-        "user": {"type": ["string", "null"], "description": "User or account name as stored"},
-        "outcome": {"type": ["string", "null"], "description": "Result as stored, e.g. success, failure"},
-        "count": {"type": ["integer", "null"], "minimum": 0, "description": "Repetition count as stated by the source, e.g. visit count"},
-        "deleted": {"type": ["boolean", "null"]},
-        "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
-        "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}
+        "category": {
+          "anyOf": [
+            {
+              "enum": [
+                "device_state",
+                "power",
+                "connectivity",
+                "notification",
+                "media_playback",
+                "search",
+                "download",
+                "security",
+                "account",
+                "system",
+                "other"
+              ]
+            },
+            {
+              "$ref": "common.schema.json#/$defs/x_role"
+            }
+          ],
+          "description": "Fixed list; producer-specific categories as x-<producer>.<name>"
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the event is about, e.g. screen, battery, wifi, bluetooth, an app id"
+        },
+        "state_as_stored": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "State or action exactly as stored, e.g. Locked, Plugged In"
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "description": "Value as stored, e.g. battery percent, search term"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "app": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Bundle or package id of the app, if known"
+        },
+        "user": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "User or account name as stored"
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Result as stored, e.g. success, failure"
+        },
+        "count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Repetition count as stated by the source"
+        },
+        "synced": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated"
+        },
+        "source_device": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifier of the device the entry originated on, as stored, if the source names one"
+        },
+        "deleted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deleted_how": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "e.g. recoverable, carved, wal, as reported by the tool"
+        },
+        "source_artifact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the tool's artifact the record came from"
+        }
       },
-      "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
+      "patternProperties": {
+        "^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}
+      },
       "additionalProperties": false
     }
   }

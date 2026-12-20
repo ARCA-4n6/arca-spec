@@ -187,9 +187,136 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
 
+### `web_visit`
+
+A visit to a URL in a browser or web view, or the per-URL history entry of a browser (scope), as delivered by a plugin in records.jsonl. Web searches and downloads are not web_visit; use event until they get their own types.
+
+Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
+
+| Field | Required | Null | Values | Meaning |
+| --- | --- | --- | --- | --- |
+| `type` | yes |  | `"web_visit"` |  |
+| `locator` | yes |  | string, non-empty |  |
+| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
+| `times[].role` | yes |  | `visited`, `last_visited`, `first_visited`, `recorded`, `x-…` |  |
+| `parties` | yes |  | array of [Party](#party) |  |
+| `parties[].role` | yes |  | `user`, `x-…` |  |
+| `text` | no | yes | string |  |
+| `files` | yes |  | array of [File reference](#file-reference) |  |
+| `files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` |  |
+| `attrs` | yes |  | object |  |
+| `attrs.url` | yes |  | string, non-empty |  |
+| `attrs.scope` | yes |  | `visit`, `url` | visit = one row per single visit (e.g. Chromium visits, Firefox moz_historyvisits, Safari history_visits); url = one row per URL with counters and last visit (e.g. Chromium urls, Firefox moz_places) |
+| `attrs.title` | no | yes | string |  |
+| `attrs.browser` | no | yes | string | Browser or app as stored or as named by the tool, e.g. Chrome, Safari, Firefox |
+| `attrs.profile` | no | yes | string | Browser profile as stored |
+| `attrs.visit_count` | no | yes | integer, ≥ 0 |  |
+| `attrs.typed_count` | no | yes | integer, ≥ 0 |  |
+| `attrs.typed` | no | yes | boolean | The source states that the URL was typed |
+| `attrs.hidden` | no | yes | boolean | Hidden flag as stored |
+| `attrs.transition` | no | yes | string | Transition or visit type exactly as stored or as shown by the tool; not normalized |
+| `attrs.duration_s` | no | yes | number, ≥ 0 | Visit duration in seconds, if the source stores one |
+| `attrs.source_visit_id` | no | yes | string | The source's own visit or URL id |
+| `attrs.from_visit_id` | no | yes | string | The source's id of the referring visit |
+| `attrs.from_url` | no | yes | string | URL of the referring visit, if resolved by the tool |
+| `attrs.redirect_to_visit_id` | no | yes | string | The source's id of the visit this one redirected to |
+| `attrs.synced` | no | yes | boolean | true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated |
+| `attrs.source_device` | no | yes | string | Identifier of the device the entry originated on, as stored, if the source names one |
+| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
+| `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
+| `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
+| `raw` | yes |  | object |  |
+
+### `app_usage`
+
+Use of an app on a device: launch, focus, foreground/background change or a usage summary, as delivered by a plugin in records.jsonl.
+
+Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
+
+| Field | Required | Null | Values | Meaning |
+| --- | --- | --- | --- | --- |
+| `type` | yes |  | `"app_usage"` |  |
+| `locator` | yes |  | string, non-empty |  |
+| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
+| `times[].role` | yes |  | `start`, `end`, `occurred`, `last_used`, `recorded`, `x-…` |  |
+| `parties` | yes |  | array of [Party](#party) |  |
+| `parties[].role` | yes |  | `user`, `x-…` |  |
+| `text` | no | yes | string |  |
+| `files` | yes |  | array of [File reference](#file-reference) |  |
+| `files[].role` | yes |  | `icon`, `screenshot`, `x-…` |  |
+| `attrs` | yes |  | object |  |
+| `attrs.app` | yes |  | string, non-empty | Bundle id, package name or executable as stored |
+| `attrs.app_name` | no | yes | string | Display name, if the source has one |
+| `attrs.app_version` | no | yes | string |  |
+| `attrs.activity` | yes |  | `in_focus`, `launch`, `foreground`, `background`, `stop`, `visible`, `summary`, `other` | in_focus = interval in which the app was used (start/end); launch, foreground, background, stop, visible = a single state change; summary = usage aggregated over a period (e.g. Screen Time, Android usagestats daily) |
+| `attrs.activity_as_stored` | no | yes | string | Event or state value exactly as stored, e.g. MOVE_TO_FOREGROUND |
+| `attrs.duration_s` | no | yes | number, ≥ 0 | Usage time in seconds as stated by the source |
+| `attrs.launch_count` | no | yes | integer, ≥ 0 |  |
+| `attrs.launch_reason` | no | yes | string |  |
+| `attrs.component` | no | yes | string | Activity or class name inside the app, e.g. Android component |
+| `attrs.period` | no | yes | `day`, `week`, `month`, `year`, `other` | Aggregation period of a summary |
+| `attrs.user` | no | yes | string | Device user, Android user id or account as stored |
+| `attrs.synced` | no | yes | boolean | true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated |
+| `attrs.source_device` | no | yes | string | Identifier of the device the entry originated on, as stored, if the source names one |
+| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
+| `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
+| `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
+| `raw` | yes |  | object |  |
+
+Additional rules:
+
+- If `attrs.activity` = `"in_focus"`: `times` contains an item where `role` = `"start"`.
+- If `attrs.activity` = `"summary"`: (`attrs.duration_s` present or `attrs.launch_count` present).
+
+### `log_entry`
+
+One entry of a system or application log (e.g. Windows event log, systemd journal, Apple unified log, syslog, logcat), as delivered by a plugin in records.jsonl. text holds the message as stored or rendered by the tool.
+
+Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
+
+| Field | Required | Null | Values | Meaning |
+| --- | --- | --- | --- | --- |
+| `type` | yes |  | `"log_entry"` |  |
+| `locator` | yes |  | string, non-empty |  |
+| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
+| `times[].role` | yes |  | `logged`, `occurred`, `recorded`, `x-…` |  |
+| `parties` | yes |  | array of [Party](#party) |  |
+| `parties[].role` | yes |  | `user`, `actor`, `target`, `x-…` |  |
+| `text` | no | yes | string |  |
+| `files` | yes |  | array of [File reference](#file-reference) |  |
+| `files[].role` | yes |  | `source`, `x-…` |  |
+| `attrs` | yes |  | object |  |
+| `attrs.log_format` | yes |  | `evtx`, `journald`, `unified_log`, `syslog`, `logcat`, `text`, `other` |  |
+| `attrs.level` | no | yes | `critical`, `error`, `warning`, `notice`, `info`, `debug`, `trace`, `unknown` | Normalized level; the mapping MUST be documented by the producer |
+| `attrs.level_as_stored` | no | yes | string |  |
+| `attrs.event_id` | no | yes | string | Event id as stored, e.g. EVTX EventID, journald MESSAGE_ID |
+| `attrs.provider` | no | yes | string | Emitting component, e.g. EVTX Provider, journald SYSLOG_IDENTIFIER, unified log subsystem, logcat tag |
+| `attrs.channel` | no | yes | string | Log or category, e.g. EVTX Channel, unified log category, syslog facility |
+| `attrs.host` | no | yes | string | Computer or host name as stored |
+| `attrs.process` | no | yes | object |  |
+| `attrs.process.pid` | no | yes | integer, ≥ 0 |  |
+| `attrs.process.tid` | no | yes | integer, ≥ 0 |  |
+| `attrs.process.name` | no | yes | string |  |
+| `attrs.process.path` | no | yes | string |  |
+| `attrs.user_name` | no | yes | string | User name as stored or resolved by the tool |
+| `attrs.user_id` | no | yes | string | SID, UID or other user id as stored |
+| `attrs.boot_id` | no | yes | string | Boot or session id, e.g. journald _BOOT_ID, unified log boot UUID |
+| `attrs.record_number` | no | yes | string | Sequence number as stored, e.g. EVTX EventRecordID, journald __SEQNUM |
+| `attrs.description` | no | yes | string | Interpretation added by the tool, not part of the log (e.g. EvtxECmd MapDescription) |
+| `attrs.recovered` | no | yes | boolean | The tool recovered the entry from slack or unallocated space |
+| `attrs.synced` | no | yes | boolean | true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated |
+| `attrs.source_device` | no | yes | string | Identifier of the device the entry originated on, as stored, if the source names one |
+| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
+| `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
+| `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
+| `raw` | yes |  | object |  |
+
 ### `event`
 
-Something that happened at a time, e.g. web history, app usage or a log entry, as delivered by a plugin in records.jsonl.
+Something that happened at a time and fits no more specific type (web_visit, app_usage, log_entry, call, message, location), e.g. screen lock, power, connectivity or notification events, web searches and downloads, as delivered by a plugin in records.jsonl.
 
 Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 
@@ -197,21 +324,26 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"event"` |  |
 | `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 |  |
-| `times[].role` | yes |  | `occurred`, `start`, `end`, `first_seen`, `last_seen`, `x-…` |  |
+| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
+| `times[].role` | yes |  | `occurred`, `start`, `end`, `first_seen`, `last_seen`, `recorded`, `x-…` |  |
 | `parties` | yes |  | array of [Party](#party) |  |
 | `parties[].role` | yes |  | `user`, `actor`, `target`, `x-…` |  |
-| `text` | yes | yes | string, non-empty | Short text describing the event |
+| `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` |  |
 | `attrs` | yes |  | object |  |
-| `attrs.category` | yes |  | string, non-empty | Lowercase category, e.g. web_visit, app_usage, power, log |
+| `attrs.category` | yes |  | `device_state`, `power`, `connectivity`, `notification`, `media_playback`, `search`, `download`, `security`, `account`, `system`, `other`, `x-…` | Fixed list; producer-specific categories as x-<producer>.<name> |
+| `attrs.subject` | no | yes | string | What the event is about, e.g. screen, battery, wifi, bluetooth, an app id |
+| `attrs.state_as_stored` | no | yes | string | State or action exactly as stored, e.g. Locked, Plugged In |
+| `attrs.value` | no | yes | boolean or number or string | Value as stored, e.g. battery percent, search term |
 | `attrs.url` | no | yes | string |  |
 | `attrs.title` | no | yes | string |  |
 | `attrs.app` | no | yes | string | Bundle or package id of the app, if known |
 | `attrs.user` | no | yes | string | User or account name as stored |
 | `attrs.outcome` | no | yes | string | Result as stored, e.g. success, failure |
-| `attrs.count` | no | yes | integer, ≥ 0 | Repetition count as stated by the source, e.g. visit count |
+| `attrs.count` | no | yes | integer, ≥ 0 | Repetition count as stated by the source |
+| `attrs.synced` | no | yes | boolean | true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated |
+| `attrs.source_device` | no | yes | string | Identifier of the device the entry originated on, as stored, if the source names one |
 | `attrs.deleted` | no | yes | boolean |  |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
@@ -518,7 +650,7 @@ Version **0.1.0** · Schema: `schemas/0.1/plugin.schema.json`
 | `input.detect` | no |  | object | Detection hints; only 'filename' is defined so far |
 | `input.detect.filename` | no |  | array of string, non-empty |  |
 | `output` | no |  | object |  |
-| `output.types` | no |  | array of `message`, `call`, `contact`, `location`, `media`, `event`, `finding`, `other` |  |
+| `output.types` | no |  | array of `message`, `call`, `contact`, `location`, `media`, `web_visit`, `app_usage`, `log_entry`, `event`, `finding`, `other` |  |
 | `resources` | no |  | object |  |
 | `resources.gpu` | no |  | `none`, `optional`, `required` |  |
 | `resources.memory_mb` | no |  | integer, ≥ 0 |  |

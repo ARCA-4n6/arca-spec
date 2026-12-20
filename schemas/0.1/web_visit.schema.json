@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/web_visit.schema.json",
+  "title": "ARCA 0.1 record type: web_visit",
+  "version": "0.1.0",
+  "description": "A visit to a URL in a browser or web view, or the per-URL history entry of a browser (scope), as delivered by a plugin in records.jsonl. Web searches and downloads are not web_visit; use event until they get their own types.",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/record_base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "web_visit"
+    },
+    "times": {
+      "minItems": 1,
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visited",
+                  "last_visited",
+                  "first_visited",
+                  "recorded"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      },
+      "description": "Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened."
+    },
+    "parties": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "favicon",
+                  "thumbnail",
+                  "snapshot"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "required": [
+        "url",
+        "scope"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "enum": [
+            "visit",
+            "url"
+          ],
+          "description": "visit = one row per single visit (e.g. Chromium visits, Firefox moz_historyvisits, Safari history_visits); url = one row per URL with counters and last visit (e.g. Chromium urls, Firefox moz_places)"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "browser": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Browser or app as stored or as named by the tool, e.g. Chrome, Safari, Firefox"
+        },
+        "profile": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Browser profile as stored"
+        },
+        "visit_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "typed_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "typed": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "The source states that the URL was typed"
+        },
+        "hidden": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Hidden flag as stored"
+        },
+        "transition": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Transition or visit type exactly as stored or as shown by the tool; not normalized"
+        },
+        "duration_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Visit duration in seconds, if the source stores one"
+        },
+        "source_visit_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The source's own visit or URL id"
+        },
+        "from_visit_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The source's id of the referring visit"
+        },
+        "from_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "URL of the referring visit, if resolved by the tool"
+        },
+        "redirect_to_visit_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The source's id of the visit this one redirected to"
+        },
+        "synced": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated"
+        },
+        "source_device": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifier of the device the entry originated on, as stored, if the source names one"
+        },
+        "deleted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deleted_how": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "e.g. recoverable, carved, wal, as reported by the tool"
+        },
+        "source_artifact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the tool's artifact the record came from"
+        }
+      },
+      "patternProperties": {
+        "^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}
+      },
+      "additionalProperties": false
+    }
+  }
+}

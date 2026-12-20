@@ -45,7 +45,7 @@
       "properties": {
         "types": {
           "type": "array",
-          "items": {"enum": ["message", "call", "contact", "location", "media", "event", "finding", "other"]}
+          "items": {"enum": ["message", "call", "contact", "location", "media", "web_visit", "app_usage", "log_entry", "event", "finding", "other"]}
         }
       },
       "additionalProperties": false

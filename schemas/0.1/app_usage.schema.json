@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/app_usage.schema.json",
+  "title": "ARCA 0.1 record type: app_usage",
+  "version": "0.1.0",
+  "description": "Use of an app on a device: launch, focus, foreground/background change or a usage summary, as delivered by a plugin in records.jsonl.",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/record_base"
+    },
+    {
+      "if": {
+        "properties": {
+          "attrs": {
+            "properties": {
+              "activity": {
+                "const": "in_focus"
+              }
+            },
+            "required": [
+              "activity"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "times": {
+            "contains": {
+              "properties": {
+                "role": {
+                  "const": "start"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "attrs": {
+            "properties": {
+              "activity": {
+                "const": "summary"
+              }
+            },
+            "required": [
+              "activity"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attrs": {
+            "anyOf": [
+              {
+                "required": [
+                  "duration_s"
+                ]
+              },
+              {
+                "required": [
+                  "launch_count"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "app_usage"
+    },
+    "times": {
+      "minItems": 1,
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "start",
+                  "end",
+                  "occurred",
+                  "last_used",
+                  "recorded"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      },
+      "description": "Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened."
+    },
+    "parties": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "icon",
+                  "screenshot"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "required": [
+        "app",
+        "activity"
+      ],
+      "properties": {
+        "app": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Bundle id, package name or executable as stored"
+        },
+        "app_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Display name, if the source has one"
+        },
+        "app_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "activity": {
+          "enum": [
+            "in_focus",
+            "launch",
+            "foreground",
+            "background",
+            "stop",
+            "visible",
+            "summary",
+            "other"
+          ],
+          "description": "in_focus = interval in which the app was used (start/end); launch, foreground, background, stop, visible = a single state change; summary = usage aggregated over a period (e.g. Screen Time, Android usagestats daily)"
+        },
+        "activity_as_stored": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Event or state value exactly as stored, e.g. MOVE_TO_FOREGROUND"
+        },
+        "duration_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Usage time in seconds as stated by the source"
+        },
+        "launch_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "launch_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "component": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Activity or class name inside the app, e.g. Android component"
+        },
+        "period": {
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "year",
+            "other",
+            null
+          ],
+          "description": "Aggregation period of a summary"
+        },
+        "user": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Device user, Android user id or account as stored"
+        },
+        "synced": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated"
+        },
+        "source_device": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifier of the device the entry originated on, as stored, if the source names one"
+        },
+        "deleted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deleted_how": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "e.g. recoverable, carved, wal, as reported by the tool"
+        },
+        "source_artifact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the tool's artifact the record came from"
+        }
+      },
+      "patternProperties": {
+        "^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}
+      },
+      "additionalProperties": false
+    }
+  }
+}

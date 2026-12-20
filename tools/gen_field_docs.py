@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = ROOT / "schemas" / "0.1"
 OUT = ROOT / "spec" / "fields.md"
 
-RECORD_TYPES = ["message", "call", "contact", "location", "media", "event", "finding", "other"]
+RECORD_TYPES = ["message", "call", "contact", "location", "media", "web_visit", "app_usage", "log_entry", "event", "finding", "other"]
 OTHER_SCHEMAS = ["manifest", "run", "files-line", "derivation", "journal-event", "plugin", "job", "result",
                  "log-line", "rejected-line"]
 
