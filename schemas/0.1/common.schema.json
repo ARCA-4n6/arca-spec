@@ -89,6 +89,21 @@
       },
       "additionalProperties": false
     },
+    "device": {
+      "type": "object",
+      "description": "Device or data source of a run (spec section 3) or a job (spec 8.3).",
+      "required": ["device_id"],
+      "properties": {
+        "device_id": {"type": "string", "minLength": 1},
+        "label": {"type": ["string", "null"]},
+        "identifiers": {
+          "type": ["object", "null"],
+          "description": "Identifiers as reported, e.g. serial number or IMEI; values as strings",
+          "additionalProperties": {"type": ["string", "null"]}
+        }
+      },
+      "additionalProperties": false
+    },
     "provenance": {
       "description": "Spec section 6.1. Added by the host when a run is committed; plugins do not deliver it.",
       "type": "object",

@@ -12,6 +12,10 @@ Not yet tagged. All changes go into this section until the first tag `v0.1.0-dra
 - Section 5.2 refers to the generated field reference `spec/fields.md`.
 - Time-based artifacts split into the record types `web_visit`, `app_usage` and `log_entry`; `event` keeps only what fits no specific type and gets a fixed category list (section 5.5). Value lists are [Proposal]. Example mappings from LEAPPs, EvtxECmd and journald, verified against their sources.
 - Versioning rule: spec and schemas are released as one set with one version; unchanged schemas are carried forward and keep their own `version` (section 10).
+- Schema validation of every line at commit is optional (section 8.5); the host only has to check that each line is a JSON object with `type` and `locator`. Conformance is checked separately with the validator.
+- `index.sqlite` is optional and reduced to a position index (tables `run`, `file`, `record`: where each record line and each stored file is). Full-text search, identifier, party and time tables are left to readers (sections 2, 4, 5.1, 5.3).
+- The device of a run moves from the index into the run entry (`device`, section 3); records belong to the device of their run.
+- Duplicate groups are delivered as derivations (section 6.4).
 
 ### Schemas
 
@@ -22,10 +26,14 @@ Not yet tagged. All changes go into this section until the first tag `v0.1.0-dra
 - Record types `web_visit`, `app_usage`, `log_entry`; `event` reworked (category list, time role `recorded`, `synced`/`source_device`).
 - Every schema carries its own `version` (all `0.1.0`).
 - `index.sql`: DDL of `index.sqlite` with all tables of section 5.1, the required indexes and the FTS5 table (section 5.3).
+- `index.sql` reduced to the optional position index (`run`, `file`, `record` with segment, entry and line).
+- `common.schema.json`: new definition `device` (`device_id`, `label`, `identifiers`); used by the run entry (`run.json`, manifest) and the job file.
 
 ### Tools and examples
 
 - Reference validator `tools/arca_validate` (CLI `arca-validate <package> [--full] [--json]`, exit code 0 = valid, 1 = invalid): layout and names, manifest schema and run hash chain (RFC 8785, own implementation), container size and SHA-256, every container entry against its schema, record ids, file references, index (local header name `files/<sha256>`, stored length), journal hash chains; full mode checks every stored file's SHA-256. Dependencies pinned in `requirements.txt`, listed in `DEPENDENCIES.md`.
+- Validator: `index.sqlite` optional; checks the slim position index, and in full mode every indexed record position (`index.record_position`). JSONL entries are streamed instead of read into memory; record ids are kept as 16-byte values, so large packages fit in memory.
+- Test vectors `valid-no-index` and `broken-index-record-position`; every vector run carries a `device`.
 - Test vectors `tests/vectors/` (2 valid, 12 broken: hash chain, removed run, container hash, local header name, message schema, missing required fields, record id, index, journal, unknown format version), each with the expected validator result in quick and full mode. Generated deterministically by `tests/make_vectors.py` (`--check` detects outdated vectors).
 - pytest suite in `tests/`: validator against every vector in quick and full mode, CLI exit codes and JSON report, RFC 8785 (including the RFC sample), schemas and the examples of the spec, timestamp encoding examples, `index.sql`, generated files up to date, LAVA example end to end. Runs offline. Dev dependencies pinned in `requirements-dev.txt`.
 - `rpds-py` pin corrected to 2026.9.1, the latest version on PyPI.

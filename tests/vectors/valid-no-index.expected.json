@@ -1,0 +1,14 @@
+{
+  "vector": "valid-no-index",
+  "description": "Two runs without the optional position index index.sqlite.",
+  "quick": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+  }
+}

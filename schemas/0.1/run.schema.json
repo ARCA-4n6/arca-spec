@@ -23,6 +23,10 @@
         "started_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
         "finished_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
         "operator": {"type": ["string", "null"]},
+        "device": {
+          "anyOf": [{"$ref": "common.schema.json#/$defs/device"}, {"type": "null"}],
+          "description": "Device or data source the run's input belongs to; null if the run has none (e.g. a worker run). Records belong to the device of their run."
+        },
         "inputs": {
           "type": "array",
           "items": {

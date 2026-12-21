@@ -496,6 +496,7 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `runs[].started_utc` | yes |  | UTC date-time (…Z) |  |
 | `runs[].finished_utc` | yes |  | UTC date-time (…Z) |  |
 | `runs[].operator` | yes | yes | string |  |
+| `runs[].device` | no | yes | object | Device or data source the run's input belongs to; null if the run has none (e.g. a worker run). Records belong to the device of their run. |
 | `runs[].inputs` | yes |  | array of object |  |
 | `runs[].inputs[].name` | yes |  | string, non-empty |  |
 | `runs[].inputs[].size` | yes |  | integer, ≥ 0 |  |
@@ -533,6 +534,7 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | `started_utc` | no |  | UTC date-time (…Z) |  |
 | `finished_utc` | no |  | UTC date-time (…Z) |  |
 | `operator` | no | yes | string |  |
+| `device` | no | yes | object | Device or data source the run's input belongs to; null if the run has none (e.g. a worker run). Records belong to the device of their run. |
 | `inputs` | yes |  | array of object |  |
 | `inputs[].name` | yes |  | string, non-empty |  |
 | `inputs[].size` | yes |  | integer, ≥ 0 |  |

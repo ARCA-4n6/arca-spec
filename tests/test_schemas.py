@@ -174,13 +174,5 @@ def test_index_sql_creates_required_tables_and_indexes():
         table = con.execute("SELECT tbl_name FROM sqlite_master WHERE name=?", (name,)).fetchone()[0]
         cols = tuple(r[2] for r in con.execute(f"PRAGMA index_info('{name}')"))
         index_cols.add((table, cols))
-    required = {("record", ("type", "ts_utc")), ("record", ("device_id", "ts_utc")),
-                ("record_party", ("identifier_id",)), ("identifier", ("value_norm",)), ("record_file", ("sha256",))}
+    required = {("record", ("type", "ts_utc")), ("record", ("run_id",))}
     assert required <= index_cols
-
-
-def test_index_sql_fts_removes_diacritics():
-    con = sqlite3.connect(":memory:")
-    con.executescript((SCHEMAS / "index.sql").read_text(encoding="utf-8"))
-    con.execute("INSERT INTO record_fts VALUES ('r1', 'Café crème', '{}', '{}', '')")
-    assert con.execute("SELECT record_id FROM record_fts WHERE record_fts MATCH 'cafe creme'").fetchall() == [("r1",)]

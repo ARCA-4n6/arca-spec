@@ -2,13 +2,15 @@
 """Reference validator for ARCA packages.
 
 Checks: package layout and names, manifest schema, run hash chain (RFC 8785), container size and SHA-256,
-every container entry against its schema, record ids, references between records and files, index.sqlite
-(tables, local header name files/<sha256> for every indexed file, stored length), journals (schema, hash chain
-per writer). Full mode additionally checks the SHA-256 of every stored file.
+every container entry against its schema, record ids, references between records and files, the optional
+position index index.sqlite (tables, runs, record counts, local header name files/<sha256> for every indexed
+file, stored length), journals (schema, hash chain per writer). Full mode additionally checks the SHA-256 of
+every stored file and the position of every indexed record. JSONL entries are streamed, not read into memory.
 """
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 import sqlite3
@@ -23,8 +25,7 @@ from .schemas import DEFAULT_ROOT, SchemaSet, find_folder
 from .zipcheck import ZipHeaderError, hash_entry, read_local_header
 
 TOP_LEVEL = {"manifest.json", "index.sqlite", "containers", "journal", "ext"}
-INDEX_TABLES = ["run", "source", "device", "file", "file_name", "record", "record_time", "identifier",
-                "record_party", "record_file", "provenance", "derivation", "dup_group", "record_fts"]
+INDEX_TABLES = ["run", "file", "record"]
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 RECORDS_RE = re.compile(r"^records(-[0-9]{3})?\.jsonl$")
 SEGMENT_RE = re.compile(r"^r-[0-9a-f-]+-[0-9]{3}\.zip$")
@@ -85,9 +86,9 @@ class Validator:
         self.runs: list[_Run] = []
         self.segment_names: set[str] = set()
         self.stored: dict[str, list[tuple[str, zipfile.ZipInfo]]] = defaultdict(list)  # sha256 -> (segment, info)
-        self.record_ids: dict[str, str] = {}      # record_id -> where
+        self.record_ids: set[bytes] = set()       # 16-byte record ids, kept compact for large packages
         self.records_per_run: Counter = Counter()
-        self.referenced: list[tuple[str, str]] = []  # (sha256, where)
+        self.referenced: dict[str, str] = {}      # sha256 -> first place that references it
         self.journal_events = 0
 
     # ------------------------------------------------------------------ entry point
@@ -111,7 +112,7 @@ class Validator:
     # ------------------------------------------------------------------ layout
     def check_layout(self) -> None:
         r = self.r
-        for required, kind in (("manifest.json", "file"), ("containers", "dir"), ("index.sqlite", "file")):
+        for required, kind in (("manifest.json", "file"), ("containers", "dir")):
             p = self.pkg / required
             if not (p.is_file() if kind == "file" else p.is_dir()):
                 r.error("layout.missing", required, f"required {kind} is missing")
@@ -303,27 +304,26 @@ class Validator:
 
     def read_jsonl(self, z: zipfile.ZipFile, info: zipfile.ZipInfo, where: str, handle) -> None:
         try:
-            data = z.read(info)
-        except (zipfile.BadZipFile, OSError, zlib.error) as e:
+            with z.open(info) as f:
+                for no, raw_line in enumerate(f, 1):
+                    try:
+                        line = raw_line.decode("utf-8")
+                    except UnicodeDecodeError as e:
+                        self.r.error("jsonl.utf8", f"{where} line {no}", f"not UTF-8: {e}")
+                        continue
+                    if not line.strip():
+                        continue
+                    try:
+                        obj = json.loads(line)
+                    except json.JSONDecodeError as e:
+                        self.r.error("jsonl.json", f"{where} line {no}", f"not valid JSON: {e}")
+                        continue
+                    if not isinstance(obj, dict):
+                        self.r.error("jsonl.json", f"{where} line {no}", "line is not a JSON object")
+                        continue
+                    handle(obj, f"{where} line {no}")
+        except (zipfile.BadZipFile, OSError, zlib.error, EOFError) as e:
             self.r.error("container.entry_read", where, f"cannot read: {e}")
-            return
-        try:
-            text = data.decode("utf-8")
-        except UnicodeDecodeError as e:
-            self.r.error("jsonl.utf8", where, f"not UTF-8: {e}")
-            return
-        for no, line in enumerate(text.split("\n"), 1):
-            if not line.strip():
-                continue
-            try:
-                obj = json.loads(line)
-            except json.JSONDecodeError as e:
-                self.r.error("jsonl.json", f"{where} line {no}", f"not valid JSON: {e}")
-                continue
-            if not isinstance(obj, dict):
-                self.r.error("jsonl.json", f"{where} line {no}", "line is not a JSON object")
-                continue
-            handle(obj, f"{where} line {no}")
 
     def check_run_json(self, run: _Run, z: zipfile.ZipFile, info: zipfile.ZipInfo, where: str) -> None:
         try:
@@ -357,9 +357,10 @@ class Validator:
         rid = rec.get("record_id")
         prov = rec.get("provenance") if isinstance(rec.get("provenance"), dict) else {}
         if isinstance(rid, str):
-            if rid in self.record_ids:
-                r.error("record.duplicate_id", where, f"record_id {rid} also at {self.record_ids[rid]}")
-            self.record_ids[rid] = where
+            key = bytes.fromhex(rid) if len(rid) == 32 and all(c in "0123456789abcdef" for c in rid) else rid.encode()
+            if key in self.record_ids:
+                r.error("record.duplicate_id", where, f"record_id {rid} occurs more than once")
+            self.record_ids.add(key)
             self.records_per_run[run.run_id] += 1
             src, loc = prov.get("source_sha256"), rec.get("locator")
             if isinstance(src, str) and isinstance(loc, str) and isinstance(rtype, str):
@@ -377,16 +378,16 @@ class Validator:
                 r.error("record.provenance", where, "provenance plugin/plugin_version differ from the run")
             src = prov.get("source_sha256")
             if src not in run.input_hashes:
-                self.referenced.append((src, where + " provenance.source_sha256"))
+                self.referenced.setdefault(src, where + " provenance.source_sha256")
         for i, f in enumerate(rec.get("files") or []):
             if isinstance(f, dict) and isinstance(f.get("sha256"), str):
-                self.referenced.append((f["sha256"], f"{where} files[{i}]"))
+                self.referenced.setdefault(f["sha256"], f"{where} files[{i}]")
 
     def check_files_line(self, run: _Run, obj: dict, where: str) -> None:
         for msg in self.schemas.errors("files-line.schema.json", obj):
             self.r.error("files_line.schema", where, msg)
         if isinstance(obj.get("sha256"), str):
-            self.referenced.append((obj["sha256"], where))
+            self.referenced.setdefault(obj["sha256"], where)
 
     def check_derivation(self, run: _Run, obj: dict, where: str) -> None:
         run.derivations += 1
@@ -395,10 +396,10 @@ class Validator:
         result = obj.get("result") if isinstance(obj.get("result"), dict) else {}
         for i, f in enumerate(result.get("files") or []):
             if isinstance(f, dict) and isinstance(f.get("sha256"), str):
-                self.referenced.append((f["sha256"], f"{where} result.files[{i}]"))
+                self.referenced.setdefault(f["sha256"], f"{where} result.files[{i}]")
         target = obj.get("target") if isinstance(obj.get("target"), dict) else {}
         if isinstance(target.get("file"), str):
-            self.referenced.append((target["file"], f"{where} target.file"))
+            self.referenced.setdefault(target["file"], f"{where} target.file")
 
     def check_rejected(self, run: _Run, obj: dict, where: str) -> None:
         run.rejected += 1
@@ -410,12 +411,9 @@ class Validator:
 
     # ------------------------------------------------------------------ references
     def check_references(self) -> None:
-        missing: dict[str, str] = {}
-        for sha, where in self.referenced:
-            if sha not in self.stored and sha not in missing:
-                missing[sha] = where
-        for sha, where in missing.items():
-            self.r.error("reference.file_missing", where, f"file {sha} is not stored in any container")
+        for sha, where in self.referenced.items():
+            if sha not in self.stored:
+                self.r.error("reference.file_missing", where, f"file {sha} is not stored in any container")
         for sha, places in self.stored.items():
             if len(places) > 1:
                 self.r.warning("file.stored_twice", f"files/{sha}",
@@ -457,6 +455,58 @@ class Validator:
                         f"records per run {per_run} differ from the containers {dict(self.records_per_run)}")
         if "file" in tables:
             self.check_index_files(con)
+        if "record" in tables and self.full:
+            self.check_index_records(con)
+
+    def check_index_records(self, con: sqlite3.Connection) -> None:
+        """Full mode: every indexed record position must hold a line with that record_id.
+
+        Streams the index ordered by position next to the container entries, so memory stays flat."""
+        r = self.r
+        try:
+            rows = con.execute("SELECT record_id, segment, entry, line FROM record ORDER BY segment, entry, line")
+        except sqlite3.DatabaseError as e:
+            r.error("index.schema", "index.sqlite record", f"unexpected columns: {e}")
+            return
+        current = None   # (segment, entry)
+        z = lines = None
+        no = 0
+        try:
+            for rid, segment, entry, line in rows:
+                where = f"index.sqlite record {rid}"
+                if (segment, entry) != current:
+                    if z is not None:
+                        z.close()
+                    current, z, lines, no = (segment, entry), None, None, 0
+                    if segment not in self.segment_names:
+                        r.error("index.segment", where, f"segment {segment!r} is not a verified container of this package")
+                        continue
+                    try:
+                        z = zipfile.ZipFile(self.pkg / segment)
+                        lines = iter(io.TextIOWrapper(z.open(entry), encoding="utf-8"))
+                    except (KeyError, zipfile.BadZipFile, OSError) as e:
+                        r.error("index.record_position", where, f"{segment}:{entry} cannot be read: {e}")
+                        continue
+                if lines is None:
+                    continue
+                text = None
+                while no < line:
+                    text = next(lines, None)
+                    no += 1
+                    if text is None:
+                        break
+                found = None
+                if text is not None and no == line:
+                    try:
+                        found = json.loads(text).get("record_id")
+                    except (ValueError, AttributeError):
+                        found = None
+                if found != rid:
+                    r.error("index.record_position", where,
+                            f"{segment}:{entry} line {line} does not hold this record (found {found!r})")
+        finally:
+            if z is not None:
+                z.close()
 
     def check_index_files(self, con: sqlite3.Connection) -> None:
         r = self.r

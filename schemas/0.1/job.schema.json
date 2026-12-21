@@ -24,20 +24,7 @@
       }
     },
     "params": {"type": "object"},
-    "device": {
-      "anyOf": [
-        {
-          "type": "object",
-          "required": ["device_id"],
-          "properties": {
-            "device_id": {"type": "string", "minLength": 1},
-            "label": {"type": ["string", "null"]}
-          },
-          "additionalProperties": false
-        },
-        {"type": "null"}
-      ]
-    },
+    "device": {"anyOf": [{"$ref": "common.schema.json#/$defs/device"}, {"type": "null"}]},
     "output_dir": {"type": "string", "minLength": 1},
     "temp_dir": {"type": "string", "minLength": 1}
   },

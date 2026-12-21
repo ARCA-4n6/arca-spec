@@ -41,7 +41,7 @@ RUN_IDS = ["0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e", "0193f4b4-1b22-7d53-9e6f-2a3b
 PLUGIN = {"name": "example-importer", "version": "0.1.0"}
 TOOL = {"name": "ExampleTool", "version": "1.0"}
 HOST = {"name": "arca-test-vectors", "version": "0.1.0"}
-DEVICE = ("dev-01", "Synthetic phone")
+DEVICE = {"device_id": "dev-01", "label": "Synthetic phone", "identifiers": {"serial": "SYNTHETIC-0001"}}
 
 
 def canon(obj) -> str:
@@ -147,7 +147,9 @@ class Vector:
     journal_tamper: bool = False
     manifest_patch: Callable[[dict], None] | None = None  # applied after everything
     drop_run: int | None = None                           # remove this run from the manifest after building
+    index: bool = True                                    # write the optional position index
     index_skip_files: bool = False
+    index_patch: Callable[[sqlite3.Connection], None] | None = None  # applied to the finished index
     record_patch: Callable[[list[dict]], None] | None = None  # applied to the host-completed records of the last run
 
 
@@ -192,7 +194,7 @@ def build(vec: Vector, out_dir: Path) -> None:
         lines += [file_line(run, sha, size, n, m) for sha, size, n, m in run.names_only]
         entry = {"run_id": run.run_id, "kind": "import", "plugin": PLUGIN, "tool": TOOL, "host": HOST,
                  "started_utc": f"2026-12-20T17:0{i}:00Z", "finished_utc": f"2026-12-20T17:0{i}:30Z",
-                 "operator": "analyst01",
+                 "operator": "analyst01", "device": DEVICE,
                  "inputs": [{"name": run.input_name, "size": len(run.input_bytes), "sha256": run.source_sha256,
                              "md5": None, "sha1": None}],
                  "counts": {"records": len(records), "files": len(run.files), "rejected": len(run.rejected)},
@@ -246,8 +248,9 @@ def build(vec: Vector, out_dir: Path) -> None:
 
     manifest = {"format": "arca", "format_version": "0.1", "package_id": PACKAGE_ID, "title": f"Test vector {vec.name}",
                 "created_utc": "2026-12-20T17:00:00Z", "origin": None, "runs": entries, "signatures": []}
-    write_index(pkg / "index.sqlite", entries, all_records, all_lines, all_derivations,
-                [] if vec.index_skip_files else stored_files)
+    if vec.index:
+        write_index(pkg / "index.sqlite", entries, all_records, all_lines,
+                    [] if vec.index_skip_files else stored_files, vec.index_patch)
     if vec.journal:
         write_journals(pkg / "journal", [r for _, r in all_records], vec.journal_tamper)
     if vec.manifest_patch:
@@ -262,72 +265,27 @@ def build(vec: Vector, out_dir: Path) -> None:
                                                       newline="\n")
 
 
-def write_index(path: Path, entries, records, lines, derivations, stored_files) -> None:
-    """Populate index.sqlite per schemas/0.1/index.sql (reference for how a host fills the index)."""
+def write_index(path: Path, entries, records, lines, stored_files, patch=None) -> None:
+    """Populate the optional position index per schemas/0.1/index.sql (reference for how a host fills it)."""
     con = sqlite3.connect(path)
     con.execute("PRAGMA page_size = 1024")  # keeps the small vectors small; one page per table and index
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(DDL.read_text(encoding="utf-8"))
-    con.execute("INSERT INTO device VALUES (?, ?, NULL)", DEVICE)
     for e in entries:
-        con.execute("INSERT INTO run VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (e["run_id"], e["kind"], e["plugin"]["name"], e["plugin"]["version"], e["tool"]["name"],
-                     e["tool"]["version"], e["host"]["name"], e["host"]["version"], e["started_utc"],
-                     e["finished_utc"], e["operator"], e["prev_hash"], e["entry_hash"], "committed", canon(e)))
-        for inp in e["inputs"]:
-            con.execute("INSERT INTO source(run_id, name, size, sha256, md5, sha1) VALUES (?,?,?,?,?,?)",
-                        (e["run_id"], inp["name"], inp["size"], inp["sha256"], inp["md5"], inp["sha1"]))
+        con.execute("INSERT INTO run VALUES (?,?)", (e["run_id"], e["entry_hash"]))
     mime = {x["sha256"]: x.get("mime") for _, x in lines}
     for sha, size, seg, offset, stored_length, method in stored_files:
         con.execute("INSERT INTO file(sha256, size, mime, segment, header_offset, stored_length, method) "
                     "VALUES (?,?,?,?,?,?,?)", (sha, size, mime.get(sha), seg, offset, stored_length, method))
-    indexed = {f[0] for f in stored_files}
-    for run, x in lines:
-        if x["sha256"] in indexed:
-            con.execute("INSERT INTO file_name(sha256, run_id, original_path, name, times, source_sha256, locator, line) "
-                        "VALUES (?,?,?,?,?,?,?,?)", (x["sha256"], x["run_id"], x.get("original_path"), x["name"],
-                                                     canon(x.get("times", [])), run.source_sha256, x.get("locator"), canon(x)))
-    fts_derivations: dict[str, list[str]] = {}
-    for _run, _n, d in derivations:
-        target = d["target"].get("record")
-        if target and d["result"].get("text"):
-            fts_derivations.setdefault(target, []).append(d["result"]["text"])
-    for run, r in records:
+    line_no: dict[str, int] = {}
+    for run, r in records:  # every vector run writes one segment with one records.jsonl, in record order
+        seg = f"containers/r-{run.run_id}-000.zip"
+        line_no[seg] = line_no.get(seg, 0) + 1
         first = next((t["utc"] for t in r["times"] if t.get("utc")), None)
-        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?,?)",
-                    (r["record_id"], r["type"], run.run_id, DEVICE[0], first, r.get("text"), canon(r["attrs"]),
-                     canon(r.get("raw", {})), None))
-        for t in r["times"]:
-            con.execute("INSERT INTO record_time VALUES (?,?,?,?,?,?,?,?)",
-                        (r["record_id"], t["role"], t["raw"], t["encoding"], t.get("utc"), t.get("tz_assumed"),
-                         t.get("precision"), t.get("source_note")))
-        for p in r["parties"]:
-            norm = p.get("value_norm") or p["value"]
-            con.execute("INSERT OR IGNORE INTO identifier(kind, value_norm, value_raw) VALUES (?,?,?)",
-                        (p["kind"], norm, p["value"]))
-            iid = con.execute("SELECT identifier_id FROM identifier WHERE kind=? AND value_norm=?",
-                              (p["kind"], norm)).fetchone()[0]
-            is_self = None if p.get("is_self") is None else int(p["is_self"])
-            con.execute("INSERT INTO record_party VALUES (?,?,?,?,?,?)",
-                        (r["record_id"], p["role"], iid, p["value"], p.get("display_name"), is_self))
-        for f in r["files"]:
-            if f["sha256"] in indexed:
-                con.execute("INSERT INTO record_file VALUES (?,?,?)", (r["record_id"], f["sha256"], f["role"]))
-        pv = r["provenance"]
-        extra = {k: v for k, v in pv.items() if k.startswith("x-")}
-        con.execute("INSERT INTO provenance VALUES (?,?,?,?,?,?,?,?,?)",
-                    (r["record_id"], pv["source_sha256"], pv["locator"], pv["tool"], pv["tool_version"], pv["plugin"],
-                     pv["plugin_version"], pv["run_id"], canon(extra) if extra else None))
-        con.execute("INSERT INTO record_fts VALUES (?,?,?,?,?)",
-                    (r["record_id"], r.get("text") or "", canon(r["attrs"]), canon(r.get("raw", {})),
-                     " ".join(fts_derivations.get(r["record_id"], []))))
-    for run, n, d in derivations:  # after the records they refer to (foreign keys)
-        did = sha256(f"{run.run_id}\x00derivations.jsonl\x00{n}".encode())[:32]
-        result = d["result"]
-        con.execute("INSERT INTO derivation VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                    (did, run.run_id, d["target"].get("record"), d["target"].get("file"), d["kind"], d.get("model"),
-                     d.get("version"), canon(d.get("params", {})), d.get("confidence"), result.get("text"),
-                     canon(result)))
+        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?)",
+                    (r["record_id"], r["type"], run.run_id, first, seg, "records.jsonl", line_no[seg]))
+    if patch:
+        patch(con)
     con.commit()
     con.close()
 
@@ -415,6 +373,10 @@ def wrong_record_id(records: list[dict]) -> None:
     records[0]["record_id"] = "0" * 32
 
 
+def swap_lines(con: sqlite3.Connection) -> None:
+    con.execute("UPDATE record SET line = CASE line WHEN 1 THEN 2 WHEN 2 THEN 1 ELSE line END")
+
+
 def vectors() -> list[Vector]:
     ok = (True, set())
     return [
@@ -451,6 +413,11 @@ def vectors() -> list[Vector]:
                [single()], (False, {"record.record_id"}), journal=False, record_patch=wrong_record_id),
         Vector("broken-index-missing-file", "Stored files are not in the index table 'file'.",
                [run_a()], (False, {"index.file_missing"}), index_skip_files=True),
+        Vector("broken-index-record-position", "The position index points two records to each other's line; "
+               "quick mode does not read record positions, full mode does.",
+               [run_a()], ok, full=(False, {"index.record_position"}), journal=False, index_patch=swap_lines),
+        Vector("valid-no-index", "Two runs without the optional position index index.sqlite.",
+               [run_a(), run_b()], ok, index=False),
         Vector("broken-journal-hash", "A journal event was changed after its hash was computed.",
                [run_a()], (False, {"journal.hash_chain.hash"}), journal_tamper=True),
         Vector("broken-format-version", "format_version 1.0, a major version the validator does not know.",

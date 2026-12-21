@@ -18,5 +18,7 @@ Each vector is a package `<name>.arca/` and `<name>.expected.json` with the resu
 | `broken-manifest-missing-title` | invalid: `manifest.schema` | invalid: `manifest.schema` | manifest.json without the required field 'title'. |
 | `broken-record-id` | invalid: `record.record_id` | invalid: `record.record_id` | A record whose record_id is not derived from source_sha256, locator and type. |
 | `broken-index-missing-file` | invalid: `index.file_missing` | invalid: `index.file_missing` | Stored files are not in the index table 'file'. |
+| `broken-index-record-position` | valid | invalid: `index.record_position` | The position index points two records to each other's line; quick mode does not read record positions, full mode does. |
+| `valid-no-index` | valid | valid | Two runs without the optional position index index.sqlite. |
 | `broken-journal-hash` | invalid: `journal.hash_chain.hash` | invalid: `journal.hash_chain.hash` | A journal event was changed after its hash was computed. |
 | `broken-format-version` | invalid: `manifest.format_version` | invalid: `manifest.format_version` | format_version 1.0, a major version the validator does not know. |

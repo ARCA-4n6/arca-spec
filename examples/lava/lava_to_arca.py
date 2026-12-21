@@ -4,7 +4,7 @@
 Usage: python lava_to_arca.py <lava folder> <output>.arca
 
 Plays both roles of spec section 8: the importer (reads LAVA, produces records and files) and the host (adds
-record ids and provenance, validates every record, writes the container, index.sqlite and manifest.json).
+record ids and provenance, validates every record, writes the container, the optional position index index.sqlite and manifest.json).
 At the end it validates its own output with the reference validator (tools/arca_validate) in full mode and
 exits 1 if the package is invalid.
 
@@ -36,7 +36,7 @@ from arca_validate.schemas import SchemaSet  # noqa: E402
 
 PLUGIN = {"name": "lava-importer-example", "version": "1.0.0"}  # 1.0.0: locator scheme changed for merged messages
 HOST = {"name": "lava_to_arca.py (example host)", "version": "1.0.0"}
-DEVICE = ("dev-01", "Synthetic device")
+DEVICE = {"device_id": "dev-01", "label": "Synthetic device", "identifiers": None}
 SCHEMAS = ROOT / "schemas" / "0.1"
 # Artifact-specific refinement of the generic conversation mapping: column that identifies one message.
 # iLEAPP SMS: one row per attachment, rows of one message share 'Message GUID' (column message_guid).
@@ -226,7 +226,7 @@ class Importer:
 
 
 def write_package(imp: Importer, out: Path) -> None:
-    """The host part: host fields, validation, container, index, manifest."""
+    """The host part: host fields, validation, container, optional position index, manifest."""
     schemas = SchemaSet(SCHEMAS)
     run_id, package_id = uuid7(), uuid7()
     started = utc_now()
@@ -246,7 +246,7 @@ def write_package(imp: Importer, out: Path) -> None:
     file_lines = [dict(line, run_id=run_id) for line in imp.file_lines.values()
                   if line["sha256"] in imp.files]
     entry = {"run_id": run_id, "kind": "import", "plugin": PLUGIN, "tool": imp.tool, "host": HOST,
-             "started_utc": started, "finished_utc": None, "operator": "example",
+             "started_utc": started, "finished_utc": None, "operator": "example", "device": DEVICE,
              "inputs": [{"name": imp.db_path.name, "size": imp.db_path.stat().st_size, "sha256": src_sha,
                          "md5": None, "sha1": None}],
              "counts": {"records": len(records), "files": len(imp.files), "rejected": len(rejected)}, "prev_hash": None}
@@ -274,26 +274,20 @@ def write_package(imp: Importer, out: Path) -> None:
     os.replace(partial, out / seg)
     entry["containers"] = [{"name": seg, "size": (out / seg).stat().st_size, "sha256": sha256_file(out / seg)}]
     entry["entry_hash"] = sha256_hex(entry)  # RFC 8785 canonical JSON of the entry without entry_hash
-    write_index(out, entry, records, file_lines, src_sha)
+    write_index(out, entry, records, file_lines)
     manifest = {"format": "arca", "format_version": "0.1", "package_id": package_id, "title": "Synthetic LAVA example",
                 "created_utc": started, "origin": None, "runs": [entry], "signatures": []}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(records)} records, {len(imp.files)} files, {len(rejected)} rejected -> {out}")
 
 
-def write_index(out: Path, entry: dict, records: list, file_lines: list, src_sha: str) -> None:
+def write_index(out: Path, entry: dict, records: list, file_lines: list) -> None:
+    """Optional position index (spec 5.1): where every stored file and every record line is."""
     con = sqlite3.connect(out / "index.sqlite")
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript((SCHEMAS / "index.sql").read_text(encoding="utf-8"))
     run_id, seg = entry["run_id"], entry["containers"][0]["name"]
-    con.execute("INSERT INTO run VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (run_id, entry["kind"], PLUGIN["name"], PLUGIN["version"], entry["tool"]["name"], entry["tool"]["version"],
-                 HOST["name"], HOST["version"], entry["started_utc"], entry["finished_utc"], entry["operator"],
-                 entry["prev_hash"], entry["entry_hash"], "committed", canon(entry)))
-    for inp in entry["inputs"]:
-        con.execute("INSERT INTO source(run_id, name, size, sha256) VALUES (?,?,?,?)",
-                    (run_id, inp["name"], inp["size"], inp["sha256"]))
-    con.execute("INSERT INTO device VALUES (?, ?, NULL)", DEVICE)
+    con.execute("INSERT INTO run VALUES (?,?)", (run_id, entry["entry_hash"]))
     mime = {x["sha256"]: x["mime"] for x in file_lines}
     with zipfile.ZipFile(out / seg) as z:  # location of every stored file for direct access (spec 4, rule 4)
         for info in z.infolist():
@@ -302,34 +296,10 @@ def write_index(out: Path, entry: dict, records: list, file_lines: list, src_sha
                 con.execute("INSERT INTO file(sha256, size, mime, segment, header_offset, stored_length, method) "
                             "VALUES (?,?,?,?,?,?,?)", (sha, info.file_size, mime.get(sha), seg, info.header_offset,
                                                        info.compress_size, info.compress_type))
-    for x in file_lines:
-        con.execute("INSERT INTO file_name(sha256, run_id, original_path, name, source_sha256, locator, line) "
-                    "VALUES (?,?,?,?,?,?,?)", (x["sha256"], run_id, x["original_path"], x["name"], src_sha,
-                                               x["locator"], canon(x)))
-    for r in records:
+    for line, r in enumerate(records, 1):
         first = next((t["utc"] for t in r["times"] if t["utc"]), None)
-        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?,?)", (r["record_id"], r["type"], run_id, DEVICE[0], first,
-                    r["text"], canon(r["attrs"]), canon(r["raw"]), None))
-        for t in r["times"]:
-            con.execute("INSERT OR IGNORE INTO record_time VALUES (?,?,?,?,?,?,?,?)", (r["record_id"], t["role"],
-                        t["raw"], t["encoding"], t["utc"], t["tz_assumed"], t["precision"], t["source_note"]))
-        for p in r["parties"]:
-            con.execute("INSERT OR IGNORE INTO identifier(kind, value_norm, value_raw) VALUES (?,?,?)",
-                        (p["kind"], p["value_norm"], p["value"]))
-            iid = con.execute("SELECT identifier_id FROM identifier WHERE kind=? AND value_norm=?",
-                              (p["kind"], p["value_norm"])).fetchone()[0]
-            is_self = None if p["is_self"] is None else int(p["is_self"])
-            con.execute("INSERT OR IGNORE INTO record_party VALUES (?,?,?,?,?,?)",
-                        (r["record_id"], p["role"], iid, p["value"], None, is_self))
-        for f in r["files"]:
-            con.execute("INSERT OR IGNORE INTO record_file VALUES (?,?,?)", (r["record_id"], f["sha256"], f["role"]))
-        pv = r["provenance"]
-        extra = {k: v for k, v in pv.items() if k.startswith("x-")}
-        con.execute("INSERT INTO provenance VALUES (?,?,?,?,?,?,?,?,?)", (r["record_id"], pv["source_sha256"],
-                    pv["locator"], pv["tool"], pv["tool_version"], pv["plugin"], pv["plugin_version"], run_id,
-                    canon(extra) if extra else None))
-        con.execute("INSERT INTO record_fts VALUES (?,?,?,?,?)",
-                    (r["record_id"], r["text"] or "", canon(r["attrs"]), canon(r["raw"]), ""))
+        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?)",
+                    (r["record_id"], r["type"], run_id, first, seg, "records.jsonl", line))
     con.commit()
     con.close()
 
