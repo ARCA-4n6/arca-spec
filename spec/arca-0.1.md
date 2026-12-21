@@ -71,7 +71,7 @@ Names inside the package MUST be ASCII, MUST NOT depend on case sensitivity and 
       "started_utc": "2026-12-20T17:01:00Z",
       "finished_utc": "2026-12-20T17:09:30Z",
       "operator": "analyst01",
-      "device": {"device_id": "dev-01", "label": "Phone A", "identifiers": {"imei": "<as reported>"}},
+      "devices": [{"device_id": "dev-01", "label": "Phone A", "identifiers": {"imei": "<as reported>"}}],
       "inputs": [{"name": "export.db", "size": 104857600, "sha256": "...", "md5": null, "sha1": null}],
       "containers": [{"name": "containers/r-0193f4b3-000.zip", "size": 3758096384, "sha256": "..."}],
       "counts": {"records": 1250000, "files": 84000, "rejected": 12},
@@ -85,7 +85,8 @@ Names inside the package MUST be ASCII, MUST NOT depend on case sensitivity and 
 
 - `package_id`, `run_id`: UUIDv7 **\[Proposal\]**.
 - Runs form a hash chain via `prev_hash` and `entry_hash`; a removed or altered run is detectable. Canonical JSON = RFC 8785 (JCS) **\[Proposal\]**.
-- `device`: the device or data source the run's input belongs to (`device_id`, optional `label` and `identifiers`), or null when the run has none (e.g. a worker run). The host takes it from the job (section 8). Records belong to the device of their run.
+- `devices`: the devices or data sources in the run's input (`device_id`, optional `label` and `identifiers`), each `device_id` once; empty when the run has none (e.g. a worker run). One input can hold several devices, for example a phone and its SIM card or memory card as separate extractions, or one export with two phones. The host takes the list from `result.json` if the plugin reports one, otherwise the job's device (section 8).
+- A record names its device in `device_id`. If the run has exactly one device, `device_id` MAY be omitted and the record belongs to that device. If the run has several, every record MUST carry a `device_id` from the list. If the run has none, records MUST NOT carry one. The same rules apply to `files.jsonl` lines (a file name belongs to a device, for example a memory card). A plugin MUST NOT guess the device. If the input does not assign some records to a device, the plugin lists an extra device for them (for example with the label `unassigned`) and says so in its log **\[Proposal\]**.
 - Input hashes: SHA-256 is mandatory; MD5 and SHA-1 only when supplied, for comparison with tool reports.
 - `signatures`: detached signatures over the latest `entry_hash` (algorithm and key identifier per entry) **\[Proposal\]**. Readers MUST verify the chain and SHOULD verify container hashes; full verification MAY run in the background.
 - `origin`: for a package derived from another (e.g. a released subset), the source `package_id` and its latest `entry_hash`, so records can be traced and journals merged back.
@@ -120,7 +121,7 @@ The containers hold everything a reader needs. A package MAY additionally contai
 | --- | --- | --- |
 | `run` | `run_id` | Runs covered by the index, with their `entry_hash` |
 | `file` | `sha256` | Size, MIME type, segment, header offset, stored length, compression method |
-| `record` | `record_id` | Type, run, primary time (`ts_utc`), segment, container entry and line number of the record |
+| `record` | `record_id` | Type, run, device, primary time (`ts_utc`), segment, container entry and line number of the record |
 
 - The index is derived data. It MUST be rebuildable from the containers and the manifest, and a reader MUST NOT treat it as evidence.
 - If present, it MUST cover every run of the manifest, every stored file and every record. The validator checks this (section 10).
@@ -154,7 +155,7 @@ The field reference [`fields.md`](fields.md) lists every field of every schema, 
 ### 5.3 SQLite settings for the position index
 
 - Closed packages SHOULD be opened with `mode=ro`, and with `immutable=1` on read-only or network media **\[Proposal\]**.
-- Required indexes: `record(type, ts_utc)`, `record(run_id)`.
+- Required indexes: `record(type, ts_utc)`, `record(run_id)`, `record(device_id, ts_utc)`.
 
 ### 5.4 Record type `message`
 
@@ -343,7 +344,7 @@ The host starts `<entrypoint> run --job <path>/job.json`.
 
 | File | Required | Content |
 | --- | --- | --- |
-| `result.json` | Yes | `status` (ok, partial, failed), counts, tool name and version found in the input |
+| `result.json` | Yes | `status` (ok, partial, failed), counts, tool name and version found in the input, optionally the devices found in the input (section 3) |
 | `records.jsonl` | Importer, mapping | One record per line |
 | `derivations.jsonl` | Worker | Target, kind, model, version, params, confidence, result |
 | `files/<sha256>` + `files.jsonl` | If files are delivered | Content named by SHA-256; names, paths, times, MIME type |
@@ -365,6 +366,7 @@ The host adds `record_id`, `run_id` and the remaining provenance.
 - Output MUST be deterministic for the same input and plugin version, apart from log timestamps.
 - Exit code 0 = finished (see `result.json`), 1 = failed, 2 = invalid job. Partial output of a cancelled job is discarded.
 - The host MUST check that every line is a JSON object with `type` and `locator`, because it needs both for the record ID (section 6.2). Lines that fail this check go to `rejected.jsonl` with the reason and are counted in the manifest, never dropped silently.
+- The host MUST check `device_id` in records and `files.jsonl` lines against the run's devices (section 3). Lines that fail go to `rejected.jsonl` the same way.
 - Validating every line against the JSON Schemas at commit is OPTIONAL. A host that does validate MUST handle invalid lines the same way (`rejected.jsonl`, counted). Whether a package conforms is checked separately with the validator (section 10), at any time, for example before a package is handed over.
 
 ## 9. Mapping files (TOML)

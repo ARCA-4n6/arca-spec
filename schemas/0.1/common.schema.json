@@ -49,7 +49,12 @@
         "text": {"type": ["string", "null"]},
         "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}},
         "attrs": {"type": "object"},
-        "raw": {"type": "object"}
+        "raw": {"type": "object"},
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none."
+        }
       }
     },
     "md5": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
@@ -91,7 +96,7 @@
     },
     "device": {
       "type": "object",
-      "description": "Device or data source of a run (spec section 3) or a job (spec 8.3).",
+      "description": "Device or data source (spec section 3): one entry of a run's devices, the device of a job (spec 8.3) or a device reported in result.json (spec 8.4).",
       "required": ["device_id"],
       "properties": {
         "device_id": {"type": "string", "minLength": 1},

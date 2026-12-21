@@ -42,6 +42,7 @@ PLUGIN = {"name": "example-importer", "version": "0.1.0"}
 TOOL = {"name": "ExampleTool", "version": "1.0"}
 HOST = {"name": "arca-test-vectors", "version": "0.1.0"}
 DEVICE = {"device_id": "dev-01", "label": "Synthetic phone", "identifiers": {"serial": "SYNTHETIC-0001"}}
+SIM = {"device_id": "dev-01-sim", "label": "Synthetic SIM card", "identifiers": {"iccid": "SYNTHETIC-ICCID-0001"}}
 
 
 def canon(obj) -> str:
@@ -129,6 +130,7 @@ class Run:
     entry_hash_override: str | None = None
     zip_patch: Callable[[Path], None] | None = None       # applied before hashing (writer error)
     after_seal: Callable[[Path], None] | None = None      # applied after hashing (tampering)
+    devices: list[dict] = field(default_factory=lambda: [DEVICE])
 
     @property
     def source_sha256(self) -> str:
@@ -194,7 +196,7 @@ def build(vec: Vector, out_dir: Path) -> None:
         lines += [file_line(run, sha, size, n, m) for sha, size, n, m in run.names_only]
         entry = {"run_id": run.run_id, "kind": "import", "plugin": PLUGIN, "tool": TOOL, "host": HOST,
                  "started_utc": f"2026-12-20T17:0{i}:00Z", "finished_utc": f"2026-12-20T17:0{i}:30Z",
-                 "operator": "analyst01", "device": DEVICE,
+                 "operator": "analyst01", "devices": run.devices,
                  "inputs": [{"name": run.input_name, "size": len(run.input_bytes), "sha256": run.source_sha256,
                              "md5": None, "sha1": None}],
                  "counts": {"records": len(records), "files": len(run.files), "rejected": len(run.rejected)},
@@ -278,12 +280,13 @@ def write_index(path: Path, entries, records, lines, stored_files, patch=None) -
         con.execute("INSERT INTO file(sha256, size, mime, segment, header_offset, stored_length, method) "
                     "VALUES (?,?,?,?,?,?,?)", (sha, size, mime.get(sha), seg, offset, stored_length, method))
     line_no: dict[str, int] = {}
-    for run, r in records:  # every vector run writes one segment with one records.jsonl, in record order
+    for run, r in records:
+        device = r.get("device_id") or (run.devices[0]["device_id"] if len(run.devices) == 1 else None)  # every vector run writes one segment with one records.jsonl, in record order
         seg = f"containers/r-{run.run_id}-000.zip"
         line_no[seg] = line_no.get(seg, 0) + 1
         first = next((t["utc"] for t in r["times"] if t.get("utc")), None)
-        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?)",
-                    (r["record_id"], r["type"], run.run_id, first, seg, "records.jsonl", line_no[seg]))
+        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?)",
+                    (r["record_id"], r["type"], run.run_id, device, first, seg, "records.jsonl", line_no[seg]))
     if patch:
         patch(con)
     con.commit()
@@ -357,6 +360,21 @@ def run_c(**kw) -> Run:
     return Run(RUN_IDS[2], "extra.db", INPUT_C, records=[message(20, "Synthetic message in run C")], **kw)
 
 
+def run_multi(**kw) -> Run:
+    # One input with two devices (phone and SIM as separate extractions); every record names its device.
+    phone_msg = dict(message(30, "Synthetic message on the phone"), device_id=DEVICE["device_id"])
+    sim_sms = dict(message(31, "Synthetic SMS stored on the SIM"), device_id=SIM["device_id"])
+    return Run(RUN_IDS[0], "multi.db", INPUT_A, records=[phone_msg, sim_sms], devices=[DEVICE, SIM], **kw)
+
+
+def drop_device(records: list[dict]) -> None:
+    del records[1]["device_id"]
+
+
+def unknown_device(records: list[dict]) -> None:
+    records[0]["device_id"] = "dev-99"
+
+
 def single(**kw) -> Run:
     return Run(RUN_IDS[0], "export.db", INPUT_A, records=[message(1)], **kw)
 
@@ -416,6 +434,12 @@ def vectors() -> list[Vector]:
         Vector("broken-index-record-position", "The position index points two records to each other's line; "
                "quick mode does not read record positions, full mode does.",
                [run_a()], ok, full=(False, {"index.record_position"}), journal=False, index_patch=swap_lines),
+        Vector("valid-multi-device", "One run with two devices (phone and SIM); every record names its device.",
+               [run_multi()], ok, journal=False),
+        Vector("broken-record-device", "A run with two devices: one record names a device that is not listed, "
+               "another names none.",
+               [run_multi()], (False, {"record.device"}), journal=False,
+               record_patch=lambda recs: (drop_device(recs), unknown_device(recs))),
         Vector("valid-no-index", "Two runs without the optional position index index.sqlite.",
                [run_a(), run_b()], ok, index=False),
         Vector("broken-journal-hash", "A journal event was changed after its hash was computed.",

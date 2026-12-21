@@ -70,6 +70,9 @@ class _Run:
         self.plugin = plugin.get("name")
         self.plugin_version = plugin.get("version")
         self.input_hashes = {i.get("sha256") for i in entry.get("inputs", []) if isinstance(i, dict)}
+        devices = entry.get("devices") if isinstance(entry.get("devices"), list) else []
+        self.device_list = [d.get("device_id") for d in devices if isinstance(d, dict)]
+        self.devices = set(self.device_list)
         self.records = 0
         self.rejected = 0
         self.derivations = 0
@@ -175,6 +178,8 @@ class Validator:
         seen_ids: set = set()
         for run in self.runs:
             where = f"manifest.json runs[{run.index}]"
+            if len(run.device_list) != len(run.devices):
+                self.r.error("manifest.devices", where, "a device_id is listed more than once in devices")
             if run.run_id in seen_ids:
                 r.error("manifest.run_id", where, f"run_id {run.run_id} appears twice")
             seen_ids.add(run.run_id)
@@ -367,6 +372,7 @@ class Validator:
                 expected = record_id(src, loc, rtype)
                 if rid != expected:
                     r.error("record.record_id", where, f"record_id is {rid}, computed {expected}")
+        self.check_device(run, rec, where, "record.device")
         if rec.get("run_id") != run.run_id:
             r.error("record.run_id", where, f"run_id is {rec.get('run_id')!r}, the run is {run.run_id}")
         if prov:
@@ -386,8 +392,17 @@ class Validator:
     def check_files_line(self, run: _Run, obj: dict, where: str) -> None:
         for msg in self.schemas.errors("files-line.schema.json", obj):
             self.r.error("files_line.schema", where, msg)
+        self.check_device(run, obj, where, "files_line.device")
         if isinstance(obj.get("sha256"), str):
             self.referenced.setdefault(obj["sha256"], where)
+
+    def check_device(self, run: _Run, obj: dict, where: str, code: str) -> None:
+        """Spec 3: device_id is one of the run's devices; required if the run has several."""
+        dev = obj.get("device_id")
+        if dev is not None and dev not in run.devices:
+            self.r.error(code, where, f"device_id {dev!r} is not one of the run's devices")
+        elif dev is None and len(run.devices) > 1:
+            self.r.error(code, where, "device_id is missing; the run has several devices")
 
     def check_derivation(self, run: _Run, obj: dict, where: str) -> None:
         run.derivations += 1
@@ -464,15 +479,17 @@ class Validator:
         Streams the index ordered by position next to the container entries, so memory stays flat."""
         r = self.r
         try:
-            rows = con.execute("SELECT record_id, segment, entry, line FROM record ORDER BY segment, entry, line")
+            rows = con.execute("SELECT record_id, segment, entry, line, run_id, device_id FROM record "
+                               "ORDER BY segment, entry, line")
         except sqlite3.DatabaseError as e:
             r.error("index.schema", "index.sqlite record", f"unexpected columns: {e}")
             return
         current = None   # (segment, entry)
         z = lines = None
         no = 0
+        run_devices = {run.run_id: run.device_list for run in self.runs}
         try:
-            for rid, segment, entry, line in rows:
+            for rid, segment, entry, line, run_id, device_id in rows:
                 where = f"index.sqlite record {rid}"
                 if (segment, entry) != current:
                     if z is not None:
@@ -495,15 +512,21 @@ class Validator:
                     no += 1
                     if text is None:
                         break
-                found = None
+                found = obj = None
                 if text is not None and no == line:
                     try:
-                        found = json.loads(text).get("record_id")
+                        obj = json.loads(text)
+                        found = obj.get("record_id")
                     except (ValueError, AttributeError):
                         found = None
                 if found != rid:
                     r.error("index.record_position", where,
                             f"{segment}:{entry} line {line} does not hold this record (found {found!r})")
+                    continue
+                devs = run_devices.get(run_id) or []
+                expected = obj.get("device_id") or (devs[0] if len(devs) == 1 else None)
+                if device_id != expected:
+                    r.error("index.record_device", where, f"device_id is {device_id!r}, the record's device is {expected!r}")
         finally:
             if z is not None:
                 z.close()

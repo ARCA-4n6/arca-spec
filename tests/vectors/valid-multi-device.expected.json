@@ -1,0 +1,14 @@
+{
+  "vector": "valid-multi-device",
+  "description": "One run with two devices (phone and SIM); every record names its device.",
+  "quick": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": []
+  }
+}

@@ -24,13 +24,15 @@
       "started_utc": "2026-12-20T17:00:00Z",
       "finished_utc": "2026-12-20T17:00:30Z",
       "operator": "analyst01",
-      "device": {
-        "device_id": "dev-01",
-        "label": "Synthetic phone",
-        "identifiers": {
-          "serial": "SYNTHETIC-0001"
+      "devices": [
+        {
+          "device_id": "dev-01",
+          "label": "Synthetic phone",
+          "identifiers": {
+            "serial": "SYNTHETIC-0001"
+          }
         }
-      },
+      ],
       "inputs": [
         {
           "name": "export.db",
@@ -49,11 +51,11 @@
       "containers": [
         {
           "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
-          "size": 1250,
-          "sha256": "5eeccf3a337d7041bf93e17774b6d8cfcec430cd8fd79d64c22edfc70c4e95dd"
+          "size": 1251,
+          "sha256": "cac4772c0c73dcaf0435ef4327dcdfe3fefab718527fab27c8bde2a91adff307"
         }
       ],
-      "entry_hash": "510e6da85b2af223000afed88d953c9d34fabff48b5fceb463b7dec65e1d4984"
+      "entry_hash": "c6474e8b1c6befee0f64fac2cf13e2547b0f42a63381052138f40598aae318e8"
     }
   ],
   "signatures": []

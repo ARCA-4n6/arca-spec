@@ -21,6 +21,11 @@
       "anyOf": [{"$ref": "common.schema.json#/$defs/name_version"}, {"type": "null"}],
       "description": "Tool name and version as found in the input; null if the input names none"
     },
+    "devices": {
+      "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/device"},
+      "description": "Devices or data sources the plugin found in the input (e.g. one per extraction), each device_id once. Omitted: the run gets the job's device. Records name theirs with device_id."
+    },
     "message": {"type": ["string", "null"], "description": "Short human-readable summary, e.g. the reason for partial or failed"}
   },
   "additionalProperties": false

@@ -24,13 +24,15 @@
       "started_utc": "2026-12-20T17:00:00Z",
       "finished_utc": "2026-12-20T17:00:30Z",
       "operator": "analyst01",
-      "device": {
-        "device_id": "dev-01",
-        "label": "Synthetic phone",
-        "identifiers": {
-          "serial": "SYNTHETIC-0001"
+      "devices": [
+        {
+          "device_id": "dev-01",
+          "label": "Synthetic phone",
+          "identifiers": {
+            "serial": "SYNTHETIC-0001"
+          }
         }
-      },
+      ],
       "inputs": [
         {
           "name": "export.db",
@@ -51,10 +53,10 @@
         {
           "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
           "size": 4123,
-          "sha256": "c90852269217084583b01391430b0052c826184f50be8fcd47b9d974bfb8975f"
+          "sha256": "54b5f55f76148388282d9e84a8c019d58cad8c7d6dda761b853ef2e8d586f68a"
         }
       ],
-      "entry_hash": "06dd0d854472b5bd915580e1454229bea7d848277f2dfd637367f47695e6f980"
+      "entry_hash": "503cf8d9eacbaecec50d90c6ec6076e0600d4634fd0014f2dc41c788a1efd4de"
     },
     {
       "run_id": "0193f4b5-2c33-7e64-8f70-3b4c5d6e7f80",
@@ -74,13 +76,15 @@
       "started_utc": "2026-12-20T17:02:00Z",
       "finished_utc": "2026-12-20T17:02:30Z",
       "operator": "analyst01",
-      "device": {
-        "device_id": "dev-01",
-        "label": "Synthetic phone",
-        "identifiers": {
-          "serial": "SYNTHETIC-0001"
+      "devices": [
+        {
+          "device_id": "dev-01",
+          "label": "Synthetic phone",
+          "identifiers": {
+            "serial": "SYNTHETIC-0001"
+          }
         }
-      },
+      ],
       "inputs": [
         {
           "name": "extra.db",
@@ -95,15 +99,15 @@
         "files": 0,
         "rejected": 0
       },
-      "prev_hash": "a298352c5dd4b48035df283c8758ae8ff8b4a5cf28574d397bb05a2726f86b15",
+      "prev_hash": "db341016eb7d9046fb0aa12b42532354668e385114d141ea82b7ec0804d77485",
       "containers": [
         {
           "name": "containers/r-0193f4b5-2c33-7e64-8f70-3b4c5d6e7f80-000.zip",
-          "size": 1302,
-          "sha256": "8023b414e76d894ad79105801d4adb605d4d5df69b580563bd7446dbf124c18a"
+          "size": 1303,
+          "sha256": "13ba1e965a34f7472de8207f6fb1bd441dc644b58abb96394a9f11b43b6859bc"
         }
       ],
-      "entry_hash": "84cf71cbcc92cad0d37963fd454ec15af5aa12e729d5ef816b9fc15f79d269a7"
+      "entry_hash": "5fc113697d9213bfd46fd1d82691a00c18ded28555532b10d5ce23f782980096"
     }
   ],
   "signatures": []

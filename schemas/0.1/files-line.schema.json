@@ -7,6 +7,11 @@
   "type": "object",
   "required": ["sha256", "size", "name"],
   "properties": {
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Device the file name belongs to, one of the run's devices; same rules as for records (spec section 3)"
+    },
     "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
     "size": {"type": "integer", "minimum": 0},
     "name": {"type": "string", "minLength": 1, "description": "File name as found"},

@@ -1,0 +1,18 @@
+{
+  "vector": "broken-record-device",
+  "description": "A run with two devices: one record names a device that is not listed, another names none.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "record.device"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "record.device"
+    ],
+    "warning_codes": []
+  }
+}

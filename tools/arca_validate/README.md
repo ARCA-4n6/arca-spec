@@ -55,6 +55,8 @@ Each finding has a stable code, a location and a message. Codes are used by the 
 | `jsonl.utf8`, `jsonl.json` | error | JSONL entry not UTF-8; line not a JSON object |
 | `record.unknown_type`, `record.schema`, `record.host_fields` | error | Record type unknown; schema violation; host fields missing or invalid |
 | `record.record_id`, `record.duplicate_id`, `record.run_id`, `record.provenance` | error | Wrong or duplicate `record_id`; `run_id` or provenance do not match the run |
+| `record.device`, `files_line.device` | error | `device_id` of a record or `files.jsonl` line is not one of the run's devices, or missing although the run has several |
+| `manifest.devices` | error | A run lists the same `device_id` twice |
 | `files_line.schema`, `derivation.schema`, `log.schema`, `rejected.schema` | error | Schema violation in the respective JSONL entry |
 | `counts.records`, `counts.rejected`, `counts.derivations` | error | Manifest counts differ from the containers |
 | `reference.file_missing` | error | Referenced file not stored in any container |
@@ -63,6 +65,7 @@ Each finding has a stable code, a location and a message. Codes are used by the 
 | `index.run`, `index.record_count` | error | Index runs or record counts differ from manifest and containers |
 | `index.segment`, `index.local_header`, `index.local_header_name`, `index.stored_length`, `index.file_missing` | error | File location in the index wrong, or stored file not indexed |
 | `index.record_position` | error | Full mode: an indexed record position does not hold that record |
+| `index.record_device` | error | Full mode: the index names another device than the record (its `device_id`, or the run's only device) |
 | `file.read`, `file.sha256`, `file.size` | error | Full mode: stored file unreadable, wrong hash or size |
 | `journal.schema`, `journal.writer_id`, `journal.seq` | error | Journal event invalid |
 | `journal.hash_chain.prev_hash`, `journal.hash_chain.hash` | error | Journal hash chain broken |

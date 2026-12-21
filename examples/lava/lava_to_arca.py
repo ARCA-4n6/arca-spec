@@ -246,7 +246,7 @@ def write_package(imp: Importer, out: Path) -> None:
     file_lines = [dict(line, run_id=run_id) for line in imp.file_lines.values()
                   if line["sha256"] in imp.files]
     entry = {"run_id": run_id, "kind": "import", "plugin": PLUGIN, "tool": imp.tool, "host": HOST,
-             "started_utc": started, "finished_utc": None, "operator": "example", "device": DEVICE,
+             "started_utc": started, "finished_utc": None, "operator": "example", "devices": [DEVICE],
              "inputs": [{"name": imp.db_path.name, "size": imp.db_path.stat().st_size, "sha256": src_sha,
                          "md5": None, "sha1": None}],
              "counts": {"records": len(records), "files": len(imp.files), "rejected": len(rejected)}, "prev_hash": None}
@@ -298,8 +298,8 @@ def write_index(out: Path, entry: dict, records: list, file_lines: list) -> None
                                                        info.compress_size, info.compress_type))
     for line, r in enumerate(records, 1):
         first = next((t["utc"] for t in r["times"] if t["utc"]), None)
-        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?)",
-                    (r["record_id"], r["type"], run_id, first, seg, "records.jsonl", line))
+        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?)",
+                    (r["record_id"], r["type"], run_id, DEVICE["device_id"], first, seg, "records.jsonl", line))
     con.commit()
     con.close()
 

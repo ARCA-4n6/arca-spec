@@ -24,13 +24,15 @@
       "started_utc": "2026-12-20T17:00:00Z",
       "finished_utc": "2026-12-20T17:00:30Z",
       "operator": "analyst01",
-      "device": {
-        "device_id": "dev-01",
-        "label": "Synthetic phone",
-        "identifiers": {
-          "serial": "SYNTHETIC-0001"
+      "devices": [
+        {
+          "device_id": "dev-01",
+          "label": "Synthetic phone",
+          "identifiers": {
+            "serial": "SYNTHETIC-0001"
+          }
         }
-      },
+      ],
       "inputs": [
         {
           "name": "export.db",
@@ -51,10 +53,10 @@
         {
           "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
           "size": 4123,
-          "sha256": "c90852269217084583b01391430b0052c826184f50be8fcd47b9d974bfb8975f"
+          "sha256": "54b5f55f76148388282d9e84a8c019d58cad8c7d6dda761b853ef2e8d586f68a"
         }
       ],
-      "entry_hash": "06dd0d854472b5bd915580e1454229bea7d848277f2dfd637367f47695e6f980"
+      "entry_hash": "503cf8d9eacbaecec50d90c6ec6076e0600d4634fd0014f2dc41c788a1efd4de"
     },
     {
       "run_id": "0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f",
@@ -74,13 +76,15 @@
       "started_utc": "2026-12-20T17:01:00Z",
       "finished_utc": "2026-12-20T17:01:30Z",
       "operator": "analyst01",
-      "device": {
-        "device_id": "dev-01",
-        "label": "Synthetic phone",
-        "identifiers": {
-          "serial": "SYNTHETIC-0001"
+      "devices": [
+        {
+          "device_id": "dev-01",
+          "label": "Synthetic phone",
+          "identifiers": {
+            "serial": "SYNTHETIC-0001"
+          }
         }
-      },
+      ],
       "inputs": [
         {
           "name": "history.db",
@@ -100,10 +104,10 @@
         {
           "name": "containers/r-0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f-000.zip",
           "size": 1720,
-          "sha256": "15bea78c440b364c25a839daf77e24d17625456ad0f0bd49f71c83c5584d3b30"
+          "sha256": "4b4bf260e47bcb2006f34ff91baeffac8ed967199e64278807812e7d51d5ce7f"
         }
       ],
-      "entry_hash": "505fd72c8dd4264b7bdd237c07d67a0244f1e543ed1d22cdea2b25b53119dd63"
+      "entry_hash": "5b0a9ac7456b9129b972cda1dcbeb9c2e649614a9e94c12566e99e7c5eb171a6"
     }
   ],
   "signatures": []

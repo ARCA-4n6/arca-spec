@@ -45,6 +45,7 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 Additional rules:
 
@@ -82,6 +83,7 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `contact`
 
@@ -114,6 +116,7 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 Additional rules:
 
@@ -151,6 +154,7 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `media`
 
@@ -186,6 +190,7 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `web_visit`
 
@@ -227,6 +232,7 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `app_usage`
 
@@ -264,6 +270,7 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 Additional rules:
 
@@ -313,6 +320,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `event`
 
@@ -349,6 +357,7 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `finding`
 
@@ -377,6 +386,7 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `other`
 
@@ -394,6 +404,7 @@ Version **0.1.0** · Schema: `schemas/0.1/other.schema.json`
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `attrs` | yes |  | object |  |
 | `raw` | yes |  | object |  |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ## Shared objects
 
@@ -496,7 +507,10 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `runs[].started_utc` | yes |  | UTC date-time (…Z) |  |
 | `runs[].finished_utc` | yes |  | UTC date-time (…Z) |  |
 | `runs[].operator` | yes | yes | string |  |
-| `runs[].device` | no | yes | object | Device or data source the run's input belongs to; null if the run has none (e.g. a worker run). Records belong to the device of their run. |
+| `runs[].devices` | no |  | array of object | Devices or data sources in the run's input, each device_id once; empty if the run has none (e.g. a worker run). A record names its device with device_id; with exactly one device it MAY omit it. |
+| `runs[].devices[].device_id` | yes |  | string, non-empty |  |
+| `runs[].devices[].label` | no | yes | string |  |
+| `runs[].devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
 | `runs[].inputs` | yes |  | array of object |  |
 | `runs[].inputs[].name` | yes |  | string, non-empty |  |
 | `runs[].inputs[].size` | yes |  | integer, ≥ 0 |  |
@@ -534,7 +548,10 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | `started_utc` | no |  | UTC date-time (…Z) |  |
 | `finished_utc` | no |  | UTC date-time (…Z) |  |
 | `operator` | no | yes | string |  |
-| `device` | no | yes | object | Device or data source the run's input belongs to; null if the run has none (e.g. a worker run). Records belong to the device of their run. |
+| `devices` | no |  | array of object | Devices or data sources in the run's input, each device_id once; empty if the run has none (e.g. a worker run). A record names its device with device_id; with exactly one device it MAY omit it. |
+| `devices[].device_id` | yes |  | string, non-empty |  |
+| `devices[].label` | no | yes | string |  |
+| `devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
 | `inputs` | yes |  | array of object |  |
 | `inputs[].name` | yes |  | string, non-empty |  |
 | `inputs[].size` | yes |  | integer, ≥ 0 |  |
@@ -556,6 +573,7 @@ Version **0.1.0** · Schema: `schemas/0.1/files-line.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
+| `device_id` | no |  | string, non-empty | Device the file name belongs to, one of the run's devices; same rules as for records (spec section 3) |
 | `sha256` | yes |  | SHA-256 (64 hex) |  |
 | `size` | yes |  | integer, ≥ 0 |  |
 | `name` | yes |  | string, non-empty | File name as found |
@@ -674,7 +692,7 @@ Version **0.1.0** · Schema: `schemas/0.1/job.schema.json`
 | `inputs[].sha256` | yes |  | SHA-256 (64 hex) |  |
 | `inputs[].size` | yes |  | integer, ≥ 0 |  |
 | `params` | yes |  | object |  |
-| `device` | no | yes | object |  |
+| `device` | no | yes | object | Device the operator assigned to the input. A plugin that finds several devices in the input reports them in result.json (devices). |
 | `output_dir` | yes |  | string, non-empty |  |
 | `temp_dir` | yes |  | string, non-empty |  |
 
@@ -692,6 +710,10 @@ Version **0.1.0** · Schema: `schemas/0.1/result.schema.json`
 | `counts.files` | no |  | integer, ≥ 0 |  |
 | `counts.derivations` | no |  | integer, ≥ 0 |  |
 | `tool` | yes | yes | [Name and version](#name-and-version) | Tool name and version as found in the input; null if the input names none |
+| `devices` | no |  | array of object | Devices or data sources the plugin found in the input (e.g. one per extraction), each device_id once. Omitted: the run gets the job's device. Records name theirs with device_id. |
+| `devices[].device_id` | yes |  | string, non-empty |  |
+| `devices[].label` | no | yes | string |  |
+| `devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
 | `message` | no | yes | string | Short human-readable summary, e.g. the reason for partial or failed |
 
 ### log line

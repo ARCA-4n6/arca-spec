@@ -24,7 +24,10 @@
       }
     },
     "params": {"type": "object"},
-    "device": {"anyOf": [{"$ref": "common.schema.json#/$defs/device"}, {"type": "null"}]},
+    "device": {
+      "anyOf": [{"$ref": "common.schema.json#/$defs/device"}, {"type": "null"}],
+      "description": "Device the operator assigned to the input. A plugin that finds several devices in the input reports them in result.json (devices)."
+    },
     "output_dir": {"type": "string", "minLength": 1},
     "temp_dir": {"type": "string", "minLength": 1}
   },

@@ -29,6 +29,7 @@ CREATE TABLE record (
     record_id       TEXT PRIMARY KEY NOT NULL CHECK (length(record_id) = 32),
     type            TEXT NOT NULL,
     run_id          TEXT NOT NULL REFERENCES run(run_id),
+    device_id       TEXT,                     -- device of the record (its device_id, or the run's only device); null if the run has none
     ts_utc          TEXT,                     -- one chosen timestamp, for sorting only (spec 6.3)
     segment         TEXT NOT NULL,            -- container path
     entry           TEXT NOT NULL,            -- e.g. records.jsonl or records-001.jsonl
@@ -38,3 +39,4 @@ CREATE TABLE record (
 -- Required indexes (spec 5.3).
 CREATE INDEX record_type_ts      ON record(type, ts_utc);
 CREATE INDEX record_run          ON record(run_id);
+CREATE INDEX record_device_ts    ON record(device_id, ts_utc);
