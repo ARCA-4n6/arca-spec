@@ -46,6 +46,32 @@ def record_id(source_sha256: str, locator: str, rtype: str) -> str:
     return hashlib.sha256(f"{source_sha256}\x00{locator}\x00{rtype}".encode("utf-8")).hexdigest()[:32]
 
 
+def missing_parts(rec: dict) -> list[str]:
+    """What a complete record of its type has and this one lacks (spec 5.2). Not an error: sources are incomplete."""
+    attrs = rec.get("attrs") if isinstance(rec.get("attrs"), dict) else {}
+    rtype, times, parties = rec.get("type"), rec.get("times"), rec.get("parties")
+    out = []
+    if rtype == "message":
+        thread = attrs.get("thread")
+        if not times and not (isinstance(thread, dict) and thread.get("id")):
+            out.append("neither time nor thread id")
+        if not (rec.get("text") or rec.get("files") or rec.get("missing_files")
+                or attrs.get("kind") in ("system", "call_event", "location", "contact")):
+            out.append("no text, file, missing file or kind that explains the empty body")
+    elif rtype == "call":
+        if not times:
+            out.append("no time")
+        if not parties:
+            out.append("no party")
+    elif rtype == "contact":
+        if not attrs.get("name") and not any(isinstance(p, dict) and p.get("role") == "contact" for p in parties or []):
+            out.append("neither name nor identifier")
+    elif rtype == "location":
+        if not times:
+            out.append("no time")
+    return out
+
+
 def name_problem(name: str) -> str | None:
     """Why a path component is not valid on NTFS, ext4 and exFAT, or None."""
     if not name.isascii():
@@ -76,6 +102,7 @@ class _Run:
         self.records = 0
         self.rejected = 0
         self.derivations = 0
+        self.incomplete: Counter = Counter()      # (record type, what is missing) -> records
 
 
 class Validator:
@@ -104,6 +131,7 @@ class Validator:
             return self.r
         self.check_manifest()
         self.check_containers()
+        self.report_incomplete()
         self.check_references()
         self.check_index()
         self.check_journals()
@@ -363,6 +391,8 @@ class Validator:
         else:
             for msg in self.schemas.errors(schema, rec):
                 r.error("record.schema", where, f"{rtype}: {msg}")
+            for part in missing_parts(rec):
+                run.incomplete[rtype, part] += 1
         for msg in self.schemas.host_field_errors(rec):
             r.error("record.host_fields", where, msg)
         rid = rec.get("record_id")
@@ -394,6 +424,12 @@ class Validator:
         for i, f in enumerate(rec.get("files") or []):
             if isinstance(f, dict) and isinstance(f.get("sha256"), str):
                 self.referenced.setdefault(f["sha256"], f"{where} files[{i}]")
+
+    def report_incomplete(self) -> None:
+        """One warning per run, record type and missing part, not one per record."""
+        for run in self.runs:
+            for (rtype, part), n in sorted(run.incomplete.items()):
+                self.r.warning("record.incomplete", f"run {run.run_id}", f"{n} {rtype} record(s): {part}")
 
     def check_files_line(self, run: _Run, obj: dict, where: str) -> None:
         for msg in self.schemas.errors("files-line.schema.json", obj):

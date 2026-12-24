@@ -38,6 +38,22 @@
       "properties": {"sha256": {"$ref": "#/$defs/sha256"}, "role": {"type": "string"}},
       "additionalProperties": false
     },
+    "missing_file": {
+      "description": "A file the source names but whose content is not in the input, e.g. an attachment that was not extracted.",
+      "type": "object",
+      "required": ["role", "reason"],
+      "properties": {
+        "role": {"type": "string", "description": "Same roles as files[].role of the record type"},
+        "reason": {"enum": ["not_in_source", "remote_only", "unreadable", "unknown"], "description": "not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say"},
+        "name": {"type": ["string", "null"], "description": "File name as stored"},
+        "original_path": {"type": ["string", "null"], "description": "Path on the device as stored"},
+        "url": {"type": ["string", "null"], "description": "URL as stored; never fetched"},
+        "mime": {"type": ["string", "null"], "description": "MIME type as stated by the source"},
+        "size": {"type": ["integer", "null"], "minimum": 0, "description": "Size in bytes as stated by the source"},
+        "sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}], "description": "Hash as stated by the source; the content is not in the package"}
+      },
+      "additionalProperties": false
+    },
     "record_base": {
       "type": "object",
       "required": ["type", "locator", "times", "parties", "files", "attrs", "raw"],
@@ -48,6 +64,7 @@
         "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}},
         "text": {"type": ["string", "null"]},
         "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}},
+        "missing_files": {"type": "array", "items": {"$ref": "#/$defs/missing_file"}, "description": "Files the source names for this record but does not deliver (spec section 5.2)"},
         "attrs": {"type": "object"},
         "raw": {"type": "object"},
         "device_id": {

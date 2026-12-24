@@ -25,6 +25,15 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.direction` | yes |  | `incoming`, `outgoing`, `unknown` |  |
 | `attrs.service` | no | yes | string | Lowercase service name, e.g. sms, mms, rcs, imessage, whatsapp, signal, telegram, email |
@@ -47,11 +56,6 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `raw` | yes |  | object |  |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
-Additional rules:
-
-- At least one of: `times` has at least 1 item(s); **or** `attrs.thread` present and `attrs.thread.id` present.
-- At least one of: `text` is not empty; **or** `files` has at least 1 item(s); **or** `attrs.kind` is one of `system`, `call_event`, `location`, `contact`.
-
 ### `call`
 
 A phone or VoIP call, as delivered by a plugin in records.jsonl.
@@ -62,13 +66,22 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"call"` |  |
 | `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 |  |
+| `times` | yes |  | array of [Timestamp](#timestamp) |  |
 | `times[].role` | yes |  | `start`, `connected`, `end`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party), at least 1 |  |
+| `parties` | yes |  | array of [Party](#party) |  |
 | `parties[].role` | yes |  | `from`, `to`, `participant`, `x-…` |  |
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `recording`, `voicemail`, `avatar`, `x-…` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `recording`, `voicemail`, `avatar`, `x-…` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.direction` | no | yes | `incoming`, `outgoing`, `unknown` | From the device owner's point of view |
 | `attrs.duration_s` | no | yes | number, ≥ 0 | Duration in seconds as stated by the source |
@@ -102,6 +115,15 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `avatar`, `attachment`, `x-…` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `avatar`, `attachment`, `x-…` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.name` | no | yes | string | Display name as stored |
 | `attrs.given_name` | no | yes | string |  |
@@ -118,13 +140,9 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `raw` | yes |  | object |  |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
-Additional rules:
-
-- At least one of: `attrs.name` is not empty; **or** `parties` contains an item where `role` = `"contact"`.
-
 ### `location`
 
-A position at a point in time, as delivered by a plugin in records.jsonl.
+A position, normally at a point in time, as delivered by a plugin in records.jsonl.
 
 Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 
@@ -132,13 +150,22 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"location"` |  |
 | `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 |  |
+| `times` | yes |  | array of [Timestamp](#timestamp) |  |
 | `times[].role` | yes |  | `recorded`, `start`, `end`, `x-…` |  |
 | `parties` | yes |  | array of [Party](#party) |  |
 | `parties[].role` | yes |  | `owner`, `x-…` |  |
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `source`, `thumbnail`, `x-…` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `source`, `thumbnail`, `x-…` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.latitude` | yes |  | number, -90 to 90 | WGS 84, decimal degrees |
 | `attrs.longitude` | yes |  | number, -180 to 180 | WGS 84, decimal degrees |
@@ -173,6 +200,15 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference), at least 1 |  |
 | `files[].role` | yes |  | `self`, `thumbnail`, `preview`, `sidecar`, `x-…` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `self`, `thumbnail`, `preview`, `sidecar`, `x-…` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.media_kind` | no | yes | `image`, `video`, `audio`, `document`, `other` |  |
 | `attrs.mime` | no | yes | string |  |
@@ -209,6 +245,15 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.url` | yes |  | string, non-empty |  |
 | `attrs.scope` | yes |  | `visit`, `url` | visit = one row per single visit (e.g. Chromium visits, Firefox moz_historyvisits, Safari history_visits); url = one row per URL with counters and last visit (e.g. Chromium urls, Firefox moz_places) |
@@ -251,6 +296,15 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `icon`, `screenshot`, `x-…` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `icon`, `screenshot`, `x-…` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.app` | yes |  | string, non-empty | Bundle id, package name or executable as stored |
 | `attrs.app_name` | no | yes | string | Display name, if the source has one |
@@ -294,6 +348,15 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `source`, `x-…` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `source`, `x-…` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.log_format` | yes |  | `evtx`, `journald`, `unified_log`, `syslog`, `logcat`, `text`, `other` |  |
 | `attrs.level` | no | yes | `critical`, `error`, `warning`, `notice`, `info`, `debug`, `trace`, `unknown` | Normalized level; the mapping MUST be documented by the producer |
@@ -339,6 +402,15 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.category` | yes |  | `device_state`, `power`, `connectivity`, `notification`, `media_playback`, `search`, `download`, `security`, `account`, `system`, `other`, `x-…` | Fixed list; producer-specific categories as x-<producer>.<name> |
 | `attrs.subject` | no | yes | string | What the event is about, e.g. screen, battery, wifi, bluetooth, an app id |
@@ -376,6 +448,15 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 | `text` | yes | yes | string, non-empty | Short text describing the finding |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `evidence`, `report`, `x-…` | evidence = file the finding refers to |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | `evidence`, `report`, `x-…` | evidence = file the finding refers to |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `attrs.category` | yes |  | string, non-empty | Lowercase category, e.g. crypto_address, keyword, rule_match |
 | `attrs.confidence` | no | yes | number, 0 to 1 |  |
@@ -402,6 +483,15 @@ Version **0.1.0** · Schema: `schemas/0.1/other.schema.json`
 | `parties` | yes |  | array of [Party](#party) |  |
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
+| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
+| `missing_files[].role` | yes |  | string | Same roles as files[].role of the record type |
+| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `missing_files[].name` | no | yes | string | File name as stored |
+| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
+| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
+| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
+| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
+| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
 | `attrs` | yes |  | object |  |
 | `raw` | yes |  | object |  |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |

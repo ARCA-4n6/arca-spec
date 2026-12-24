@@ -75,6 +75,26 @@
         }
       }
     },
+    "missing_files": {
+      "items": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "favicon",
+                  "thumbnail",
+                  "snapshot"
+                ]
+              },
+              {
+                "$ref": "common.schema.json#/$defs/x_role"
+              }
+            ]
+          }
+        }
+      }
+    },
     "attrs": {
       "type": "object",
       "required": [

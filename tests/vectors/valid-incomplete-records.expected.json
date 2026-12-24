@@ -1,0 +1,18 @@
+{
+  "vector": "valid-incomplete-records",
+  "description": "Items with missing parts (message without time and body, attachments the source does not deliver, call without party or time, contact without name, place without time): valid, reported as warning.",
+  "quick": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+      "record.incomplete"
+    ]
+  },
+  "full": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+      "record.incomplete"
+    ]
+  }
+}

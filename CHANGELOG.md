@@ -18,6 +18,7 @@ Not yet tagged. All changes go into this section until the first tag `v0.1.0-dra
 - Devices can carry `evidence_ref` (exhibit number, free text) and `parent_device_id` (e.g. SIM or memory card in a phone); lab-specific fields as `x-<producer>.<field>` (section 3).
 - Export receipts (section 7): every export SHOULD write `arca-export-receipt.json` (what, from which runs, devices and evidence items, target format, who, when, output hashes), optionally with a record list; the same receipt is the payload of the new journal event `export.done`.
 - Duplicate groups are delivered as derivations (section 6.4).
+- Incomplete items keep their type (section 5.2): `message`, `call`, `contact` and `location` no longer require a time, party, name or content; the validator warns instead. Files that the source names but does not deliver are listed in `missing_files[]`.
 
 ### Schemas
 
@@ -32,9 +33,11 @@ Not yet tagged. All changes go into this section until the first tag `v0.1.0-dra
 - `common.schema.json`: new definition `device` (`device_id`, `label`, `identifiers`), used by the run entry (`devices`), the job file and `result.json` (`devices`); records get the optional field `device_id`.
 - `index.sql`: `record.device_id` and the required index `record(device_id, ts_utc)`.
 - `export-receipt.schema.json` (new); `journal-event.schema.json`: kind `export.done` with target `export` and the receipt as payload; device definition: `evidence_ref`, `parent_device_id`.
+- `message`, `call`, `contact`, `location`: minimum rules removed; `common.schema.json`: new definition `missing_file` and optional record field `missing_files`.
 
 ### Tools and examples
 
+- Validator warning `record.incomplete`, one per run, record type and missing part.
 - Reference validator `tools/arca_validate` (CLI `arca-validate <package> [--full] [--json]`, exit code 0 = valid, 1 = invalid): layout and names, manifest schema and run hash chain (RFC 8785, own implementation), container size and SHA-256, every container entry against its schema, record ids, file references, index (local header name `files/<sha256>`, stored length), journal hash chains; full mode checks every stored file's SHA-256. Dependencies pinned in `requirements.txt`, listed in `DEPENDENCIES.md`.
 - Validator: `index.sqlite` optional; checks the slim position index, and in full mode every indexed record position (`index.record_position`). JSONL entries are streamed instead of read into memory; record ids are kept as 16-byte values, so large packages fit in memory.
 - Test vectors `valid-no-index`, `broken-index-record-position`, `valid-multi-device`, `broken-record-device` and `broken-device-parent`; every vector run lists its devices; `valid-full` has an `export.done` event.

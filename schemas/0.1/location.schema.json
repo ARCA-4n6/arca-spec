@@ -3,13 +3,12 @@
   "$id": "https://arca.example/0.1/location.schema.json",
   "title": "ARCA 0.1 record type: location",
   "version": "0.1.0",
-  "description": "A position at a point in time, as delivered by a plugin in records.jsonl.",
+  "description": "A position, normally at a point in time, as delivered by a plugin in records.jsonl.",
   "allOf": [{"$ref": "common.schema.json#/$defs/record_base"}],
   "type": "object",
   "properties": {
     "type": {"const": "location"},
     "times": {
-      "minItems": 1,
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["recorded", "start", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
@@ -24,6 +23,13 @@
       }
     },
     "files": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["source", "thumbnail"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "missing_files": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["source", "thumbnail"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}

@@ -5,13 +5,7 @@
   "version": "0.1.0",
   "description": "An entry in an address book or an app's contact list, as delivered by a plugin in records.jsonl.",
   "allOf": [
-    {"$ref": "common.schema.json#/$defs/record_base"},
-    {
-      "anyOf": [
-        {"properties": {"attrs": {"properties": {"name": {"type": "string", "minLength": 1}}, "required": ["name"]}}},
-        {"properties": {"parties": {"contains": {"properties": {"role": {"const": "contact"}}, "required": ["role"]}}}}
-      ]
-    }
+    {"$ref": "common.schema.json#/$defs/record_base"}
   ],
   "type": "object",
   "properties": {
@@ -31,6 +25,13 @@
       }
     },
     "files": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["avatar", "attachment"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "missing_files": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["avatar", "attachment"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}

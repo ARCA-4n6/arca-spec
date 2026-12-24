@@ -9,7 +9,6 @@
   "properties": {
     "type": {"const": "call"},
     "times": {
-      "minItems": 1,
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["start", "connected", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
@@ -17,7 +16,6 @@
       }
     },
     "parties": {
-      "minItems": 1,
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["from", "to", "participant"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
@@ -25,6 +23,13 @@
       }
     },
     "files": {
+      "items": {
+        "properties": {
+          "role": {"anyOf": [{"enum": ["recording", "voicemail", "avatar"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+        }
+      }
+    },
+    "missing_files": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["recording", "voicemail", "avatar"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}

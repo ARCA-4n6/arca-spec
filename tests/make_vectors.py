@@ -117,6 +117,22 @@ def all_types_records() -> list[dict]:
     ]
 
 
+def incomplete_records() -> list[dict]:
+    """Items as real sources hold them: something is missing, the type stays."""
+    empty = message(1, None)
+    empty["times"], empty["attrs"]["thread"] = [], None
+    missing = dict(message(2, None), missing_files=[
+        {"role": "attachment", "reason": "not_in_source", "name": "synthetic.jpg", "mime": "image/jpeg", "size": 1234},
+        {"role": "attachment", "reason": "remote_only", "url": "https://example.invalid/synthetic.mp4"}])
+    return [
+        empty, missing,
+        rec("call", "table=calls;rowid=1", [ts("start", 1700000300)], attrs={"direction": "incoming"}),
+        rec("call", "table=calls;rowid=2", parties=[phone("to", PHONE_B)], attrs={"direction": "outgoing"}),
+        rec("contact", "table=contacts;rowid=1", attrs={"organization": "Example Org"}),
+        rec("location", "table=places;rowid=1", attrs={"latitude": 0.5, "longitude": -0.25, "label": "Synthetic place"}),
+    ]
+
+
 # ---------------------------------------------------------------------------------------------- package model
 @dataclass
 class Run:
@@ -462,6 +478,11 @@ def vectors() -> list[Vector]:
                record_patch=lambda recs: (drop_device(recs), unknown_device(recs))),
         Vector("broken-device-parent", "A SIM card whose parent_device_id names no device of the package.",
                [run_multi(sim=dict(SIM, parent_device_id="dev-99"))], (False, {"manifest.devices"}), journal=False),
+        Vector("valid-incomplete-records", "Items with missing parts (message without time and body, attachments the "
+               "source does not deliver, call without party or time, contact without name, place without time): "
+               "valid, reported as warning.",
+               [Run(RUN_IDS[0], "export.db", INPUT_A, records=incomplete_records())], ok, journal=False,
+               warnings={"record.incomplete"}),
         Vector("valid-no-index", "Two runs without the optional position index index.sqlite.",
                [run_a(), run_b()], ok, index=False),
         Vector("broken-journal-hash", "A journal event was changed after its hash was computed.",

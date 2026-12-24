@@ -138,10 +138,10 @@ Every record MUST have a type, provenance and `raw`. Further required fields are
 
 | Type | Required (besides provenance and raw) | Typical optional fields | Examples |
 | --- | --- | --- | --- |
-| `message` | One time, one party or thread, body or attachment | Service, thread, direction, read state, deleted flag | Chats, SMS, e-mail (service `email`) |
-| `call` | One time, one party | Direction, duration, service, status | Phone and VoIP calls |
-| `contact` | Name or at least one identifier | Organization, notes, source app | Address books, app contacts |
-| `location` | Time, latitude, longitude (WGS 84) | Accuracy, altitude, source of fix | GPS, Wi-Fi, EXIF |
+| `message` | Direction (`unknown` allowed) | Time, thread, parties, body, attachments, service, read state, deleted flag | Chats, SMS, e-mail (service `email`) |
+| `call` | Nothing further | Time, parties, direction, duration, service, status | Phone and VoIP calls |
+| `contact` | Nothing further | Name, identifiers, organization, notes, source app | Address books, app contacts |
+| `location` | Latitude, longitude (WGS 84) | Time, accuracy, altitude, source of fix | GPS, Wi-Fi, EXIF |
 | `media` | One file (`files[]` role `self`) | Capture time, camera, location | Photos, videos, audio, documents |
 | `web_visit` | Time, URL, scope (`visit` or `url`) | Title, browser, profile, counts, transition, referrer | Browser and web view history |
 | `app_usage` | Time, app, activity | Duration, launch count, component, user, source device | knowledgeC, Biome, Screen Time, usagestats, Digital Wellbeing |
@@ -149,6 +149,24 @@ Every record MUST have a type, provenance and `raw`. Further required fields are
 | `event` | Time, category | Subject, state, value, app, user | Screen lock, power, connectivity, notifications, web searches, downloads |
 | `finding` | Category, short text | Confidence, linked records and files | Crypto hits, keyword hits, rule matches |
 | `other` | Nothing further | Anything | Tables without a better type |
+
+**Incomplete records.** Real sources hold incomplete items: a deleted message without its text, a call with a withheld number, a saved place without a time. The type says what the item is, not how complete it is. A producer MUST NOT store such an item under another type because something is missing, and MUST NOT fill the gap with a placeholder. The validator reports the following as warning `record.incomplete`, counted per run; the package stays valid:
+
+| Type | Reported when |
+| --- | --- |
+| `message` | Neither a time nor a thread id; or no text, file or missing file, unless `kind` is `system`, `call_event`, `location` or `contact` |
+| `call` | No time; no party |
+| `contact` | Neither a name nor an identifier |
+| `location` | No time |
+
+**Missing files.** If the source names a file for a record but does not deliver its content, the record lists it in `missing_files[]` with its `role` (as in `files[]`), a `reason` and what the source says about it: `name`, `original_path`, `url`, `mime`, `size`, `sha256`. `files[]` holds only files that are in the package.
+
+| `reason` | Meaning |
+| --- | --- |
+| `not_in_source` | The input names the file but does not contain it |
+| `remote_only` | The input has only a URL. The URL is never fetched |
+| `unreadable` | The content is in the input but cannot be read |
+| `unknown` | The input does not say |
 
 Type-specific fields live in `attrs`, defined by one JSON Schema per type. Producers MAY add fields under a namespace `x-<producer>.<field>`; readers keep and index them without interpreting them. Every mapping of a tool field to a core field MUST be documented by the producer, because fields such as “deleted”, “read” or “direction” are not defined identically across tools.
 
@@ -163,7 +181,7 @@ The field reference [`fields.md`](fields.md) lists every field of every schema, 
 
 One message in any messaging service or e-mail. One record per message, not per attachment: a message with three attachments is one record with three file references. JSON Schema: `message.schema.json`.
 
-**Required:** `type`, `locator`, `raw`, `attrs.direction`; at least one timestamp or a thread id; and text, a file, or a `kind` of `system`, `call_event`, `location` or `contact`.
+**Required:** `type`, `locator`, `raw`, `attrs.direction`. A message without a time and thread, or without any content, stays a `message` and is reported as incomplete (section 5.2).
 
 | Field | Values | Meaning |
 | --- | --- | --- |
@@ -172,7 +190,7 @@ One message in any messaging service or e-mail. One record per message, not per 
 | `parties[].kind` | `phone`, `email`, `user_id`, `handle`, `name`, `other` | What the value is |
 | `parties[].is_self` | true, false, null | The identifier belongs to the device owner or account owner; null = unknown |
 | `text` | string or null | Message body as delivered by the tool |
-| `files[].role` | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` | Role of the file |
+| `files[].role`, `missing_files[].role` | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` | Role of the file |
 | `attrs.direction` | `incoming`, `outgoing`, `unknown` | From the device owner’s point of view |
 | `attrs.service` | lowercase name, e.g. `sms`, `mms`, `rcs`, `imessage`, `whatsapp`, `signal`, `telegram`, `email` | Transport or service |
 | `attrs.app` | bundle or package id | App that stored the message |

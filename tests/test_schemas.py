@@ -130,7 +130,10 @@ def changed(base, path, value=None, delete=False):
 
 @pytest.mark.parametrize("schema, instance", [
     ("message.schema.json", changed(SPEC_RECORD, ["attrs", "direction"], "sideways")),
-    ("message.schema.json", changed(changed(SPEC_RECORD, ["text"], ""), ["times"], [])),
+    ("message.schema.json", changed(SPEC_RECORD, ["missing_files"], [{"role": "attachment"}])),
+    ("message.schema.json", changed(SPEC_RECORD, ["missing_files"], [{"role": "attachment", "reason": "lost"}])),
+    ("message.schema.json", changed(SPEC_RECORD, ["missing_files"], [{"role": "voicemail", "reason": "unknown"}])),
+    ("message.schema.json", changed(SPEC_RECORD, ["missing_files"], [{"role": "x-acme.blob", "reason": "unknown"}])),
     ("message.schema.json", changed(SPEC_RECORD, ["raw"], delete=True)),
     ("message.schema.json", changed(SPEC_RECORD, ["attrs", "unknown"], 1)),
     ("manifest.schema.json", changed(SPEC_MANIFEST, ["title"], delete=True)),
@@ -144,12 +147,20 @@ def changed(base, path, value=None, delete=False):
     ("journal-event.schema.json", changed(SPEC_EXPORT_EVENT, ["target"], {"record": "5d41402abc4b2a76b9719d911017c592"})),
     ("journal-event.schema.json", changed(SPEC_EXPORT_EVENT, ["payload"], {"tag": "x"})),
     ("journal-event.schema.json", changed(SPEC_EVENT, ["target"], {"export": RUN})),
-], ids=["bad direction", "no time no text", "no raw", "unnamespaced attr", "no title", "major 1",
+], ids=["bad direction", "missing file without reason", "missing file with bad reason",
+        "missing file with role of another type", "missing file with x- role where files[] has none", "no raw", "unnamespaced attr", "no title", "major 1",
         "no entry_hash", "tag without tag", "tag on run", "job without output_dir",
         "receipt output without hash", "receipt field without x- prefix", "export on record", "export without receipt",
         "tag on export"])
 def test_invalid_examples_are_rejected(schema, instance):
     assert S.errors(schema, instance) != []
+
+
+@pytest.mark.parametrize("role, ok", [("voicemail", True), ("x-acme.blob", True), ("attachment", False)])
+def test_missing_file_role_follows_files_role_of_type(role, ok):
+    call = {"type": "call", "locator": "table=calls;rowid=1", "times": [], "parties": [], "files": [],
+            "missing_files": [{"role": role, "reason": "not_in_source"}], "attrs": {}, "raw": {}}
+    assert (S.errors("call.schema.json", call) == []) == ok
 
 
 # ------------------------------------------------------------------ timestamp encodings

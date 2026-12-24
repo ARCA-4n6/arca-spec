@@ -22,6 +22,7 @@ Each vector is a package `<name>.arca/` and `<name>.expected.json` with the resu
 | `valid-multi-device` | valid | valid | One run with two devices (phone and SIM); every record names its device. |
 | `broken-record-device` | invalid: `record.device` | invalid: `record.device` | A run with two devices: one record names a device that is not listed, another names none. |
 | `broken-device-parent` | invalid: `manifest.devices` | invalid: `manifest.devices` | A SIM card whose parent_device_id names no device of the package. |
+| `valid-incomplete-records` | valid | valid | Items with missing parts (message without time and body, attachments the source does not deliver, call without party or time, contact without name, place without time): valid, reported as warning. |
 | `valid-no-index` | valid | valid | Two runs without the optional position index index.sqlite. |
 | `broken-journal-hash` | invalid: `journal.hash_chain.hash` | invalid: `journal.hash_chain.hash` | A journal event was changed after its hash was computed. |
 | `broken-format-version` | invalid: `manifest.format_version` | invalid: `manifest.format_version` | format_version 1.0, a major version the validator does not know. |

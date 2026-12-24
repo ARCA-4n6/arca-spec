@@ -7,39 +7,6 @@
   "allOf": [
     {
       "$ref": "common.schema.json#/$defs/record_base"
-    },
-    {
-      "anyOf": [
-        {
-          "properties": {
-            "times": {
-              "minItems": 1
-            }
-          }
-        },
-        {
-          "properties": {
-            "attrs": {
-              "properties": {
-                "thread": {
-                  "type": "object",
-                  "required": [
-                    "id"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    }
-                  }
-                }
-              },
-              "required": [
-                "thread"
-              ]
-            }
-          }
-        }
-      ]
     }
   ],
   "type": "object",
@@ -96,6 +63,21 @@
       }
     },
     "files": {
+      "items": {
+        "properties": {
+          "role": {
+            "enum": [
+              "attachment",
+              "thumbnail",
+              "voice_note",
+              "sticker",
+              "avatar"
+            ]
+          }
+        }
+      }
+    },
+    "missing_files": {
       "items": {
         "properties": {
           "role": {
@@ -246,44 +228,5 @@
       },
       "additionalProperties": false
     }
-  },
-  "anyOf": [
-    {
-      "properties": {
-        "text": {
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "required": [
-        "text"
-      ]
-    },
-    {
-      "properties": {
-        "files": {
-          "minItems": 1
-        }
-      }
-    },
-    {
-      "properties": {
-        "attrs": {
-          "properties": {
-            "kind": {
-              "enum": [
-                "system",
-                "call_event",
-                "location",
-                "contact"
-              ]
-            }
-          },
-          "required": [
-            "kind"
-          ]
-        }
-      }
-    }
-  ]
+  }
 }
