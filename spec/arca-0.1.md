@@ -267,7 +267,7 @@ Every record and every file name MUST carry these fields. A record read from a p
 
 ### 6.2 Record IDs
 
-`record_id` = first 32 hex characters (128 bit) of SHA-256 over `source_sha256 \x00 locator \x00 type` **\[Proposal\]**. Re-importing the same input with the same locator scheme yields the same IDs, so journal entries stay attached. A plugin that changes its locator scheme MUST bump its major version and SHOULD ship a mapping from old to new locators.
+`record_id` = first 32 hex characters (128 bit) of SHA-256 over `source_sha256 \x00 locator \x00 type` **\[Proposal\]**. Re-importing the same input with the same locator scheme yields the same IDs, so journal entries stay attached. A plugin that changes its locator scheme MUST bump its major version (the minor version while the major version is 0) and SHOULD ship a mapping from old to new locators.
 
 ### 6.3 Timestamps
 
@@ -281,6 +281,7 @@ Every timestamp is an object; the normalized value never replaces the original.
 - `encoding` from a registered list (Unix s/ms/µs/ns, Apple Cocoa, Windows FILETIME, WebKit, ISO 8601 text, local text with pattern, ...) **\[Proposal\]**. Unknown encodings keep `raw` and leave `utc` empty.
 - `utc` is computed by the host from `raw` and `encoding`, so conversion is consistent across plugins **\[Proposal\]**.
 - `tz_assumed` states the zone applied to local-time values. A correction is a new derivation; it never overwrites.
+- If a value is a local time and the source does not state its zone, and no zone is applied, `tz_assumed` MUST be `unknown`. `unknown` is a fixed word, not the name of a zone; `utc` is then null or absent. A reader MUST NOT treat such a time as UTC. Null or absent means only that no zone was assumed, for example because the value itself fixes the moment.
 - A reader, or the optional position index (`record.ts_utc`), MAY copy one chosen timestamp for sorting only.
 
 ### 6.4 Duplicates

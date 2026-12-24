@@ -13,11 +13,13 @@
         "raw": {"type": ["string", "number"]},
         "encoding": {"type": "string"},
         "utc": {"type": ["string", "null"], "format": "date-time"},
-        "tz_assumed": {"type": ["string", "null"]},
+        "tz_assumed": {"type": ["string", "null"], "description": "Zone applied to a local-time value; unknown = local time whose zone is not known, utc is then null or absent (spec section 6.3)"},
         "precision": {"enum": ["s", "ms", "us", "ns", "min", "day", null]},
         "source_note": {"type": ["string", "null"]}
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {"properties": {"tz_assumed": {"const": "unknown"}}, "required": ["tz_assumed"]},
+      "then": {"properties": {"utc": {"type": "null"}}}
     },
     "party": {
       "type": "object",

@@ -508,9 +508,13 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 | `raw` | yes |  | number or string |  |
 | `encoding` | yes |  | string |  |
 | `utc` | no | yes | string |  |
-| `tz_assumed` | no | yes | string |  |
+| `tz_assumed` | no | yes | string | Zone applied to a local-time value; unknown = local time whose zone is not known, utc is then null or absent (spec section 6.3) |
 | `precision` | no | yes | `s`, `ms`, `us`, `ns`, `min`, `day` |  |
 | `source_note` | no | yes | string |  |
+
+Additional rules:
+
+- If `tz_assumed` = `"unknown"`: `utc` is null or absent.
 
 ### Party
 
@@ -861,5 +865,5 @@ Version **0.1.0** · Registry: `schemas/0.1/timestamp-encodings.json`
 | `apple_cocoa_nanoseconds` | number | 2001-01-01T00:00:00Z | ns | Nanoseconds since 2001-01-01T00:00:00Z. |
 | `windows_filetime` | number | 1601-01-01T00:00:00Z | 100ns | 100-nanosecond intervals since 1601-01-01T00:00:00Z (Windows FILETIME). |
 | `webkit_microseconds` | number | 1601-01-01T00:00:00Z | us | Microseconds since 1601-01-01T00:00:00Z (WebKit / Chromium time). |
-| `iso8601` | string |  |  | ISO 8601 / RFC 3339 text. If the text carries no offset, tz_assumed states the zone applied. |
-| `text` | string |  |  | Local date and time text read with a strftime-style pattern (as in the mapping file field 'pattern'); tz_assumed states the zone applied. The timestamp object has no field for the pattern yet. |
+| `iso8601` | string |  |  | ISO 8601 / RFC 3339 text. If the text carries no offset, tz_assumed states the zone applied, or unknown if none is applied. |
+| `text` | string |  |  | Local date and time text read with a strftime-style pattern (as in the mapping file field 'pattern'); tz_assumed states the zone applied, or unknown if none is applied. The timestamp object has no field for the pattern yet. |

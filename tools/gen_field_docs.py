@@ -223,6 +223,8 @@ def phrase(S: Schemas, schema: dict, base: str, prefix: str = "") -> str:
         p = f"{prefix}{name}"
         if "const" in sub:
             bits.append(f"`{p}` = `{json.dumps(sub['const'])}`")
+        if sub.get("type") == "null":
+            bits.append(f"`{p}` is null or absent")
         if "enum" in sub:
             bits.append(f"`{p}` is one of " + ", ".join(f"`{e}`" for e in sub["enum"] if e is not None))
         if "not" in sub and "enum" in sub["not"]:

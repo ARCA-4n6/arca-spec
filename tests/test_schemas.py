@@ -55,6 +55,22 @@ def test_selection_with_one_restriction_is_valid(selection):
     assert S.errors("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"], selection)) == []
 
 
+@pytest.mark.parametrize("extra, ok", [
+    ({"tz_assumed": "unknown", "utc": None}, True),
+    ({"tz_assumed": "unknown"}, True),
+    ({"tz_assumed": "unknown", "utc": "2026-02-01T10:00:00Z"}, False),
+    ({"tz_assumed": "Europe/Berlin", "utc": "2026-02-01T09:00:00Z"}, True),
+    ({"tz_assumed": None, "utc": "2026-02-01T09:00:00Z"}, True),
+    ({"utc": "2026-02-01T09:00:00Z"}, True),
+], ids=["unknown, utc null", "unknown, utc absent", "unknown with utc", "zone with utc", "null with utc", "utc only"])
+def test_time_in_unknown_zone_has_no_utc(extra, ok):
+    """Spec 6.3: a local time whose zone is unknown must not carry a UTC value."""
+    time = {"role": "captured", "raw": "2026-02-01T10:00:00", "encoding": "iso8601", **extra}
+    record = {"type": "media", "locator": "file=1", "times": [time], "parties": [], "text": None,
+              "files": [{"sha256": SHA, "role": "self"}], "attrs": {"media_kind": "image"}, "raw": {"id": 1}}
+    assert (S.errors("media.schema.json", record) == []) is ok
+
+
 def test_plugin_output_types_match_record_types():
     enum = S.docs["plugin.schema.json"]["properties"]["output"]["properties"]["types"]["items"]["enum"]
     assert set(enum) == set(S.record_types)
