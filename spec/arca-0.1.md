@@ -396,6 +396,22 @@ The host adds `record_id`, `run_id` and the remaining provenance.
 - The host MUST check `device_id` in records and `files.jsonl` lines against the run's devices (section 3). Lines that fail go to `rejected.jsonl` the same way.
 - Validating every line against the JSON Schemas at commit is OPTIONAL. A host that does validate MUST handle invalid lines the same way (`rejected.jsonl`, counted). Whether a package conforms is checked separately with the validator (section 10), at any time, for example before a package is handed over.
 
+### 8.6 Importers and exporters are independent
+
+ARCA sits between tools so that a change in one tool's format is handled in one place: the adapters of that tool. Adapters of all other tools keep working unchanged. This holds only if importers and exporters meet in the common fields and nowhere else.
+
+**Importers**
+
+- An importer MUST put information into a common field if one fits. A field `x-<producer>.<field>` is for what has no common field, or for keeping the value as stored next to the normalized one.
+- When a source delivers the same information in a new form (e.g. a database instead of an XML report), the importer SHOULD produce the same common fields as before. If its locators change, section 6.2 applies.
+
+**Exporters**
+
+- An exporter MUST produce its output from the common fields. It MUST NOT need, or read a meaning into, `x-<producer>.<field>` fields or the content of `raw`.
+- It MAY pass both on as they are, for example into a column with further attributes, and MAY show a time whose role is an `x-` role, together with that role. If a record has times with a common role and times with an `x-` role, the exporter MUST use the one with the common role as the main time.
+- **Exception, same tool:** an exporter MAY use `x-` fields and `raw` of records that came from the format it writes (e.g. UFDR to ARCA to UFDR), to restore them more completely. It MUST check the content of each such record before using it this way. The run's `plugin` and `tool` MAY serve as a hint but are not sufficient, because other importers can read the same format. It MUST fall back to the common fields if the expected structure is missing, and MUST document what it restores this way.
+- If an exporter needs information that is only in an `x-` field of another tool, that is a gap in the common model. It is closed in the specification and the importer, not in the exporter.
+
 ## 9. Mapping files (TOML)
 
 A mapping file turns a CSV or JSON table into records without code. It is declarative only, so a mapping can be reviewed and trusted like data.
