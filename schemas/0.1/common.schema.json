@@ -38,6 +38,31 @@
       "properties": {"sha256": {"$ref": "#/$defs/sha256"}, "role": {"type": "string"}},
       "additionalProperties": false
     },
+    "record_type": {
+      "description": "Name of a core record type; one schema <name>.schema.json per name (spec section 5.2)",
+      "enum": ["message", "call", "contact", "location", "media", "web_visit", "app_usage", "log_entry", "event", "finding", "other"]
+    },
+    "selection": {
+      "description": "What was selected when only a part of the data was imported or exported (spec sections 3 and 7). types AND (apps OR artifacts); null or absent = not restricted. At least one of types, apps, artifacts is set.",
+      "type": "object",
+      "required": ["records_left_out"],
+      "anyOf": [
+        {"properties": {"types": {"type": "array"}}, "required": ["types"]},
+        {"properties": {"apps": {"type": "array"}}, "required": ["apps"]},
+        {"properties": {"artifacts": {"type": "array"}}, "required": ["artifacts"]}
+      ],
+      "properties": {
+        "types": {"type": ["array", "null"], "items": {"$ref": "#/$defs/record_type"}, "minItems": 1, "description": "Record types"},
+        "apps": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "Apps as the user named them"},
+        "artifacts": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "Names of the tool's artifacts"},
+        "app_names": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "All names the apps were compared with, after resolving short names"},
+        "artifact_prefixes": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "Beginnings of artifact names the apps stand for"},
+        "records_left_out": {"type": ["integer", "null"], "minimum": 0, "description": "Records read but not taken; null = not counted"},
+        "records_without_app": {"type": ["integer", "null"], "minimum": 0, "description": "Records left out because the source names no app for them"}
+      },
+      "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
+      "additionalProperties": false
+    },
     "missing_file": {
       "description": "A file the source names but whose content is not in the input, e.g. an attachment that was not extracted.",
       "type": "object",

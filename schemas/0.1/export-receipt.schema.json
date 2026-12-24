@@ -104,7 +104,7 @@
             "object",
             "null"
           ],
-          "description": "How the selection was made, as the exporter states it, e.g. record types or a saved filter"
+          "description": "How the selection was made, as the exporter states it, e.g. record types or a saved filter. A selection by type, app or artifact SHOULD use the fields of common.schema.json#/$defs/selection"
         },
         "record_list": {
           "anyOf": [

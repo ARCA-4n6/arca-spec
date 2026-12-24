@@ -217,6 +217,12 @@ class Validator:
             if run.run_id in seen_ids:
                 r.error("manifest.run_id", where, f"run_id {run.run_id} appears twice")
             seen_ids.add(run.run_id)
+            sel = run.entry.get("selection")
+            if isinstance(sel, dict):
+                what = "; ".join(f"{k}: {', '.join(map(str, sel[k]))}" for k in ("types", "apps", "artifacts") if sel.get(k))
+                left_out = sel.get("records_left_out")
+                r.warning("run.partial", where, f"only a part of the input was taken ({what or 'see selection'}); "
+                          f"records left out: {'not counted' if left_out is None else left_out}")
             if run.entry.get("prev_hash") != prev:
                 r.error("manifest.hash_chain.prev_hash", where,
                         f"prev_hash is {run.entry.get('prev_hash')!r}, expected {prev!r}")

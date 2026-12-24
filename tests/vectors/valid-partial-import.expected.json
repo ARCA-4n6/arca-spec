@@ -1,0 +1,18 @@
+{
+  "vector": "valid-partial-import",
+  "description": "A run that took only the messages of one app; the run entry says so.",
+  "quick": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+      "run.partial"
+    ]
+  },
+  "full": {
+    "valid": true,
+    "error_codes": [],
+    "warning_codes": [
+      "run.partial"
+    ]
+  }
+}

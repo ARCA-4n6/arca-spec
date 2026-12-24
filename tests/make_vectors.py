@@ -149,6 +149,7 @@ class Run:
     zip_patch: Callable[[Path], None] | None = None       # applied before hashing (writer error)
     after_seal: Callable[[Path], None] | None = None      # applied after hashing (tampering)
     devices: list[dict] = field(default_factory=lambda: [DEVICE])
+    selection: dict | None = None                         # partial import
 
     @property
     def source_sha256(self) -> str:
@@ -221,6 +222,8 @@ def build(vec: Vector, out_dir: Path) -> None:
                  "prev_hash": run.prev_hash_override if run.prev_hash_override is not None else prev}
         if run.derivations:
             entry["counts"]["derivations"] = len(run.derivations)
+        if run.selection:
+            entry["selection"] = run.selection
         seg = f"containers/r-{run.run_id}-000.zip"
         path = pkg / seg
         with zipfile.ZipFile(path, "w", allowZip64=True) as z:
@@ -478,6 +481,11 @@ def vectors() -> list[Vector]:
                record_patch=lambda recs: (drop_device(recs), unknown_device(recs))),
         Vector("broken-device-parent", "A SIM card whose parent_device_id names no device of the package.",
                [run_multi(sim=dict(SIM, parent_device_id="dev-99"))], (False, {"manifest.devices"}), journal=False),
+        Vector("valid-partial-import", "A run that took only the messages of one app; the run entry says so.",
+               [single(selection={"types": ["message"], "apps": ["exampleapp"], "artifacts": None,
+                                  "app_names": ["exampleapp", "invalid.example.app"], "artifact_prefixes": None,
+                                  "records_left_out": 11, "records_without_app": 2})], ok, journal=False,
+               warnings={"run.partial"}),
         Vector("valid-incomplete-records", "Items with missing parts (message without time and body, attachments the "
                "source does not deliver, call without party or time, contact without name, place without time): "
                "valid, reported as warning.",

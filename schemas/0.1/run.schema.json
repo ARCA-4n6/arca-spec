@@ -43,6 +43,10 @@
             "additionalProperties": false
           }
         },
+        "selection": {
+          "anyOf": [{"$ref": "common.schema.json#/$defs/selection"}, {"type": "null"}],
+          "description": "Set if the run took only a part of its input (spec section 3); absent or null = everything the plugin supports"
+        },
         "counts": {
           "type": "object",
           "required": ["records", "files", "rejected"],

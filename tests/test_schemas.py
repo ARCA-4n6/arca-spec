@@ -38,6 +38,23 @@ def test_record_types_discovered():
                                    "log_entry", "event", "finding", "other"}
 
 
+def test_record_type_list_matches_record_type_schemas():
+    """common.schema.json#/$defs/record_type must name every record type schema, so a new type is not forgotten."""
+    names = S.docs["common.schema.json"]["$defs"]["record_type"]["enum"]
+    assert len(names) == len(set(names))
+    assert set(names) == set(S.record_types)
+    assert all(S.record_types[n] == f"{n}.schema.json" for n in names)
+
+
+@pytest.mark.parametrize("selection", [
+    {"types": ["message"], "apps": None, "artifacts": None, "records_left_out": None},
+    {"apps": ["exampleapp"], "app_names": ["exampleapp", "invalid.example.app"], "records_left_out": 3},
+    {"artifacts": ["Chats"], "artifact_prefixes": None, "records_left_out": 0},
+], ids=["types only", "apps only", "artifacts only"])
+def test_selection_with_one_restriction_is_valid(selection):
+    assert S.errors("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"], selection)) == []
+
+
 def test_plugin_output_types_match_record_types():
     enum = S.docs["plugin.schema.json"]["properties"]["output"]["properties"]["types"]["items"]["enum"]
     assert set(enum) == set(S.record_types)
@@ -139,6 +156,16 @@ def changed(base, path, value=None, delete=False):
     ("manifest.schema.json", changed(SPEC_MANIFEST, ["title"], delete=True)),
     ("manifest.schema.json", changed(SPEC_MANIFEST, ["format_version"], "1.0")),
     ("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "entry_hash"], delete=True)),
+    ("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"], {"types": ["message"]})),
+    ("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"],
+                                     {"types": ["mesage"], "records_left_out": 0})),
+    ("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"],
+                                     {"types": None, "apps": None, "artifacts": None, "records_left_out": 0})),
+    ("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"], {"records_left_out": 0})),
+    ("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"],
+                                     {"apps": ["exampleapp"], "app_names": [], "records_left_out": 0})),
+    ("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"],
+                                     {"apps": ["exampleapp"], "artifact_prefixes": [], "records_left_out": 0})),
     ("journal-event.schema.json", changed(SPEC_EVENT, ["payload"], {})),
     ("journal-event.schema.json", changed(SPEC_EVENT, ["target"], {"run": RUN})),
     ("job.schema.json", changed(SPEC_JOB, ["output_dir"], delete=True)),
@@ -149,7 +176,8 @@ def changed(base, path, value=None, delete=False):
     ("journal-event.schema.json", changed(SPEC_EVENT, ["target"], {"export": RUN})),
 ], ids=["bad direction", "missing file without reason", "missing file with bad reason",
         "missing file with role of another type", "missing file with x- role where files[] has none", "no raw", "unnamespaced attr", "no title", "major 1",
-        "no entry_hash", "tag without tag", "tag on run", "job without output_dir",
+        "no entry_hash", "selection without count", "selection type typo", "selection all null",
+        "selection restricts nothing", "selection empty app_names", "selection empty artifact_prefixes","tag without tag", "tag on run", "job without output_dir",
         "receipt output without hash", "receipt field without x- prefix", "export on record", "export without receipt",
         "tag on export"])
 def test_invalid_examples_are_rejected(schema, instance):

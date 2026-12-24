@@ -610,6 +610,7 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `runs[].inputs[].sha256` | yes |  | SHA-256 (64 hex) |  |
 | `runs[].inputs[].md5` | no | yes | MD5 (32 hex) | Only when supplied, for comparison with tool reports |
 | `runs[].inputs[].sha1` | no | yes | SHA-1 (40 hex) | Only when supplied, for comparison with tool reports |
+| `runs[].selection` | no | yes | object | Set if the run took only a part of its input (spec section 3); absent or null = everything the plugin supports |
 | `runs[].counts` | yes |  | object |  |
 | `runs[].counts.records` | yes |  | integer, ≥ 0 |  |
 | `runs[].counts.files` | yes |  | integer, ≥ 0 |  |
@@ -654,6 +655,7 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | `inputs[].sha256` | yes |  | SHA-256 (64 hex) |  |
 | `inputs[].md5` | no | yes | MD5 (32 hex) | Only when supplied, for comparison with tool reports |
 | `inputs[].sha1` | no | yes | SHA-1 (40 hex) | Only when supplied, for comparison with tool reports |
+| `selection` | no | yes | object | Set if the run took only a part of its input (spec section 3); absent or null = everything the plugin supports |
 | `counts` | yes |  | object |  |
 | `counts.records` | yes |  | integer, ≥ 0 |  |
 | `counts.files` | yes |  | integer, ≥ 0 |  |
