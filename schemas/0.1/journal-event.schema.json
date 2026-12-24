@@ -29,7 +29,8 @@
         "bookmark.remove",
         "review.set",
         "release.set",
-        "release.revoke"
+        "release.revoke",
+        "export.done"
       ]
     },
     "target": {"$ref": "#/$defs/target"},
@@ -45,13 +46,18 @@
       "then": {"properties": {"payload": {"required": ["tag"], "properties": {"tag": {"type": "string", "minLength": 1}}}}}
     },
     {
-      "if": {"properties": {"kind": {"not": {"enum": ["release.set", "release.revoke"]}}}, "required": ["kind"]},
+      "if": {"properties": {"kind": {"not": {"enum": ["release.set", "release.revoke", "export.done"]}}}, "required": ["kind"]},
       "then": {"properties": {"target": {"$ref": "#/$defs/general_target"}}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "export.done"}}, "required": ["kind"]},
+      "then": {"properties": {"target": {"required": ["export"]}, "payload": {"$ref": "export-receipt.schema.json"}}},
+      "else": {"properties": {"target": {"not": {"required": ["export"]}}}}
     }
   ],
   "$defs": {
     "target": {
-      "description": "Exactly one of: a record, a file, a derivation, a time range on a media file, and for release events also a run, a device, a record type within a device, or a saved filter [Proposal].",
+      "description": "Exactly one of: a record, a file, a derivation, a time range on a media file, and for release events also a run, a device, a record type within a device, or a saved filter [Proposal]; for export.done the receipt_id of the export (spec 7.1).",
       "type": "object",
       "oneOf": [
         {"required": ["record"], "properties": {"record": {"$ref": "common.schema.json#/$defs/record_id"}}, "additionalProperties": false},
@@ -78,7 +84,8 @@
           "properties": {"device": {"type": "string", "minLength": 1}, "record_type": {"type": "string", "minLength": 1}},
           "additionalProperties": false
         },
-        {"required": ["filter"], "properties": {"filter": {"type": "object"}}, "additionalProperties": false}
+        {"required": ["filter"], "properties": {"filter": {"type": "object"}}, "additionalProperties": false},
+        {"required": ["export"], "properties": {"export": {"$ref": "common.schema.json#/$defs/uuid"}}, "additionalProperties": false}
       ]
     },
     "general_target": {

@@ -176,10 +176,16 @@ class Validator:
             r.error("manifest.schema", "manifest.json", msg)
         prev = None
         seen_ids: set = set()
+        all_devices = {d for run in self.runs for d in run.devices}
         for run in self.runs:
             where = f"manifest.json runs[{run.index}]"
             if len(run.device_list) != len(run.devices):
                 self.r.error("manifest.devices", where, "a device_id is listed more than once in devices")
+            for d in run.entry.get("devices") or ():
+                parent = d.get("parent_device_id") if isinstance(d, dict) else None
+                if parent is not None and (parent == d.get("device_id") or parent not in all_devices):
+                    r.error("manifest.devices", where,
+                            f"parent_device_id {parent!r} of {d.get('device_id')!r} is not another device of the package")
             if run.run_id in seen_ids:
                 r.error("manifest.run_id", where, f"run_id {run.run_id} appears twice")
             seen_ids.add(run.run_id)

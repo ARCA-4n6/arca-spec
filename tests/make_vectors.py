@@ -41,8 +41,10 @@ RUN_IDS = ["0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e", "0193f4b4-1b22-7d53-9e6f-2a3b
 PLUGIN = {"name": "example-importer", "version": "0.1.0"}
 TOOL = {"name": "ExampleTool", "version": "1.0"}
 HOST = {"name": "arca-test-vectors", "version": "0.1.0"}
-DEVICE = {"device_id": "dev-01", "label": "Synthetic phone", "identifiers": {"serial": "SYNTHETIC-0001"}}
-SIM = {"device_id": "dev-01-sim", "label": "Synthetic SIM card", "identifiers": {"iccid": "SYNTHETIC-ICCID-0001"}}
+DEVICE = {"device_id": "dev-01", "label": "Synthetic phone", "identifiers": {"serial": "SYNTHETIC-0001"},
+          "evidence_ref": "SYNTHETIC-EXHIBIT-01"}
+SIM = {"device_id": "dev-01-sim", "label": "Synthetic SIM card", "identifiers": {"iccid": "SYNTHETIC-ICCID-0001"},
+       "evidence_ref": "SYNTHETIC-EXHIBIT-01.1", "parent_device_id": "dev-01"}
 
 
 def canon(obj) -> str:
@@ -293,6 +295,22 @@ def write_index(path: Path, entries, records, lines, stored_files, patch=None) -
     con.close()
 
 
+def export_receipt(record: str) -> dict:
+    """A synthetic export receipt (spec 7) for one exported record; hashes are fixed placeholders."""
+    return {"format": "arca-export-receipt", "format_version": "0.1", "receipt_id": "0193f4d0-0000-7000-8000-000000000001",
+            "package_id": PACKAGE_ID, "package_title": "Synthetic package", "package_entry_hash": "e" * 64,
+            "exported_utc": "2026-12-20T19:00:00Z", "operator": "analyst02",
+            "exporter": {"name": "example-exporter", "version": "0.1.0"},
+            "target": {"format": "lava", "format_version": "2", "description": "handed over on synthetic media"},
+            "selection": {"records": 1, "files": 0, "criteria": {"record": record},
+                          "record_list": {"name": "arca-export-records.txt", "sha256": sha256((record + "\n").encode())}},
+            "sources": [{"run_id": RUN_IDS[0], "device_id": DEVICE["device_id"], "evidence_ref": DEVICE["evidence_ref"],
+                         "parent_device_id": None, "records": 1, "files": 0,
+                         "inputs": [{"name": "export.db", "sha256": sha256(INPUT_A)}]}],
+            "outputs": [{"path": "_lava_artifacts.db", "size": 4096, "sha256": "f" * 64}],
+            "x-example.case_number": "SYNTHETIC-CASE-1"}
+
+
 def write_journals(folder: Path, records: list[dict], tamper: bool) -> None:
     folder.mkdir()
     target = records[0]["record_id"]
@@ -300,14 +318,16 @@ def write_journals(folder: Path, records: list[dict], tamper: bool) -> None:
         "ws-analyst01-3f2a": [("analyst01", "tag.add", {"tag": "relevant"}, "all"),
                               ("analyst01", "comment.add", {"text": "Synthetic working note"}, "restricted")],
         "ws-analyst02-9c1b": [("analyst02", "review.set", {"state": "reviewed"}, "all"),
-                              ("analyst02", "release.set", {"note": "synthetic release"}, "all")],
+                              ("analyst02", "release.set", {"note": "synthetic release"}, "all"),
+                              ("analyst02", "export.done", export_receipt(target), "all")],
     }
     for w, (writer, events) in enumerate(writers.items()):
         prev, lines = None, []
         for seq, (author, kind, payload, visibility) in enumerate(events, 1):
             ev = {"event_id": f"0193f4c0-0000-7000-8000-0000000{w}{seq:04d}", "package_id": PACKAGE_ID,
                   "writer_id": writer, "seq": seq, "author": author, "ts_utc": f"2026-12-20T18:{w}{seq}:00Z",
-                  "kind": kind, "target": {"run": RUN_IDS[0]} if kind == "release.set" else {"record": target},
+                  "kind": kind, "target": ({"run": RUN_IDS[0]} if kind == "release.set" else
+                                           {"export": payload["receipt_id"]} if kind == "export.done" else {"record": target}),
                   "payload": payload, "visibility": visibility, "prev_hash": prev}
             ev["hash"] = sha256_hex(ev)
             prev = ev["hash"]
@@ -360,11 +380,11 @@ def run_c(**kw) -> Run:
     return Run(RUN_IDS[2], "extra.db", INPUT_C, records=[message(20, "Synthetic message in run C")], **kw)
 
 
-def run_multi(**kw) -> Run:
+def run_multi(sim: dict = SIM, **kw) -> Run:
     # One input with two devices (phone and SIM as separate extractions); every record names its device.
     phone_msg = dict(message(30, "Synthetic message on the phone"), device_id=DEVICE["device_id"])
     sim_sms = dict(message(31, "Synthetic SMS stored on the SIM"), device_id=SIM["device_id"])
-    return Run(RUN_IDS[0], "multi.db", INPUT_A, records=[phone_msg, sim_sms], devices=[DEVICE, SIM], **kw)
+    return Run(RUN_IDS[0], "multi.db", INPUT_A, records=[phone_msg, sim_sms], devices=[DEVICE, sim], **kw)
 
 
 def drop_device(records: list[dict]) -> None:
@@ -440,6 +460,8 @@ def vectors() -> list[Vector]:
                "another names none.",
                [run_multi()], (False, {"record.device"}), journal=False,
                record_patch=lambda recs: (drop_device(recs), unknown_device(recs))),
+        Vector("broken-device-parent", "A SIM card whose parent_device_id names no device of the package.",
+               [run_multi(sim=dict(SIM, parent_device_id="dev-99"))], (False, {"manifest.devices"}), journal=False),
         Vector("valid-no-index", "Two runs without the optional position index index.sqlite.",
                [run_a(), run_b()], ok, index=False),
         Vector("broken-journal-hash", "A journal event was changed after its hash was computed.",

@@ -1,0 +1,72 @@
+{
+  "format": "arca",
+  "format_version": "0.1",
+  "package_id": "0193f4b2-6c1e-7a3d-9f20-5b8e2c1d4a77",
+  "title": "Test vector broken-device-parent",
+  "created_utc": "2026-12-20T17:00:00Z",
+  "origin": null,
+  "runs": [
+    {
+      "run_id": "0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e",
+      "kind": "import",
+      "plugin": {
+        "name": "example-importer",
+        "version": "0.1.0"
+      },
+      "tool": {
+        "name": "ExampleTool",
+        "version": "1.0"
+      },
+      "host": {
+        "name": "arca-test-vectors",
+        "version": "0.1.0"
+      },
+      "started_utc": "2026-12-20T17:00:00Z",
+      "finished_utc": "2026-12-20T17:00:30Z",
+      "operator": "analyst01",
+      "devices": [
+        {
+          "device_id": "dev-01",
+          "label": "Synthetic phone",
+          "identifiers": {
+            "serial": "SYNTHETIC-0001"
+          },
+          "evidence_ref": "SYNTHETIC-EXHIBIT-01"
+        },
+        {
+          "device_id": "dev-01-sim",
+          "label": "Synthetic SIM card",
+          "identifiers": {
+            "iccid": "SYNTHETIC-ICCID-0001"
+          },
+          "evidence_ref": "SYNTHETIC-EXHIBIT-01.1",
+          "parent_device_id": "dev-99"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "multi.db",
+          "size": 32,
+          "sha256": "48a82d32d2d0a5b3082fe0ec70bc03d4da4f7eb4cff88439c3f668f7b27cc3f8",
+          "md5": null,
+          "sha1": null
+        }
+      ],
+      "counts": {
+        "records": 2,
+        "files": 0,
+        "rejected": 0
+      },
+      "prev_hash": null,
+      "containers": [
+        {
+          "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
+          "size": 1410,
+          "sha256": "aa22544d7863d55d75c9f6055a9eaf8f8818ebbee030acbe3321558523dd34d7"
+        }
+      ],
+      "entry_hash": "55cad07420c75ce9cb0f21e10ec2d29f7fe47d1fec7c77911d95aabc0879c239"
+    }
+  ],
+  "signatures": []
+}

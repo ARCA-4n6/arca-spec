@@ -245,7 +245,9 @@ def phrase(S: Schemas, schema: dict, base: str, prefix: str = "") -> str:
             if inner:
                 bits.append(inner)
     if "anyOf" in schema:
-        bits.append("(" + " or ".join(phrase(S, a, base, prefix) for a in schema["anyOf"]) + ")")
+        alts = [f"`{prefix.rstrip('.')}` is null" if a == {"type": "null"} and prefix else phrase(S, a, base, prefix)
+                for a in schema["anyOf"]]
+        bits.append("(" + " or ".join(alts) + ")")
     return " and ".join(b for b in dict.fromkeys(bits) if b)
 
 

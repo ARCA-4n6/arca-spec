@@ -30,7 +30,8 @@
           "label": "Synthetic phone",
           "identifiers": {
             "serial": "SYNTHETIC-0001"
-          }
+          },
+          "evidence_ref": "SYNTHETIC-EXHIBIT-01"
         }
       ],
       "inputs": [
@@ -52,11 +53,11 @@
       "containers": [
         {
           "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
-          "size": 4123,
-          "sha256": "54b5f55f76148388282d9e84a8c019d58cad8c7d6dda761b853ef2e8d586f68a"
+          "size": 4140,
+          "sha256": "000b194e09f7caf92c79d9f46775a267c700ab4aaca23c3265598c68c9d0f663"
         }
       ],
-      "entry_hash": "503cf8d9eacbaecec50d90c6ec6076e0600d4634fd0014f2dc41c788a1efd4de"
+      "entry_hash": "c73053780d689704d7b20032bac2b3c9ce6f95a32fc094539a699f39d51df234"
     },
     {
       "run_id": "0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f",
@@ -82,7 +83,8 @@
           "label": "Synthetic phone",
           "identifiers": {
             "serial": "SYNTHETIC-0001"
-          }
+          },
+          "evidence_ref": "SYNTHETIC-EXHIBIT-01"
         }
       ],
       "inputs": [
@@ -99,15 +101,15 @@
         "files": 0,
         "rejected": 0
       },
-      "prev_hash": "503cf8d9eacbaecec50d90c6ec6076e0600d4634fd0014f2dc41c788a1efd4de",
+      "prev_hash": "c73053780d689704d7b20032bac2b3c9ce6f95a32fc094539a699f39d51df234",
       "containers": [
         {
           "name": "containers/r-0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f-000.zip",
-          "size": 1756,
-          "sha256": "c8c0e420f98bfaf0f65fd1cfb5b927a9bdfccf6a61e8fd823cbb0047cbe13159"
+          "size": 1777,
+          "sha256": "b25802b01ca0fcb6f6f81c8fe4d40cd34693e6c6460a0fac2adace36a98a19ff"
         }
       ],
-      "entry_hash": "db341016eb7d9046fb0aa12b42532354668e385114d141ea82b7ec0804d77485"
+      "entry_hash": "c63cb3dcc8d9f746650e1bf78fa177621a51d400ef434f480e3efe31a5e270af"
     }
   ],
   "signatures": []

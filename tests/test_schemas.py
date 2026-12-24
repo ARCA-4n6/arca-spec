@@ -64,6 +64,16 @@ SPEC_EVENT = {"event_id": RUN, "package_id": PKG, "writer_id": "ws-analyst01-3f2
               "ts_utc": "2026-12-20T18:02:11Z", "kind": "tag.add", "target": {"record": "5d41402abc4b2a76b9719d911017c592"},
               "payload": {"tag": "relevant"}, "visibility": "all", "prev_hash": SHA, "hash": SHA}
 
+SPEC_RECEIPT = {"format": "arca-export-receipt", "format_version": "0.1", "receipt_id": RUN, "package_id": PKG,
+                "package_entry_hash": SHA, "exported_utc": "2026-12-21T10:00:00Z", "operator": "analyst01",
+                "exporter": {"name": "arca-to-lava", "version": "0.1.0"}, "target": {"format": "lava", "format_version": "2"},
+                "selection": {"records": 2, "files": 1, "criteria": {"types": ["message"]}, "record_list": None},
+                "sources": [{"run_id": RUN, "device_id": "dev-01", "evidence_ref": "EXHIBIT-1", "records": 2, "files": 1,
+                             "inputs": [{"name": "export.db", "sha256": SHA}]}],
+                "outputs": [{"path": "_lava_artifacts.db", "size": 8192, "sha256": SHA}], "x-lab.case": "1/2026"}
+
+SPEC_EXPORT_EVENT = dict(SPEC_EVENT, kind="export.done", target={"export": RUN}, payload=SPEC_RECEIPT)
+
 SPEC_PLUGIN_TOML = """
 [plugin]
 name = "example-importer"
@@ -99,7 +109,9 @@ SPEC_JOB = {"arca": "0.1", "job_id": RUN, "kind": "importer",
     ("plugin.schema.json", tomllib.loads(SPEC_PLUGIN_TOML)),
     ("job.schema.json", SPEC_JOB),
     ("run.schema.json", {k: v for k, v in SPEC_RUN.items() if k not in ("containers", "entry_hash")}),
-], ids=["record 8.4", "manifest 3", "journal 7", "plugin 8.2", "job 8.3", "run.json"])
+    ("export-receipt.schema.json", SPEC_RECEIPT),
+    ("journal-event.schema.json", SPEC_EXPORT_EVENT),
+], ids=["record 8.4", "manifest 3", "journal 7", "plugin 8.2", "job 8.3", "run.json", "receipt 7", "export event 7"])
 def test_spec_examples_are_valid(schema, instance):
     assert S.errors(schema, instance) == []
 
@@ -127,8 +139,15 @@ def changed(base, path, value=None, delete=False):
     ("journal-event.schema.json", changed(SPEC_EVENT, ["payload"], {})),
     ("journal-event.schema.json", changed(SPEC_EVENT, ["target"], {"run": RUN})),
     ("job.schema.json", changed(SPEC_JOB, ["output_dir"], delete=True)),
+    ("export-receipt.schema.json", changed(SPEC_RECEIPT, ["outputs", 0, "sha256"], delete=True)),
+    ("export-receipt.schema.json", changed(SPEC_RECEIPT, ["case_number"], "1/2026")),
+    ("journal-event.schema.json", changed(SPEC_EXPORT_EVENT, ["target"], {"record": "5d41402abc4b2a76b9719d911017c592"})),
+    ("journal-event.schema.json", changed(SPEC_EXPORT_EVENT, ["payload"], {"tag": "x"})),
+    ("journal-event.schema.json", changed(SPEC_EVENT, ["target"], {"export": RUN})),
 ], ids=["bad direction", "no time no text", "no raw", "unnamespaced attr", "no title", "major 1",
-        "no entry_hash", "tag without tag", "tag on run", "job without output_dir"])
+        "no entry_hash", "tag without tag", "tag on run", "job without output_dir",
+        "receipt output without hash", "receipt field without x- prefix", "export on record", "export without receipt",
+        "tag on export"])
 def test_invalid_examples_are_rejected(schema, instance):
     assert S.errors(schema, instance) != []
 

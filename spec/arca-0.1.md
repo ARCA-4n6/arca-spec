@@ -71,7 +71,8 @@ Names inside the package MUST be ASCII, MUST NOT depend on case sensitivity and 
       "started_utc": "2026-12-20T17:01:00Z",
       "finished_utc": "2026-12-20T17:09:30Z",
       "operator": "analyst01",
-      "devices": [{"device_id": "dev-01", "label": "Phone A", "identifiers": {"imei": "<as reported>"}}],
+      "devices": [{"device_id": "dev-01", "label": "Phone A", "identifiers": {"imei": "<as reported>"},
+                   "evidence_ref": "<exhibit number>", "parent_device_id": null}],
       "inputs": [{"name": "export.db", "size": 104857600, "sha256": "...", "md5": null, "sha1": null}],
       "containers": [{"name": "containers/r-0193f4b3-000.zip", "size": 3758096384, "sha256": "..."}],
       "counts": {"records": 1250000, "files": 84000, "rejected": 12},
@@ -85,7 +86,8 @@ Names inside the package MUST be ASCII, MUST NOT depend on case sensitivity and 
 
 - `package_id`, `run_id`: UUIDv7 **\[Proposal\]**.
 - Runs form a hash chain via `prev_hash` and `entry_hash`; a removed or altered run is detectable. Canonical JSON = RFC 8785 (JCS) **\[Proposal\]**.
-- `devices`: the devices or data sources in the run's input (`device_id`, optional `label` and `identifiers`), each `device_id` once; empty when the run has none (e.g. a worker run). One input can hold several devices, for example a phone and its SIM card or memory card as separate extractions, or one export with two phones. The host takes the list from `result.json` if the plugin reports one, otherwise the job's device (section 8).
+- `devices`: the devices or data sources in the run's input (`device_id`, optional `label` and `identifiers`), each `device_id` once; empty when the run has none (e.g. a worker run). One input can hold several devices, for example one case export that covers two phones. Whether several extractions of one item are one device or several is the importer's documented choice. The host takes the list from `result.json` if the plugin reports one, otherwise the job's device (section 8).
+- `evidence_ref` (optional) is the exhibit or evidence item number in the lab's own scheme, as free text; it links everything read from the device, and every export of it (section 7), back to the seized item. `parent_device_id` (optional) names a device of the package this one belongs to, for example a SIM card or memory card in a phone; without it a device stands on its own. Which way a lab records such media is its own choice. Lab-specific fields go into `x-<producer>.<field>`.
 - A record names its device in `device_id`. If the run has exactly one device, `device_id` MAY be omitted and the record belongs to that device. If the run has several, every record MUST carry a `device_id` from the list. If the run has none, records MUST NOT carry one. The same rules apply to `files.jsonl` lines (a file name belongs to a device, for example a memory card). A plugin MUST NOT guess the device. If the input does not assign some records to a device, the plugin lists an extra device for them (for example with the label `unassigned`) and says so in its log **\[Proposal\]**.
 - Input hashes: SHA-256 is mandatory; MD5 and SHA-1 only when supplied, for comparison with tool reports.
 - `signatures`: detached signatures over the latest `entry_hash` (algorithm and key identifier per entry) **\[Proposal\]**. Readers MUST verify the chain and SHOULD verify container hashes; full verification MAY run in the background.
@@ -282,12 +284,18 @@ Tags, comments, bookmarks, review states and releases are events in an append-on
 - **Hash chain per writer.** `hash` = SHA-256 over the canonical event without `hash`; `prev_hash` links to the writer’s previous event.
 - **Merge = union** by `event_id`. Nothing is overwritten.
 - **State is computed** by replaying events in `ts_utc` order, ties broken by `writer_id` and `seq`. Conflicting changes all remain in the history.
-- **Event kinds:** `tag.add`, `tag.remove`, `comment.add`, `comment.edit`, `comment.delete` (tombstone, text stays in history), `bookmark.add`, `bookmark.remove`, `review.set`, `release.set`, `release.revoke`.
-- **Targets:** a record, a file (`sha256`), a derivation, a time range on a media file, and for releases also a run, a device, a record type within a device, or a saved filter **\[Proposal\]**.
+- **Event kinds:** `tag.add`, `tag.remove`, `comment.add`, `comment.edit`, `comment.delete` (tombstone, text stays in history), `bookmark.add`, `bookmark.remove`, `review.set`, `release.set`, `release.revoke`, `export.done`.
+- **Targets:** a record, a file (`sha256`), a derivation, a time range on a media file, and for releases also a run, a device, a record type within a device, or a saved filter **\[Proposal\]**; for `export.done` the `receipt_id` of the export.
 
 **Release.** A release marks content as ready for a wider audience (e.g. from forensic analysts to investigators). The released set is computed from `release.*` events like any other journal state, so every release is attributable and reversible and the data itself is not copied or changed. How a host enforces who sees what is out of scope.
 
 **Visibility.** `visibility` is `restricted` or `all` **\[Proposal\]**. Restricted events (e.g. analysts’ working notes) are kept out of released views and derived packages.
+
+**Export receipts.** Every export from a package into another format (e.g. LAVA) or to another party SHOULD produce an export receipt (`export-receipt.schema.json`), so that exported data can be traced back to the seized items without manual work:
+
+- **Content:** what was exported (number of records and files, how they were selected, optionally a list of the record IDs), from which runs and devices with their `evidence_ref` and input hashes, the target format, the exporting tool, the operator, the time, the package state (`entry_hash` of the last run) and the size and SHA-256 of every output file.
+- **Where:** the receipt is written next to the export output as `arca-export-receipt.json`, with the record list as `arca-export-records.txt` (sorted record IDs, one per line, referenced by its SHA-256). The same receipt is the payload of an `export.done` journal event in the package, target `{"export": "<receipt_id>"}`, so the package itself shows what left it.
+- **Systems around it:** a case management or evidence tracking system can read the receipt as it is. ARCA defines only the receipt; organisation-specific fields (e.g. a case number) go into `x-<producer>.<field>`.
 
 **Derived packages.** A package containing only released content is a new package with `origin` set (section 3). It keeps the original `run_id`s, record IDs and file hashes, so its journal can be merged back into the origin.
 
@@ -420,7 +428,7 @@ ARCA is published with everything another tool needs to implement it without rea
 
 | Deliverable | Content |
 | --- | --- |
-| JSON Schemas | Manifest, run, record (per core type), timestamp, derivation, journal event, plugin manifest, job, result |
+| JSON Schemas | Manifest, run, record (per core type), timestamp, derivation, journal event, export receipt, plugin manifest, job, result |
 | SQL schema | DDL of the optional position index `index.sqlite`, including required indexes |
 | Test vectors | Small synthetic packages, valid and deliberately broken (bad hash chain, wrong local header, rejected lines), with expected validator output |
 | Reference validator | Command-line tool that checks a package: structure, schemas, hash chains, container hashes. It is the separate verification step of section 8.5 |

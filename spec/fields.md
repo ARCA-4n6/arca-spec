@@ -511,6 +511,9 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `runs[].devices[].device_id` | yes |  | string, non-empty |  |
 | `runs[].devices[].label` | no | yes | string |  |
 | `runs[].devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
+| `runs[].devices[].evidence_ref` | no | yes | string | Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known |
+| `runs[].devices[].parent_device_id` | no | yes | string | device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own |
+| `runs[].devices[].x-<producer>.<field>` | no |  | any | Producer extension field |
 | `runs[].inputs` | yes |  | array of object |  |
 | `runs[].inputs[].name` | yes |  | string, non-empty |  |
 | `runs[].inputs[].size` | yes |  | integer, ≥ 0 |  |
@@ -552,6 +555,9 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | `devices[].device_id` | yes |  | string, non-empty |  |
 | `devices[].label` | no | yes | string |  |
 | `devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
+| `devices[].evidence_ref` | no | yes | string | Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known |
+| `devices[].parent_device_id` | no | yes | string | device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own |
+| `devices[].x-<producer>.<field>` | no |  | any | Producer extension field |
 | `inputs` | yes |  | array of object |  |
 | `inputs[].name` | yes |  | string, non-empty |  |
 | `inputs[].size` | yes |  | integer, ≥ 0 |  |
@@ -627,8 +633,8 @@ Version **0.1.0** · Schema: `schemas/0.1/journal-event.schema.json`
 | `seq` | yes |  | integer, ≥ 0 | Position in the writer's journal |
 | `author` | yes |  | string, non-empty |  |
 | `ts_utc` | yes |  | UTC date-time (…Z) |  |
-| `kind` | yes |  | `tag.add`, `tag.remove`, `comment.add`, `comment.edit`, `comment.delete`, `bookmark.add`, `bookmark.remove`, `review.set`, `release.set`, `release.revoke` |  |
-| `target` | yes |  | object | Exactly one of: a record, a file, a derivation, a time range on a media file, and for release events also a run, a device, a record type within a device, or a saved filter [Proposal]. |
+| `kind` | yes |  | `tag.add`, `tag.remove`, `comment.add`, `comment.edit`, `comment.delete`, `bookmark.add`, `bookmark.remove`, `review.set`, `release.set`, `release.revoke`, `export.done` |  |
+| `target` | yes |  | object | Exactly one of: a record, a file, a derivation, a time range on a media file, and for release events also a run, a device, a record type within a device, or a saved filter [Proposal]; for export.done the receipt_id of the export (spec 7.1). |
 | `target.record` | no |  | record_id (32 hex) |  |
 | `target.file` | no |  | SHA-256 (64 hex) |  |
 | `target.derivation` | no |  | string, non-empty |  |
@@ -639,6 +645,7 @@ Version **0.1.0** · Schema: `schemas/0.1/journal-event.schema.json`
 | `target.device` | no |  | string, non-empty |  |
 | `target.record_type` | no |  | string, non-empty |  |
 | `target.filter` | no |  | object |  |
+| `target.export` | no |  | UUID |  |
 | `payload` | yes |  | object |  |
 | `visibility` | yes |  | `restricted`, `all` |  |
 | `prev_hash` | yes | yes | SHA-256 (64 hex) |  |
@@ -647,8 +654,9 @@ Version **0.1.0** · Schema: `schemas/0.1/journal-event.schema.json`
 Additional rules:
 
 - If `kind` is one of `tag.add`, `tag.remove`: `payload.tag` is not empty.
-- If `kind` is not one of `release.set`, `release.revoke`: (`target.record` present or `target.derivation` present or `target.file` present).
-- Exactly one of: `target.record` present; `target.file` present; `target.derivation` is not empty; `target.file` present and `target.range` present and `target.range.start_s` present and `target.range.end_s` present; `target.run` present; `target.device` is not empty; `target.device` is not empty and `target.record_type` is not empty; `target.filter` present.
+- If `kind` is not one of `release.set`, `release.revoke`, `export.done`: (`target.record` present or `target.derivation` present or `target.file` present).
+- If `kind` = `"export.done"`: `target.export` present and `payload.format_version` present and `payload.receipt_id` present and `payload.package_id` present and `payload.package_entry_hash` present and `payload.exported_utc` present and `payload.operator` present and `payload.exporter` present and `payload.target` present and `payload.selection` present and `payload.sources` present and `payload.outputs` present and `payload.format` = `"arca-export-receipt"` and `payload.exporter.version` present and `payload.exporter.name` is not empty and `payload.target.format` is not empty and `payload.selection.records` present and `payload.selection.files` present and (`payload.selection.record_list.sha256` present and `payload.selection.record_list.name` is not empty or `payload.selection.record_list` is null).
+- Exactly one of: `target.record` present; `target.file` present; `target.derivation` is not empty; `target.file` present and `target.range` present and `target.range.start_s` present and `target.range.end_s` present; `target.run` present; `target.device` is not empty; `target.device` is not empty and `target.record_type` is not empty; `target.filter` present; `target.export` present.
 
 ### plugin manifest (plugin.toml)
 
@@ -714,6 +722,9 @@ Version **0.1.0** · Schema: `schemas/0.1/result.schema.json`
 | `devices[].device_id` | yes |  | string, non-empty |  |
 | `devices[].label` | no | yes | string |  |
 | `devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
+| `devices[].evidence_ref` | no | yes | string | Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known |
+| `devices[].parent_device_id` | no | yes | string | device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own |
+| `devices[].x-<producer>.<field>` | no |  | any | Producer extension field |
 | `message` | no | yes | string | Short human-readable summary, e.g. the reason for partial or failed |
 
 ### log line

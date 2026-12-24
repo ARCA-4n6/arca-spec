@@ -56,7 +56,7 @@ Each finding has a stable code, a location and a message. Codes are used by the 
 | `record.unknown_type`, `record.schema`, `record.host_fields` | error | Record type unknown; schema violation; host fields missing or invalid |
 | `record.record_id`, `record.duplicate_id`, `record.run_id`, `record.provenance` | error | Wrong or duplicate `record_id`; `run_id` or provenance do not match the run |
 | `record.device`, `files_line.device` | error | `device_id` of a record or `files.jsonl` line is not one of the run's devices, or missing although the run has several |
-| `manifest.devices` | error | A run lists the same `device_id` twice |
+| `manifest.devices` | error | A run lists the same `device_id` twice, or a `parent_device_id` is not another device of the package |
 | `files_line.schema`, `derivation.schema`, `log.schema`, `rejected.schema` | error | Schema violation in the respective JSONL entry |
 | `counts.records`, `counts.rejected`, `counts.derivations` | error | Manifest counts differ from the containers |
 | `reference.file_missing` | error | Referenced file not stored in any container |

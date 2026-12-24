@@ -1,0 +1,18 @@
+{
+  "vector": "broken-device-parent",
+  "description": "A SIM card whose parent_device_id names no device of the package.",
+  "quick": {
+    "valid": false,
+    "error_codes": [
+      "manifest.devices"
+    ],
+    "warning_codes": []
+  },
+  "full": {
+    "valid": false,
+    "error_codes": [
+      "manifest.devices"
+    ],
+    "warning_codes": []
+  }
+}

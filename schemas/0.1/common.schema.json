@@ -105,8 +105,17 @@
           "type": ["object", "null"],
           "description": "Identifiers as reported, e.g. serial number or IMEI; values as strings",
           "additionalProperties": {"type": ["string", "null"]}
+        },
+        "evidence_ref": {
+          "type": ["string", "null"],
+          "description": "Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known"
+        },
+        "parent_device_id": {
+          "type": ["string", "null"],
+          "description": "device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own"
         }
       },
+      "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": true},
       "additionalProperties": false
     },
     "provenance": {

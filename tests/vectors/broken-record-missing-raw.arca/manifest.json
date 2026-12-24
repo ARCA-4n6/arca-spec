@@ -30,7 +30,8 @@
           "label": "Synthetic phone",
           "identifiers": {
             "serial": "SYNTHETIC-0001"
-          }
+          },
+          "evidence_ref": "SYNTHETIC-EXHIBIT-01"
         }
       ],
       "inputs": [
@@ -51,11 +52,11 @@
       "containers": [
         {
           "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
-          "size": 1239,
-          "sha256": "216f0cf56e2c25b0e5e9794a0d722072173f4e21bb42e82ab44843e1875fe382"
+          "size": 1256,
+          "sha256": "3116a8f3308c6f0a1a3ec6e192aa3bcb6f345497c1dec2e50f1ec7e933146afd"
         }
       ],
-      "entry_hash": "fe48d9661a0af1247efe5c01817aaf97a746894fd6a087ca51cbcda56a3ad25f"
+      "entry_hash": "df00305ab75b55a2452c570ed5a17a5ce487e11a0440ee130116c073a60884bd"
     }
   ],
   "signatures": []

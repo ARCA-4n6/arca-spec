@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arca.example/0.1/export-receipt.schema.json",
+  "title": "ARCA 0.1 export receipt",
+  "version": "0.1.0",
+  "description": "Machine-readable record of one export from a package (spec section 7.1): what was exported, from which runs, devices and evidence items, into which format, by whom, when, and the hashes of the output. Written next to the export output and, as the payload of an export.done journal event, into the package. Organisation-specific fields only as x-<producer>.<field>.",
+  "type": "object",
+  "required": [
+    "format",
+    "format_version",
+    "receipt_id",
+    "package_id",
+    "package_entry_hash",
+    "exported_utc",
+    "operator",
+    "exporter",
+    "target",
+    "selection",
+    "sources",
+    "outputs"
+  ],
+  "properties": {
+    "format": {
+      "const": "arca-export-receipt"
+    },
+    "format_version": {
+      "type": "string",
+      "pattern": "^0\\.1$"
+    },
+    "receipt_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "package_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "package_title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "package_entry_hash": {
+      "$ref": "common.schema.json#/$defs/sha256",
+      "description": "entry_hash of the last manifest run at export time: the package state the export was made from"
+    },
+    "exported_utc": {
+      "$ref": "common.schema.json#/$defs/utc_datetime"
+    },
+    "operator": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exporter": {
+      "$ref": "common.schema.json#/$defs/name_version"
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "format"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target format, e.g. lava"
+        },
+        "format_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Free text, e.g. where the output was handed over"
+        }
+      },
+      "additionalProperties": false
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "records",
+        "files"
+      ],
+      "properties": {
+        "records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of records exported"
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of distinct stored files exported"
+        },
+        "criteria": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "How the selection was made, as the exporter states it, e.g. record types or a saved filter"
+        },
+        "record_list": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "name",
+                "sha256"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "File next to the receipt with the exported record_ids, sorted, one per line"
+                },
+                "sha256": {
+                  "$ref": "common.schema.json#/$defs/sha256"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "description": "Where the exported content comes from: one entry per run and device",
+      "items": {
+        "type": "object",
+        "required": [
+          "run_id",
+          "device_id",
+          "records",
+          "files",
+          "inputs"
+        ],
+        "properties": {
+          "run_id": {
+            "$ref": "common.schema.json#/$defs/uuid"
+          },
+          "device_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parent_device_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inputs": {
+            "type": "array",
+            "description": "Inputs of the run (name, SHA-256): the link back to the original data",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "sha256"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "$ref": "common.schema.json#/$defs/sha256"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "description": "Every file the export wrote, except the receipt and the record list; path relative to the output folder with /",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "size",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": true
+  },
+  "additionalProperties": false
+}

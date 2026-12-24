@@ -30,14 +30,17 @@
           "label": "Synthetic phone",
           "identifiers": {
             "serial": "SYNTHETIC-0001"
-          }
+          },
+          "evidence_ref": "SYNTHETIC-EXHIBIT-01"
         },
         {
           "device_id": "dev-01-sim",
           "label": "Synthetic SIM card",
           "identifiers": {
             "iccid": "SYNTHETIC-ICCID-0001"
-          }
+          },
+          "evidence_ref": "SYNTHETIC-EXHIBIT-01.1",
+          "parent_device_id": "dev-01"
         }
       ],
       "inputs": [
@@ -58,11 +61,11 @@
       "containers": [
         {
           "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
-          "size": 1378,
-          "sha256": "e0d90dc9aab3fcc3fe84e05fd8d4768c4563548685e12ba9eb567526074a6dda"
+          "size": 1408,
+          "sha256": "492e3287e715bb0d6463e4a642ac65d2b3dcb57249c2ef5adc1fe070644337dd"
         }
       ],
-      "entry_hash": "1898865ffdede740281b3372791f0afdd97a1a097ba9e000ed1ea7621c5c9371"
+      "entry_hash": "bfd6c796b6b8d64ed19d730743e274a65fa04e028983ae28b02f3f1936ac1dd2"
     }
   ],
   "signatures": []
