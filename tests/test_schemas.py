@@ -162,6 +162,25 @@ def test_missing_file_role_follows_files_role_of_type(role, ok):
     assert (S.errors("call.schema.json", call) == []) == ok
 
 
+@pytest.mark.parametrize("entry, ok", [
+    ({"path": "data/chat.db", "tables": ["message", "chat"], "offset": 40960}, True),
+    ({"path": "data/chat.db", "tables": ["message"], "row": "_id: 7"}, True),
+    ({"path": "data/owner.xml", "position": "/map/string[@name='owner']"}, True),
+    ({"offset": 0}, True),
+    ({}, False),
+    ({"path": ""}, False),
+    ({"path": "data/chat.db", "tables": []}, False),
+    ({"path": "data/chat.db", "offset": -1}, False),
+    ({"path": "data/chat.db", "column": "body"}, False),
+])
+def test_source_in_the_evidence(entry, ok):
+    """Spec 6.5: every field is optional, an entry has at least one. The same for every record type."""
+    for rtype in ("other", "call"):
+        record = {"type": rtype, "locator": "hit=1", "times": [], "parties": [], "files": [], "sources": [entry],
+                  "attrs": {}, "raw": {}}
+        assert (S.errors(f"{rtype}.schema.json", record) == []) is ok
+
+
 # ------------------------------------------------------------------ timestamp encodings
 REGISTRY = json.loads((SCHEMAS / "timestamp-encodings.json").read_text(encoding="utf-8"))
 UNIT_SECONDS = {"s": 1, "ms": 1e-3, "us": 1e-6, "ns": 1e-9, "100ns": 1e-7}

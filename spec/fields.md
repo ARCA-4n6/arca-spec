@@ -34,6 +34,12 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.direction` | yes |  | `incoming`, `outgoing`, `unknown` |  |
 | `attrs.service` | no | yes | string | Lowercase service name, e.g. sms, mms, rcs, imessage, whatsapp, signal, telegram, email |
@@ -83,6 +89,12 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.direction` | no | yes | `incoming`, `outgoing`, `unknown` | From the device owner's point of view |
 | `attrs.duration_s` | no | yes | number, ≥ 0 | Duration in seconds as stated by the source |
@@ -126,6 +138,12 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.name` | no | yes | string | Display name as stored |
 | `attrs.given_name` | no | yes | string |  |
@@ -169,6 +187,12 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.latitude` | yes |  | number, -90 to 90 | WGS 84, decimal degrees |
 | `attrs.longitude` | yes |  | number, -180 to 180 | WGS 84, decimal degrees |
@@ -213,6 +237,12 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.media_kind` | no | yes | `image`, `video`, `audio`, `document`, `other` |  |
 | `attrs.mime` | no | yes | string |  |
@@ -259,6 +289,12 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.url` | yes |  | string, non-empty |  |
 | `attrs.scope` | yes |  | `visit`, `url` | visit = one row per single visit (e.g. Chromium visits, Firefox moz_historyvisits, Safari history_visits); url = one row per URL with counters and last visit (e.g. Chromium urls, Firefox moz_places) |
@@ -310,6 +346,12 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.app` | yes |  | string, non-empty | Bundle id, package name or executable as stored |
 | `attrs.app_name` | no | yes | string | Display name, if the source has one |
@@ -362,6 +404,12 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.log_format` | yes |  | `evtx`, `journald`, `unified_log`, `syslog`, `logcat`, `text`, `other` |  |
 | `attrs.level` | no | yes | `critical`, `error`, `warning`, `notice`, `info`, `debug`, `trace`, `unknown` | Normalized level; the mapping MUST be documented by the producer |
@@ -416,6 +464,12 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.category` | yes |  | `device_state`, `power`, `connectivity`, `notification`, `media_playback`, `search`, `download`, `security`, `account`, `system`, `other`, `x-…` | Fixed list; producer-specific categories as x-<producer>.<name> |
 | `attrs.subject` | no | yes | string | What the event is about, e.g. screen, battery, wifi, bluetooth, an app id |
@@ -463,6 +517,12 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `attrs.category` | yes |  | string, non-empty | Lowercase category, e.g. crypto_address, keyword, rule_match |
 | `attrs.confidence` | no | yes | number, 0 to 1 |  |
@@ -498,6 +558,12 @@ Version **0.1.0** · Schema: `schemas/0.1/other.schema.json`
 | `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
 | `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
 | `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
+| `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
+| `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
+| `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
+| `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `raw` | yes |  | object |  |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |

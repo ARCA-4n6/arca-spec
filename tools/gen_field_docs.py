@@ -186,7 +186,7 @@ def rows_for(S: Schemas, parts: list, prefix: str = "") -> tuple[list, list]:
             flatten(S, sub, base, fparts, refs)
         text, nullable, min_items, desc = value_info(S, fparts, refs)
         path = f"{prefix}{name}"
-        req = "yes" if name in required else ("yes" if min_items else "no")
+        req = "yes" if name in required else "no"
         rows.append((f"`{path}`", req, "yes" if nullable else "", text, desc or ""))
         # nested object properties
         sub_rows, sub_conds = rows_for(S, [p for p in fparts if "items" not in p[0]], path + ".")

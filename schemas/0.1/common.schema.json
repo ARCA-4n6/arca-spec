@@ -81,6 +81,19 @@
       },
       "additionalProperties": false
     },
+    "evidence_source": {
+      "description": "One place in the evidence (e.g. a file of the extraction) the tool names as source of a record (spec section 6.5). At least one field.",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "path": {"type": "string", "minLength": 1, "description": "Path of the source file as the tool states it"},
+        "tables": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "Database tables the tool names for this file"},
+        "row": {"type": "string", "minLength": 1, "description": "Row with the name of its key, as the tool states it, e.g. _id: 7"},
+        "offset": {"type": "integer", "minimum": 0, "description": "Offset as the tool states it. Not a statement that the record starts there"},
+        "position": {"type": "string", "minLength": 1, "description": "Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path"}
+      },
+      "additionalProperties": false
+    },
     "record_base": {
       "type": "object",
       "required": ["type", "locator", "times", "parties", "files", "attrs", "raw"],
@@ -92,6 +105,7 @@
         "text": {"type": ["string", "null"]},
         "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}},
         "missing_files": {"type": "array", "items": {"$ref": "#/$defs/missing_file"}, "description": "Files the source names for this record but does not deliver (spec section 5.2)"},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/evidence_source"}, "description": "Where in the evidence the record was read from, only as stated by the tool (spec section 6.5)"},
         "attrs": {"type": "object"},
         "raw": {"type": "object"},
         "device_id": {

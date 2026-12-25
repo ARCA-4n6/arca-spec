@@ -238,7 +238,7 @@ Time-based artifacts are split into specific types, so that each has required fi
 | Field | Meaning | Example |
 | --- | --- | --- |
 | `source_sha256` | Hash of the input file the record was read from | `9f86d0...` |
-| `locator` | Position in that input, scheme defined per plugin | `table=messages;rowid=4711`, `xpath=/report/...[12]`, `offset=1048576` |
+| `locator` | Position in that input, scheme defined per plugin. Not the position in the evidence (section 6.5) | `table=messages;rowid=4711`, `xpath=/report/...[12]`, `offset=1048576` |
 | `tool`, `tool_version` | Tool that produced the input, as reported by the input |  |
 | `plugin`, `plugin_version` | Plugin that read it | `example-importer 0.1.0` |
 | `run_id` | Run that committed it | UUIDv7 |
@@ -267,6 +267,30 @@ Every timestamp is an object; the normalized value never replaces the original.
 ### 6.4 Duplicates
 
 The same item from two sources stays two records. Grouping them is left to the reader.
+
+### 6.5 Source in the evidence
+
+`locator` leads to the item in the tool's output. Where the item was in the evidence itself, e.g. in which file of the extraction, is stated in the optional list `sources[]` of the record. It shows, for example, that two records with the same message come from the live database and from a backup.
+
+| Field | Meaning | Example |
+| --- | --- | --- |
+| `path` | Path of the source file | `data/data/com.example.chat/databases/chat.db` |
+| `tables` | Database tables named for this file | `["message", "chat"]` |
+| `row` | Row with the name of its key | `_id: 7` |
+| `offset` | Offset | `40960` |
+| `position` | Position exactly as the tool states it, if the other fields do not hold all of it | `/map/string[@name='owner']` |
+
+```json
+"sources": [
+  {"path": "data/data/com.example.chat/databases/chat.db", "tables": ["message"], "row": "_id: 7"},
+  {"path": "data/data/com.example.chat/shared_prefs/owner.xml", "position": "/map/string[@name='owner']"}
+]
+```
+
+- Every field is optional, but an entry has at least one. If the tool states no source, the list is absent.
+- A producer fills only what the tool states. It MUST NOT derive a value or look it up in the evidence. A value the tool uses for "not stated" is left out.
+- An `offset` is the tool's statement. It does not mean that the record starts there, and with several `tables` it is not assigned to one of them.
+- Several entries are the places the tool names for the record. They do not say which of them delivered which field. If the tool names files only for a whole artifact, all of them are listed.
 
 ## 7. Export receipts
 
