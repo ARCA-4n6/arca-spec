@@ -140,7 +140,7 @@ Every record MUST have a type, provenance and `raw`. Further required fields are
 | `contact` | Neither a name nor an identifier |
 | `location` | No time |
 
-**Missing files.** If the source names a file for a record but does not deliver its content, the record lists it in `missing_files[]` with its `role` (as in `files[]`), a `reason` and what the source says about it: `name`, `original_path`, `url`, `mime`, `size`, `sha256`. `files[]` holds only files that are in the package.
+**Missing files.** If the source names a file for a record but does not deliver its content, the record lists it in `missing_files[]` with its `role` (as in `files[]`), a `reason` and what the source says about it: `name`, `original_path`, `url`, `mime`, `size`, `sha256`. `files[]` holds only files that are in the package; its entries can state the path of the file as `original_path` (section 6.5).
 
 | `reason` | Meaning |
 | --- | --- |
@@ -291,6 +291,7 @@ The same item from two sources stays two records. Grouping them is left to the r
 - A producer fills only what the tool states. It MUST NOT derive a value or look it up in the evidence. A value the tool uses for "not stated" is left out.
 - An `offset` is the tool's statement. It does not mean that the record starts there, and with several `tables` it is not assigned to one of them.
 - Several entries are the places the tool names for the record. They do not say which of them delivered which field. If the tool names files only for a whole artifact, all of them are listed.
+- `sources[]` belongs to the record, not to the files it refers to. The place of a file itself is `original_path`, in its line in `files.jsonl` and in the entry of the record's `files[]` or `missing_files[]`. The entry in `files[]` tells apart files with the same content at different places. If the tool does not state the path, it is null or absent; it MUST NOT be filled with a source of the record, e.g. the database of the message a picture is attached to.
 
 ## 7. Export receipts
 

@@ -37,7 +37,11 @@
     "file_ref": {
       "type": "object",
       "required": ["sha256", "role"],
-      "properties": {"sha256": {"$ref": "#/$defs/sha256"}, "role": {"type": "string"}},
+      "properties": {
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "role": {"type": "string"},
+        "original_path": {"type": ["string", "null"], "description": "Path of this file on the source, only as stated by the tool; never a source of the record (spec section 6.5)"}
+      },
       "additionalProperties": false
     },
     "record_type": {

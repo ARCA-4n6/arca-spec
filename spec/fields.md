@@ -609,6 +609,7 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 | --- | --- | --- | --- | --- |
 | `sha256` | yes |  | SHA-256 (64 hex) |  |
 | `role` | yes |  | string |  |
+| `original_path` | no | yes | string | Path of this file on the source, only as stated by the tool; never a source of the record (spec section 6.5) |
 
 ### Provenance
 

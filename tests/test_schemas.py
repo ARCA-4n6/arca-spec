@@ -155,6 +155,19 @@ def test_invalid_examples_are_rejected(schema, instance):
     assert S.errors(schema, instance) != []
 
 
+@pytest.mark.parametrize("entry, ok", [
+    ({}, True),
+    ({"original_path": "data/media/picture.jpg"}, True),
+    ({"original_path": None}, True),
+    ({"path": "data/media/picture.jpg"}, False),
+])
+def test_file_entry_can_state_its_own_path(entry, ok):
+    record = {"type": "message", "locator": "table=messages;rowid=1", "times": [], "parties": [], "text": "synthetic",
+              "files": [{"sha256": SHA, "role": "attachment", **entry}],
+              "attrs": {"direction": "unknown"}, "raw": {}}
+    assert (S.errors("message.schema.json", record) == []) == ok
+
+
 @pytest.mark.parametrize("role, ok", [("voicemail", True), ("x-acme.blob", True), ("attachment", False)])
 def test_missing_file_role_follows_files_role_of_type(role, ok):
     call = {"type": "call", "locator": "table=calls;rowid=1", "times": [], "parties": [], "files": [],
