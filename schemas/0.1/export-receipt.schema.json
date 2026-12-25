@@ -3,7 +3,7 @@
   "$id": "https://arca.example/0.1/export-receipt.schema.json",
   "title": "ARCA 0.1 export receipt",
   "version": "0.1.0",
-  "description": "Machine-readable record of one export from a package (spec section 7.1): what was exported, from which runs, devices and evidence items, into which format, by whom, when, and the hashes of the output. Written next to the export output and, as the payload of an export.done journal event, into the package. Organisation-specific fields only as x-<producer>.<field>.",
+  "description": "Machine-readable record of one export from a package (spec section 7): what was exported, from which runs, devices and evidence items, into which format, by whom, when, and the hashes of the output. Written next to the export output. Organisation-specific fields only as x-<producer>.<field>.",
   "type": "object",
   "required": [
     "format",

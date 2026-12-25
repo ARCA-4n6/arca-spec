@@ -11,7 +11,7 @@ arca-validate <package> [--full] [--json] [--schemas DIR]               # after 
 
 | Option | Meaning |
 | --- | --- |
-| `--full` | Also read every stored file and check its SHA-256 and size (spec section 4, rule 6). Without it, file content is not read. |
+| `--full` | Also read every stored file and check its SHA-256 (spec section 4, rule 7). Without it, file content is not read. |
 | `--json` | Print the report as JSON instead of text. |
 | `--schemas DIR` | Folder with one subfolder per format version. Default: `schemas/` of this repository. Required when the package is installed without the repository. |
 
@@ -26,12 +26,10 @@ Offline install: `pip install --no-build-isolation --no-index --find-links <whee
 | Layout | `manifest.json` and `containers/` present; unknown top-level entries; names ASCII, valid on NTFS/ext4/exFAT, unique ignoring case; left-over `.partial` segments |
 | Manifest | Schema of the `format_version`; unique `run_id`s; hash chain: `prev_hash` links to the previous run, `entry_hash` = SHA-256 over the RFC 8785 canonical JSON of the entry without `entry_hash` |
 | Containers | Listed segments exist; size and SHA-256 as in the manifest; no unlisted segments; readable ZIP; `run.json` present and equal to the manifest entry (without `containers`, `entry_hash`); entry names; local header name equals the central directory name for every `files/<sha256>` entry |
-| Container entries | Every line of `records*.jsonl` against the schema of its record type plus the host fields (`record_id`, `run_id`, `provenance`); `files.jsonl`, `derivations.jsonl`, `log.jsonl`, `rejected.jsonl` against their schemas |
-| Records | `record_id` = first 32 hex of SHA-256 over `source_sha256 \x00 locator \x00 type`; unique in the package; `run_id` and provenance match the run; manifest counts of records, rejected lines and derivations |
-| References | Every file referenced by a record, `files.jsonl` or a derivation is stored in some container; a file stored twice is a warning |
-| Index (only if `index.sqlite` is present; it is optional) | Tables `run`, `file`, `record` of spec section 5.1; runs and record counts per run match; for every row of `file`: segment is a verified container, the local header at `header_offset` is named `files/<sha256>`, `stored_length` matches; every stored file is indexed |
-| Journal | Every event against its schema; `writer_id` equals the file name; `seq` increases; hash chain per writer (`prev_hash`, `hash` over RFC 8785 canonical JSON without `hash`) |
-| Full mode | SHA-256 and size of every stored file, read through the ZIP directory and, if present, through the index (one seek, one read); every indexed record position holds a line with that `record_id` |
+| Container entries | Every line of `records*.jsonl` against the schema of its record type plus the host fields (`record_id`, `run_id`, `provenance`); `files.jsonl`, `log.jsonl`, `rejected.jsonl` against their schemas |
+| Records | `record_id` = first 32 hex of SHA-256 over `source_sha256 \x00 locator \x00 type`; unique in the package; `run_id` and provenance match the run; manifest counts of records and rejected lines |
+| References | Every file referenced by a record or `files.jsonl` is stored in some container; a file stored twice is a warning |
+| Full mode | SHA-256 of every stored file |
 
 The record types are taken from the schemas: every schema whose `type` property is a constant defines one. New record types need no code change.
 
@@ -57,16 +55,8 @@ Each finding has a stable code, a location and a message. Codes are used by the 
 | `record.record_id`, `record.duplicate_id`, `record.run_id`, `record.provenance` | error | Wrong or duplicate `record_id`; `run_id` or provenance do not match the run |
 | `record.device`, `files_line.device` | error | `device_id` of a record or `files.jsonl` line is not one of the run's devices, or missing although the run has several |
 | `manifest.devices` | error | A run lists the same `device_id` twice, or a `parent_device_id` is not another device of the package |
-| `files_line.schema`, `derivation.schema`, `log.schema`, `rejected.schema` | error | Schema violation in the respective JSONL entry |
-| `counts.records`, `counts.rejected`, `counts.derivations` | error | Manifest counts differ from the containers |
+| `files_line.schema`, `log.schema`, `rejected.schema` | error | Schema violation in the respective JSONL entry |
+| `counts.records`, `counts.rejected` | error | Manifest counts differ from the containers |
 | `reference.file_missing` | error | Referenced file not stored in any container |
 | `file.stored_twice` | warning | Same content stored in more than one place |
-| `index.open`, `index.schema`, `index.missing_table` | error | Index unreadable or not matching `index.sql` |
-| `index.run`, `index.record_count` | error | Index runs or record counts differ from manifest and containers |
-| `index.segment`, `index.local_header`, `index.local_header_name`, `index.stored_length`, `index.file_missing` | error | File location in the index wrong, or stored file not indexed |
-| `index.record_position` | error | Full mode: an indexed record position does not hold that record |
-| `index.record_device` | error | Full mode: the index names another device than the record (its `device_id`, or the run's only device) |
-| `file.read`, `file.sha256`, `file.size` | error | Full mode: stored file unreadable, wrong hash or size |
-| `journal.schema`, `journal.writer_id`, `journal.seq` | error | Journal event invalid |
-| `journal.hash_chain.prev_hash`, `journal.hash_chain.hash` | error | Journal hash chain broken |
-| `journal.package_id` | warning | Event names another package (e.g. a merged journal) |
+| `file.read`, `file.sha256` | error | Full mode: stored file unreadable or wrong hash |

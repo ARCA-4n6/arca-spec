@@ -3,7 +3,7 @@
   "$id": "https://arca.example/0.1/log-line.schema.json",
   "title": "ARCA 0.1 log line",
   "version": "0.1.0",
-  "description": "One line of log.jsonl (spec sections 4, 8.4).",
+  "description": "One line of log.jsonl (spec section 4).",
   "type": "object",
   "required": ["ts_utc", "level", "msg"],
   "properties": {

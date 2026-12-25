@@ -1,6 +1,6 @@
 {
   "vector": "broken-container-hash",
-  "description": "One byte of a stored file changed after the run was committed: the container SHA-256 no longer matches; full mode also finds the file hash.",
+  "description": "One byte of a stored file changed after the run was committed: the container SHA-256 no longer matches; full mode also finds the damaged file.",
   "quick": {
     "valid": false,
     "error_codes": [
@@ -12,8 +12,7 @@
     "valid": false,
     "error_codes": [
       "container.sha256",
-      "file.read",
-      "file.sha256"
+      "file.read"
     ],
     "warning_codes": []
   }

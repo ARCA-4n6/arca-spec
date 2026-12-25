@@ -21,8 +21,7 @@ SCHEMA_DIR = ROOT / "schemas" / "0.1"
 OUT = ROOT / "spec" / "fields.md"
 
 RECORD_TYPES = ["message", "call", "contact", "location", "media", "web_visit", "app_usage", "log_entry", "event", "finding", "other"]
-OTHER_SCHEMAS = ["manifest", "run", "files-line", "derivation", "journal-event", "plugin", "job", "result",
-                 "log-line", "rejected-line"]
+OTHER_SCHEMAS = ["manifest", "run", "files-line", "log-line", "rejected-line"]
 
 # Shared objects get their own section; references to them are rendered as links, not expanded.
 SHARED = {
@@ -318,7 +317,7 @@ def generate() -> str:
     for key, (title, _anchor) in SHARED.items():
         file = key.partition("#")[0]
         out += section(S, title, file, S.resolve(key), file)
-    out += ["## Package, journal and plugin files", ""]
+    out += ["## Package files", ""]
     for n in OTHER_SCHEMAS:
         name = f"{n}.schema.json"
         out += section(S, S.docs[name]["title"].replace("ARCA 0.1 ", ""), name, S.docs[name], name)

@@ -17,7 +17,7 @@
         "plugin": {"$ref": "common.schema.json#/$defs/name_version"},
         "tool": {
           "anyOf": [{"$ref": "common.schema.json#/$defs/name_version"}, {"type": "null"}],
-          "description": "Tool that produced the input, as reported by the input; null if there is none (e.g. a worker run)"
+          "description": "Tool that produced the input, as reported by the input; null if there is none"
         },
         "host": {"$ref": "common.schema.json#/$defs/name_version"},
         "started_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
@@ -26,7 +26,7 @@
         "devices": {
           "type": "array",
           "items": {"$ref": "common.schema.json#/$defs/device"},
-          "description": "Devices or data sources in the run's input, each device_id once; empty if the run has none (e.g. a worker run). A record names its device with device_id; with exactly one device it MAY omit it."
+          "description": "Devices or data sources in the run's input, each device_id once; empty if the run has none. A record names its device with device_id; with exactly one device it MAY omit it."
         },
         "inputs": {
           "type": "array",
@@ -53,7 +53,6 @@
           "properties": {
             "records": {"type": "integer", "minimum": 0},
             "files": {"type": "integer", "minimum": 0},
-            "derivations": {"type": "integer", "minimum": 0},
             "rejected": {"type": "integer", "minimum": 0}
           },
           "additionalProperties": false

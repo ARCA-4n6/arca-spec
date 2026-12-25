@@ -2,18 +2,14 @@
 """Reference validator for ARCA packages.
 
 Checks: package layout and names, manifest schema, run hash chain (RFC 8785), container size and SHA-256,
-every container entry against its schema, record ids, references between records and files, the optional
-position index index.sqlite (tables, runs, record counts, local header name files/<sha256> for every indexed
-file, stored length), journals (schema, hash chain per writer). Full mode additionally checks the SHA-256 of
-every stored file and the position of every indexed record. JSONL entries are streamed, not read into memory.
+every container entry against its schema, record ids, references between records and files. Full mode additionally
+checks the SHA-256 of every stored file. JSONL entries are streamed, not read into memory.
 """
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import re
-import sqlite3
 import zipfile
 import zlib
 from collections import Counter, defaultdict
@@ -22,10 +18,9 @@ from pathlib import Path
 from .jcs import CanonicalizationError, sha256_hex
 from .report import Report
 from .schemas import DEFAULT_ROOT, SchemaSet, find_folder
-from .zipcheck import ZipHeaderError, hash_entry, read_local_header
+from .zipcheck import ZipHeaderError, read_local_header
 
-TOP_LEVEL = {"manifest.json", "index.sqlite", "containers", "journal", "ext"}
-INDEX_TABLES = ["run", "file", "record"]
+TOP_LEVEL = {"manifest.json", "containers", "ext"}
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 RECORDS_RE = re.compile(r"^records(-[0-9]{3})?\.jsonl$")
 SEGMENT_RE = re.compile(r"^r-[0-9a-f-]+-[0-9]{3}\.zip$")
@@ -101,7 +96,6 @@ class _Run:
         self.devices = set(self.device_list)
         self.records = 0
         self.rejected = 0
-        self.derivations = 0
         self.incomplete: Counter = Counter()      # (record type, what is missing) -> records
 
 
@@ -117,9 +111,7 @@ class Validator:
         self.segment_names: set[str] = set()
         self.stored: dict[str, list[tuple[str, zipfile.ZipInfo]]] = defaultdict(list)  # sha256 -> (segment, info)
         self.record_ids: set[bytes] = set()       # 16-byte record ids, kept compact for large packages
-        self.records_per_run: Counter = Counter()
         self.referenced: dict[str, str] = {}      # sha256 -> first place that references it
-        self.journal_events = 0
 
     # ------------------------------------------------------------------ entry point
     def run(self) -> Report:
@@ -133,11 +125,8 @@ class Validator:
         self.check_containers()
         self.report_incomplete()
         self.check_references()
-        self.check_index()
-        self.check_journals()
         self.r.stats = {"runs": len(self.runs), "containers": len(self.segment_names),
-                        "records": sum(self.records_per_run.values()), "files": len(self.stored),
-                        "journal events": self.journal_events}
+                        "records": sum(run.records for run in self.runs), "files": len(self.stored)}
         return self.r
 
     # ------------------------------------------------------------------ layout
@@ -150,15 +139,12 @@ class Validator:
         for p in sorted(self.pkg.iterdir()):
             if p.name not in TOP_LEVEL:
                 r.warning("layout.unexpected", p.name, "not part of the ARCA package layout")
-        for d in ("journal", "containers"):
-            folder = self.pkg / d
-            if folder.is_dir():
-                for p in sorted(folder.iterdir()):
-                    if d == "journal" and not (p.is_file() and p.suffix == ".jsonl"):
-                        r.warning("layout.unexpected", f"journal/{p.name}", "journal holds only <writer_id>.jsonl files")
-                    if d == "containers" and p.name.endswith(".partial"):
-                        r.warning("container.partial", f"containers/{p.name}",
-                                  "left over from an unfinished write; not part of the package")
+        folder = self.pkg / "containers"
+        if folder.is_dir():
+            for p in sorted(folder.iterdir()):
+                if p.name.endswith(".partial"):
+                    r.warning("container.partial", f"containers/{p.name}",
+                              "left over from an unfinished write; not part of the package")
         seen: dict[str, str] = {}
         for p in sorted(self.pkg.rglob("*")):
             rel = p.relative_to(self.pkg).as_posix()
@@ -278,9 +264,6 @@ class Validator:
                 r.error("counts.records", where, f"records is {counts.get('records')}, containers hold {run.records}")
             if counts.get("rejected") is not None and counts.get("rejected") != run.rejected:
                 r.error("counts.rejected", where, f"rejected is {counts.get('rejected')}, containers hold {run.rejected}")
-            if counts.get("derivations") is not None and counts.get("derivations") != run.derivations:
-                r.error("counts.derivations", where,
-                        f"derivations is {counts.get('derivations')}, containers hold {run.derivations}")
 
     def check_segment(self, run: _Run, name: str, path: Path) -> None:
         r = self.r
@@ -314,8 +297,6 @@ class Validator:
                     self.read_jsonl(z, info, where, lambda obj, w: self.check_record(run, obj, w))
                 elif entry == "files.jsonl":
                     self.read_jsonl(z, info, where, lambda obj, w: self.check_files_line(run, obj, w))
-                elif entry == "derivations.jsonl":
-                    self.read_jsonl(z, info, where, lambda obj, w: self.check_derivation(run, obj, w))
                 elif entry == "log.jsonl":
                     self.read_jsonl(z, info, where, lambda obj, w: self.check_simple("log-line.schema.json", "log", obj, w))
                 elif entry == "rejected.jsonl":
@@ -408,7 +389,6 @@ class Validator:
             if key in self.record_ids:
                 r.error("record.duplicate_id", where, f"record_id {rid} occurs more than once")
             self.record_ids.add(key)
-            self.records_per_run[run.run_id] += 1
             src, loc = prov.get("source_sha256"), rec.get("locator")
             if isinstance(src, str) and isinstance(loc, str) and isinstance(rtype, str):
                 expected = record_id(src, loc, rtype)
@@ -452,18 +432,6 @@ class Validator:
         elif dev is None and len(run.devices) > 1:
             self.r.error(code, where, "device_id is missing; the run has several devices")
 
-    def check_derivation(self, run: _Run, obj: dict, where: str) -> None:
-        run.derivations += 1
-        for msg in self.schemas.errors("derivation.schema.json", obj):
-            self.r.error("derivation.schema", where, msg)
-        result = obj.get("result") if isinstance(obj.get("result"), dict) else {}
-        for i, f in enumerate(result.get("files") or []):
-            if isinstance(f, dict) and isinstance(f.get("sha256"), str):
-                self.referenced.setdefault(f["sha256"], f"{where} result.files[{i}]")
-        target = obj.get("target") if isinstance(obj.get("target"), dict) else {}
-        if isinstance(target.get("file"), str):
-            self.referenced.setdefault(target["file"], f"{where} target.file")
-
     def check_rejected(self, run: _Run, obj: dict, where: str) -> None:
         run.rejected += 1
         self.check_simple("rejected-line.schema.json", "rejected", obj, where)
@@ -481,199 +449,6 @@ class Validator:
             if len(places) > 1:
                 self.r.warning("file.stored_twice", f"files/{sha}",
                                "stored in " + ", ".join(seg for seg, _ in places) + "; should be deduplicated")
-
-    # ------------------------------------------------------------------ index
-    def check_index(self) -> None:
-        r = self.r
-        path = self.pkg / "index.sqlite"
-        if not path.is_file():
-            return
-        try:
-            con = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
-            tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')")}
-        except sqlite3.DatabaseError as e:
-            r.error("index.open", "index.sqlite", f"cannot open: {e}")
-            return
-        try:
-            self._check_index_content(con, tables)
-        except sqlite3.DatabaseError as e:
-            r.error("index.schema", "index.sqlite", f"does not match schemas/<version>/index.sql: {e}")
-        finally:
-            con.close()
-
-    def _check_index_content(self, con: sqlite3.Connection, tables: set[str]) -> None:
-        r = self.r
-        for t in INDEX_TABLES:
-            if t not in tables:
-                r.error("index.missing_table", "index.sqlite", f"table {t} is missing")
-        if "run" in tables:
-            rows = dict(con.execute("SELECT run_id, entry_hash FROM run"))
-            manifest_runs = {run.run_id: run.entry.get("entry_hash") for run in self.runs}
-            if rows != manifest_runs:
-                r.error("index.run", "index.sqlite run", "runs differ from the manifest (run_id or entry_hash)")
-        if "record" in tables:
-            per_run = dict(con.execute("SELECT run_id, count(*) FROM record GROUP BY run_id"))
-            if per_run != {k: v for k, v in self.records_per_run.items() if v}:
-                r.error("index.record_count", "index.sqlite record",
-                        f"records per run {per_run} differ from the containers {dict(self.records_per_run)}")
-        if "file" in tables:
-            self.check_index_files(con)
-        if "record" in tables and self.full:
-            self.check_index_records(con)
-
-    def check_index_records(self, con: sqlite3.Connection) -> None:
-        """Full mode: every indexed record position must hold a line with that record_id.
-
-        Streams the index ordered by position next to the container entries, so memory stays flat."""
-        r = self.r
-        try:
-            rows = con.execute("SELECT record_id, segment, entry, line, run_id, device_id FROM record "
-                               "ORDER BY segment, entry, line")
-        except sqlite3.DatabaseError as e:
-            r.error("index.schema", "index.sqlite record", f"unexpected columns: {e}")
-            return
-        current = None   # (segment, entry)
-        z = lines = None
-        no = 0
-        run_devices = {run.run_id: run.device_list for run in self.runs}
-        try:
-            for rid, segment, entry, line, run_id, device_id in rows:
-                where = f"index.sqlite record {rid}"
-                if (segment, entry) != current:
-                    if z is not None:
-                        z.close()
-                    current, z, lines, no = (segment, entry), None, None, 0
-                    if segment not in self.segment_names:
-                        r.error("index.segment", where, f"segment {segment!r} is not a verified container of this package")
-                        continue
-                    try:
-                        z = zipfile.ZipFile(self.pkg / segment)
-                        lines = iter(io.TextIOWrapper(z.open(entry), encoding="utf-8"))
-                    except (KeyError, zipfile.BadZipFile, OSError) as e:
-                        r.error("index.record_position", where, f"{segment}:{entry} cannot be read: {e}")
-                        continue
-                if lines is None:
-                    continue
-                text = None
-                while no < line:
-                    text = next(lines, None)
-                    no += 1
-                    if text is None:
-                        break
-                found = obj = None
-                if text is not None and no == line:
-                    try:
-                        obj = json.loads(text)
-                        found = obj.get("record_id")
-                    except (ValueError, AttributeError):
-                        found = None
-                if found != rid:
-                    r.error("index.record_position", where,
-                            f"{segment}:{entry} line {line} does not hold this record (found {found!r})")
-                    continue
-                devs = run_devices.get(run_id) or []
-                expected = obj.get("device_id") or (devs[0] if len(devs) == 1 else None)
-                if device_id != expected:
-                    r.error("index.record_device", where, f"device_id is {device_id!r}, the record's device is {expected!r}")
-        finally:
-            if z is not None:
-                z.close()
-
-    def check_index_files(self, con: sqlite3.Connection) -> None:
-        r = self.r
-        try:
-            rows = con.execute("SELECT sha256, size, segment, header_offset, stored_length FROM file").fetchall()
-        except sqlite3.DatabaseError as e:
-            r.error("index.schema", "index.sqlite file", f"unexpected columns: {e}")
-            return
-        indexed = set()
-        handles: dict[str, object] = {}
-        try:
-            for sha, size, segment, offset, stored_length in rows:
-                where = f"index.sqlite file {sha}"
-                indexed.add(sha)
-                if segment not in self.segment_names:
-                    r.error("index.segment", where, f"segment {segment!r} is not a verified container of this package")
-                    continue
-                f = handles.get(segment) or handles.setdefault(segment, open(self.pkg / segment, "rb"))
-                try:
-                    header = read_local_header(f, offset)
-                except (ZipHeaderError, TypeError, OSError) as e:
-                    r.error("index.local_header", where, f"{segment} offset {offset}: {e}")
-                    continue
-                if header.name != f"files/{sha}":
-                    r.error("index.local_header_name", where,
-                            f"local header at {segment} offset {offset} is named {header.name!r}, expected files/{sha}")
-                    continue
-                if header.compressed_size not in (0, stored_length):
-                    r.error("index.stored_length", where,
-                            f"stored_length is {stored_length}, local header says {header.compressed_size}")
-                    continue
-                if self.full:
-                    try:
-                        digest, actual = hash_entry(f, header, stored_length)
-                    except (ZipHeaderError, OSError, zlib.error) as e:
-                        r.error("file.read", where, str(e))
-                        continue
-                    if digest != sha:
-                        r.error("file.sha256", where, f"content SHA-256 is {digest}")
-                    if actual != size:
-                        r.error("file.size", where, f"content size is {actual}, index says {size}")
-        finally:
-            for f in handles.values():
-                f.close()
-        for sha in sorted(set(self.stored) - indexed):
-            r.error("index.file_missing", f"files/{sha}", "stored in a container but not in the index")
-
-    # ------------------------------------------------------------------ journals
-    def check_journals(self) -> None:
-        folder = self.pkg / "journal"
-        if not folder.is_dir():
-            return
-        package_id = self.manifest.get("package_id")
-        for path in sorted(folder.glob("*.jsonl")):
-            writer = path.stem
-            rel = f"journal/{path.name}"
-            prev_hash, prev_seq = None, None
-            try:
-                lines = path.read_text(encoding="utf-8").split("\n")
-            except UnicodeDecodeError as e:
-                self.r.error("jsonl.utf8", rel, f"not UTF-8: {e}")
-                continue
-            for no, line in enumerate(lines, 1):
-                if not line.strip():
-                    continue
-                where = f"{rel} line {no}"
-                self.journal_events += 1
-                try:
-                    ev = json.loads(line)
-                except json.JSONDecodeError as e:
-                    self.r.error("jsonl.json", where, f"not valid JSON: {e}")
-                    continue
-                for msg in self.schemas.errors("journal-event.schema.json", ev):
-                    self.r.error("journal.schema", where, msg)
-                if not isinstance(ev, dict):
-                    continue
-                if ev.get("writer_id") != writer:
-                    self.r.error("journal.writer_id", where, f"writer_id {ev.get('writer_id')!r} does not match the file name")
-                if ev.get("package_id") != package_id:
-                    self.r.warning("journal.package_id", where, "package_id differs from the manifest (merged journal?)")
-                seq = ev.get("seq")
-                if isinstance(seq, int) and prev_seq is not None and seq <= prev_seq:
-                    self.r.error("journal.seq", where, f"seq {seq} does not increase (previous {prev_seq})")
-                prev_seq = seq if isinstance(seq, int) else prev_seq
-                if ev.get("prev_hash") != prev_hash:
-                    self.r.error("journal.hash_chain.prev_hash", where,
-                                 f"prev_hash is {ev.get('prev_hash')!r}, expected {prev_hash!r}")
-                try:
-                    expected = sha256_hex({k: v for k, v in ev.items() if k != "hash"})
-                except CanonicalizationError as e:
-                    self.r.error("journal.hash_chain.hash", where, f"cannot canonicalize: {e}")
-                    expected = None
-                if expected and ev.get("hash") != expected:
-                    self.r.error("journal.hash_chain.hash", where, f"hash is {ev.get('hash')!r}, computed {expected}")
-                prev_hash = ev.get("hash")
-
 
 
 def validate(package, full: bool = False, schema_root: Path | None = None) -> Report:

@@ -3,7 +3,7 @@
   "$id": "https://arca.example/0.1/rejected-line.schema.json",
   "title": "ARCA 0.1 rejected.jsonl line",
   "version": "0.1.0",
-  "description": "A plugin output line the host rejected during validation, with the reason (spec sections 4, 8.5).",
+  "description": "A plugin output line the host rejected during validation, with the reason (spec section 4).",
   "type": "object",
   "required": ["file", "line_number", "line", "reason"],
   "properties": {

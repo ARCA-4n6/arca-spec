@@ -1,6 +1,6 @@
 {
   "vector": "valid-minimal",
-  "description": "One run with one message record; no files, no journal.",
+  "description": "One run with one message record; no files.",
   "quick": {
     "valid": true,
     "error_codes": [],

@@ -10,11 +10,11 @@ Draft v0.1, not yet published. ARCA defines how the results of different forensi
 
 **Goals.** One normalized model for common artifact types (messages, calls, contacts, locations, media, web visits, app usage, log entries, events, findings), so that any application can search, correlate and present results from any tool. The original record always stays next to the normalized one.
 
-**In scope:** package layout, manifest, file containers, optional position index, core record types, provenance, record IDs, timestamps, duplicates, journal (annotations and release), plugin contract, mapping files, conformance.
+**In scope:** package layout, manifest, file containers, core record types, provenance, record IDs, timestamps, duplicates, export receipts, independence of importers and exporters, conformance.
 
-**Out of scope:** user interfaces, user management and access control, parsing of raw device data (ARCA stores tool results, it does not replace parsers), decryption.
+**Out of scope:** user interfaces, user management and access control, parsing of raw device data (ARCA stores tool results, it does not replace parsers), decryption, annotations and review of the data, and how an application starts its importers and exporters.
 
-**Terms.** A *host* is an application that creates, reads or updates ARCA packages. A *plugin* is a separate program the host runs to import, transform or export data. A *run* is one execution of one plugin and the unit of immutability.
+**Terms.** A *host* is an application that creates, reads or updates ARCA packages. An *importer* reads the output of a tool into a package, an *exporter* writes package data into another format. A *plugin* is the program that produced the content of a run, for example an importer; it is named in the `plugin` fields. A *run* is one execution of one plugin and the unit of immutability.
 
 **Conventions.** MUST, SHOULD and MAY as in RFC 2119. Items tagged **\[Proposal\]** are not yet confirmed. Times are UTC unless stated. Hashes are lowercase hex.
 
@@ -22,30 +22,23 @@ Draft v0.1, not yet published. ARCA defines how the results of different forensi
 
 ## 2. Package layout
 
-An ARCA package is a directory with a small, fixed number of files. Containers and journal are the source of truth. The optional position index MUST be rebuildable from them.
+An ARCA package is a directory with a small, fixed number of files. The containers are the source of truth.
 
 ```
 <name>.arca/
   manifest.json            # package identity, runs, hashes of every container
-  index.sqlite             # optional: positions of records and files (section 5.1)
   containers/
     r-<run_id>-000.zip     # ZIP64, one or more segments per run, closed after writing
     r-<run_id>-001.zip
-  journal/
-    <writer_id>.jsonl      # annotations and releases, append-only, one file per writer
   ext/
     <vendor>/              # optional, implementation-specific; readers MAY ignore it
 ```
 
-| Part | Changes after creation | Rebuildable |
-| --- | --- | --- |
-| `manifest.json` | New run entries appended only | No, but every entry is verifiable |
-| `containers/*.zip` | Never | No (source of truth) |
-| `index.sqlite` (optional) | New rows per run; MAY be rebuilt or removed | Yes, from containers |
-| `journal/*.jsonl` | Append only | No (source of truth) |
-| `ext/<vendor>/` | Implementation-defined | Implementation-defined |
-
-A damaged or tampered index can therefore be detected, rebuilt or dropped, while the evidence (containers) and the analysts’ work (journal) are only ever appended.
+| Part | Changes after creation |
+| --- | --- |
+| `manifest.json` | New run entries appended only |
+| `containers/*.zip` | Never |
+| `ext/<vendor>/` | Implementation-defined |
 
 Names inside the package MUST be ASCII, MUST NOT depend on case sensitivity and MUST be valid on NTFS, ext4 and exFAT. Paths inside the package are relative and use `/`. A package MAY be transported as a single ZIP of the directory.
 
@@ -86,13 +79,13 @@ Names inside the package MUST be ASCII, MUST NOT depend on case sensitivity and 
 
 - `package_id`, `run_id`: UUIDv7 **\[Proposal\]**.
 - Runs form a hash chain via `prev_hash` and `entry_hash`; a removed or altered run is detectable. Canonical JSON = RFC 8785 (JCS) **\[Proposal\]**.
-- `devices`: the devices or data sources in the run's input (`device_id`, optional `label` and `identifiers`), each `device_id` once; empty when the run has none (e.g. a worker run). One input can hold several devices, for example one case export that covers two phones. Whether several extractions of one item are one device or several is the importer's documented choice. The host takes the list from `result.json` if the plugin reports one, otherwise the job's device (section 8).
+- `devices`: the devices or data sources in the run's input (`device_id`, optional `label` and `identifiers`), each `device_id` once; empty when the run has none. One input can hold several devices, for example one case export that covers two phones. Whether several extractions of one item are one device or several is the importer's documented choice.
 - `evidence_ref` (optional) is the exhibit or evidence item number in the lab's own scheme, as free text; it links everything read from the device, and every export of it (section 7), back to the seized item. `parent_device_id` (optional) names a device of the package this one belongs to, for example a SIM card or memory card in a phone; without it a device stands on its own. Which way a lab records such media is its own choice. Lab-specific fields go into `x-<producer>.<field>`.
 - A record names its device in `device_id`. If the run has exactly one device, `device_id` MAY be omitted and the record belongs to that device. If the run has several, every record MUST carry a `device_id` from the list. If the run has none, records MUST NOT carry one. The same rules apply to `files.jsonl` lines (a file name belongs to a device, for example a memory card). A plugin MUST NOT guess the device. If the input does not assign some records to a device, the plugin lists an extra device for them (for example with the label `unassigned`) and says so in its log **\[Proposal\]**.
 - `selection` (optional) is set if the run took only a part of its input, for example only messages or only one app: `types`, `apps`, `artifacts`, the names they were compared with, and how many records were left out (`records_left_out`, `records_without_app`). Absent or `null` means that everything the plugin supports was taken. A host that filters MUST set it, and a reader MUST show that such a run is incomplete. Records keep the same IDs with and without a selection, so a full import of the same input goes into a new package, not into a second run. An app is matched by whole names; records that name no app are left out and counted, never guessed.
 - Input hashes: SHA-256 is mandatory; MD5 and SHA-1 only when supplied, for comparison with tool reports.
 - `signatures`: detached signatures over the latest `entry_hash` (algorithm and key identifier per entry) **\[Proposal\]**. Readers MUST verify the chain and SHOULD verify container hashes; full verification MAY run in the background.
-- `origin`: for a package derived from another (e.g. a released subset), the source `package_id` and its latest `entry_hash`, so records can be traced and journals merged back.
+- `origin`: for a package derived from another (e.g. a selection), the source `package_id` and its latest `entry_hash`, so records can be traced back. It keeps the original `run_id`s, record IDs and file hashes.
 
 ## 4. Containers (ZIP64)
 
@@ -102,7 +95,6 @@ Each run writes its files and output into one or more standard ZIP64 archives. E
 | --- | --- | --- |
 | `run.json` | The run’s manifest entry (without container hashes) | Deflate |
 | `records.jsonl` | Records (MAY be split into `records-NNN.jsonl`) | Deflate |
-| `derivations.jsonl` | Derived results that are not files | Deflate |
 | `files/<sha256>` | File content, byte-identical to the source | Stored (method 0) **\[Proposal\]** |
 | `files.jsonl` | Names, original paths, file system times per file | Deflate |
 | `log.jsonl`, `rejected.jsonl` | Plugin log, rejected lines with reason | Deflate |
@@ -110,32 +102,20 @@ Each run writes its files and output into one or more standard ZIP64 archives. E
 1. **Write once.** A segment is written under a name ending in `.partial`, flushed, hashed and renamed; only then is the run added to the manifest. A crashed run leaves no valid segment and no manifest entry.
 2. **Deduplication.** A file whose SHA-256 is already in an earlier container of the package is not stored again.
 3. **Segment size.** Writers SHOULD keep segments at or below 3.5 GiB **\[Proposal\]** so they fit FAT32 media. A single larger file gets its own segment.
-4. **Fast access.** A reader finds a file through the central directory of its segment, or through the optional position index (section 5.1), which stores the segment, the offset of the local file header and the stored length, so that reading needs one seek and one read. Readers MUST check that the local header name equals `files/<sha256>`.
-5. **Stored, not compressed.** Media are usually compressed already; storing keeps random access (video seeking) trivial. Text-like files MAY be deflated.
-6. **Verification.** Segment hashes are in the manifest; per-file SHA-256 SHOULD be checked during full verification.
+4. **Rejected lines.** A line that cannot be stored as a record goes to `rejected.jsonl` with the reason and is counted in the manifest, never dropped silently.
+5. **Fast access.** A reader finds a file through the central directory of its segment. Readers MUST check that the local header name equals `files/<sha256>`.
+6. **Stored, not compressed.** Media are usually compressed already; storing keeps random access (video seeking) trivial. Text-like files MAY be deflated.
+7. **Verification.** Segment hashes are in the manifest; per-file SHA-256 SHOULD be checked during full verification.
 
-## 5. Position index and core record types
+## 5. Records
 
-### 5.1 Position index (optional)
-
-The containers hold everything a reader needs. A package MAY additionally contain `index.sqlite`, a position index that says where each record line and each stored file is, so that a reader can open a large package without scanning every segment first. Its DDL is `schemas/0.1/index.sql`.
-
-| Table | Key | Purpose |
-| --- | --- | --- |
-| `run` | `run_id` | Runs covered by the index, with their `entry_hash` |
-| `file` | `sha256` | Size, MIME type, segment, header offset, stored length, compression method |
-| `record` | `record_id` | Type, run, device, primary time (`ts_utc`), segment, container entry and line number of the record |
-
-- The index is derived data. It MUST be rebuildable from the containers and the manifest, and a reader MUST NOT treat it as evidence.
-- If present, it MUST cover every run of the manifest, every stored file and every record. The validator checks this (section 10).
-- A host MAY leave it out, for example when the package is only an exchange step between two tools. A reader that finds no index builds what it needs from the containers.
-- Search is not part of ARCA: full-text indexes, identifier and party tables and any other views are built by the reader for its own needs.
-
-### 5.2 Core record types
+### 5.1 Common rules
 
 Every record MUST have a type, provenance and `raw`. Further required fields are minimal because sources differ widely.
 
 `raw` holds the complete original record as delivered, including every unmapped field. Nothing is lost by normalization, and unmapped fields stay available to every reader.
+
+### 5.2 Core record types
 
 | Type | Required (besides provenance and raw) | Typical optional fields | Examples |
 | --- | --- | --- | --- |
@@ -169,16 +149,13 @@ Every record MUST have a type, provenance and `raw`. Further required fields are
 | `unreadable` | The content is in the input but cannot be read |
 | `unknown` | The input does not say |
 
-**App of a record.** `attrs.app` holds the bundle or package id, `attrs.app_name` the display name as the source or the tool names it. A producer fills what the source states and MUST NOT derive one from the other. If a tool names a log or database as the source of an entry (e.g. knowledgeC), that is not the app. Both fields make it possible to select the data of one app without knowing the tool it came from (section 8.6).
+**App of a record.** `attrs.app` holds the bundle or package id, `attrs.app_name` the display name as the source or the tool names it. A producer fills what the source states and MUST NOT derive one from the other. If a tool names a log or database as the source of an entry (e.g. knowledgeC), that is not the app. Both fields make it possible to select the data of one app without knowing the tool it came from (section 8).
 
-Type-specific fields live in `attrs`, defined by one JSON Schema per type. Producers MAY add fields under a namespace `x-<producer>.<field>`; readers keep and index them without interpreting them. Every mapping of a tool field to a core field MUST be documented by the producer, because fields such as “deleted”, “read” or “direction” are not defined identically across tools.
+### 5.3 Fields
+
+Type-specific fields live in `attrs`, defined by one JSON Schema per type. Producers MAY add fields under a namespace `x-<producer>.<field>`; readers keep them without interpreting them. Every mapping of a tool field to a core field MUST be documented by the producer, because fields such as “deleted”, “read” or “direction” are not defined identically across tools.
 
 The field reference [`fields.md`](fields.md) lists every field of every schema, which fields are required, which values are allowed, and the version of each schema. It is generated from the JSON Schemas in `schemas/0.1/`.
-
-### 5.3 SQLite settings for the position index
-
-- Closed packages SHOULD be opened with `mode=ro`, and with `immutable=1` on read-only or network media **\[Proposal\]**.
-- Required indexes: `record(type, ts_utc)`, `record(run_id)`, `record(device_id, ts_utc)`.
 
 ### 5.4 Record type `message`
 
@@ -270,7 +247,7 @@ Every record and every file name MUST carry these fields. A record read from a p
 
 ### 6.2 Record IDs
 
-`record_id` = first 32 hex characters (128 bit) of SHA-256 over `source_sha256 \x00 locator \x00 type` **\[Proposal\]**. Re-importing the same input with the same locator scheme yields the same IDs, so journal entries stay attached. A plugin that changes its locator scheme MUST bump its major version (the minor version while the major version is 0) and SHOULD ship a mapping from old to new locators.
+`record_id` = first 32 hex characters (128 bit) of SHA-256 over `source_sha256 \x00 locator \x00 type` **\[Proposal\]**. Re-importing the same input with the same locator scheme yields the same IDs, so references to records stay valid. A plugin that changes its locator scheme MUST bump its major version (the minor version while the major version is 0) and SHOULD ship a mapping from old to new locators.
 
 ### 6.3 Timestamps
 
@@ -283,124 +260,23 @@ Every timestamp is an object; the normalized value never replaces the original.
 
 - `encoding` from a registered list (Unix s/ms/µs/ns, Apple Cocoa, Windows FILETIME, WebKit, ISO 8601 text, local text with pattern, ...) **\[Proposal\]**. Unknown encodings keep `raw` and leave `utc` empty.
 - `utc` is computed by the host from `raw` and `encoding`, so conversion is consistent across plugins **\[Proposal\]**.
-- `tz_assumed` states the zone applied to local-time values. A correction is a new derivation; it never overwrites.
+- `tz_assumed` states the zone applied to local-time values. A correction never overwrites the original value.
 - If a value is a local time and the source does not state its zone, and no zone is applied, `tz_assumed` MUST be `unknown`. `unknown` is a fixed word, not the name of a zone; `utc` is then null or absent. A reader MUST NOT treat such a time as UTC. Null or absent means only that no zone was assumed, for example because the value itself fixes the moment.
-- A reader, or the optional position index (`record.ts_utc`), MAY copy one chosen timestamp for sorting only.
+- A reader MAY copy one chosen timestamp for sorting only.
 
 ### 6.4 Duplicates
 
-The same item from two sources stays two records. Grouping is a derivation: a named, versioned rule assigns records to a duplicate group, delivered like any other derivation (`derivations.jsonl`). Groups can be recomputed with a new rule version without touching records.
+The same item from two sources stays two records. Grouping them is left to the reader.
 
-## 7. Journal, release and visibility
+## 7. Export receipts
 
-Tags, comments, bookmarks, review states and releases are events in an append-only journal, kept apart from the evidence. Any host can merge journals from other copies of the same package.
-
-```json
-{"event_id": "0193f4c0-...", "package_id": "0193f4b2-...", "writer_id": "ws-analyst01-3f2a",
- "seq": 42, "author": "analyst01", "ts_utc": "2026-12-20T18:02:11Z",
- "kind": "tag.add", "target": {"record": "5d41402abc4b2a76b9719d911017c592"},
- "payload": {"tag": "relevant"}, "visibility": "all",
- "prev_hash": "...", "hash": "..."}
-```
-
-- **One file per writer.** Each host instance has a `writer_id` and writes only `journal/<writer_id>.jsonl`.
-- **Hash chain per writer.** `hash` = SHA-256 over the canonical event without `hash`; `prev_hash` links to the writer’s previous event.
-- **Merge = union** by `event_id`. Nothing is overwritten.
-- **State is computed** by replaying events in `ts_utc` order, ties broken by `writer_id` and `seq`. Conflicting changes all remain in the history.
-- **Event kinds:** `tag.add`, `tag.remove`, `comment.add`, `comment.edit`, `comment.delete` (tombstone, text stays in history), `bookmark.add`, `bookmark.remove`, `review.set`, `release.set`, `release.revoke`, `export.done`.
-- **Targets:** a record, a file (`sha256`), a derivation, a time range on a media file, and for releases also a run, a device, a record type within a device, or a saved filter **\[Proposal\]**; for `export.done` the `receipt_id` of the export.
-
-**Release.** A release marks content as ready for a wider audience (e.g. from forensic analysts to investigators). The released set is computed from `release.*` events like any other journal state, so every release is attributable and reversible and the data itself is not copied or changed. How a host enforces who sees what is out of scope.
-
-**Visibility.** `visibility` is `restricted` or `all` **\[Proposal\]**. Restricted events (e.g. analysts’ working notes) are kept out of released views and derived packages.
-
-**Export receipts.** Every export from a package into another format (e.g. LAVA) or to another party SHOULD produce an export receipt (`export-receipt.schema.json`), so that exported data can be traced back to the seized items without manual work:
+Every export from a package into another format (e.g. LAVA) or to another party SHOULD produce an export receipt (`export-receipt.schema.json`), so that exported data can be traced back to the seized items without manual work:
 
 - **Content:** what was exported (number of records and files, how they were selected, optionally a list of the record IDs), from which runs and devices with their `evidence_ref` and input hashes, the target format, the exporting tool, the operator, the time, the package state (`entry_hash` of the last run) and the size and SHA-256 of every output file.
-- **Where:** the receipt is written next to the export output as `arca-export-receipt.json`, with the record list as `arca-export-records.txt` (sorted record IDs, one per line, referenced by its SHA-256). The same receipt is the payload of an `export.done` journal event in the package, target `{"export": "<receipt_id>"}`, so the package itself shows what left it.
+- **Where:** the receipt is written next to the export output as `arca-export-receipt.json`, with the record list as `arca-export-records.txt` (sorted record IDs, one per line, referenced by its SHA-256).
 - **Systems around it:** a case management or evidence tracking system can read the receipt as it is. ARCA defines only the receipt; organisation-specific fields (e.g. a case number) go into `x-<producer>.<field>`.
 
-**Derived packages.** A package containing only released content is a new package with `origin` set (section 3). It keeps the original `run_id`s, record IDs and file hashes, so its journal can be merged back into the origin.
-
-## 8. Plugin interface
-
-A plugin is a separate executable process. The host hands it a job file and an empty output directory; the plugin writes JSONL and files there and exits. The host checks the output (section 8.5) and commits it as a run. A plugin never opens the package.
-
-### 8.1 Plugin kinds
-
-| Kind | Input | Output |
-| --- | --- | --- |
-| `preprocess` | One file | One or more files plus log |
-| `importer` | Files of a source | `records.jsonl`, `files/`, `files.jsonl` |
-| `mapping` | CSV or JSON plus a mapping file (section 9) | `records.jsonl`, run by a generic mapping importer |
-| `worker` | Records or files selected by the host | `derivations.jsonl`, `files/` |
-| `exporter` | A read-only view of the package or a selection | Export files |
-
-### 8.2 Plugin manifest (`plugin.toml`)
-
-```toml
-[plugin]
-name = "example-importer"
-kind = "importer"
-version = "0.1.0"
-arca = "0.1"
-license = "Apache-2.0"
-entrypoint = { windows-x64 = "bin/example-importer.exe", linux-x64 = "bin/example-importer" }
-
-[input]
-accepts = ["sqlite"]
-detect = { filename = ["export.db"] }
-
-[output]
-types = ["message", "call", "contact", "other"]
-
-[resources]
-gpu = "none"          # none | optional | required
-memory_mb = 2048
-timeout_s = 0         # 0 = no limit
-```
-
-### 8.3 Job file
-
-The host starts `<entrypoint> run --job <path>/job.json`.
-
-```json
-{"arca": "0.1", "job_id": "0193f4b3-...", "kind": "importer",
- "inputs": [{"path": "/work/in/export.db", "sha256": "...", "size": 104857600}],
- "params": {}, "device": {"device_id": "dev-01", "label": "Phone A"},
- "output_dir": "/work/job-0193f4b3/out", "temp_dir": "/work/job-0193f4b3/tmp"}
-```
-
-### 8.4 Output directory
-
-| File | Required | Content |
-| --- | --- | --- |
-| `result.json` | Yes | `status` (ok, partial, failed), counts, tool name and version found in the input, optionally the devices found in the input (section 3) |
-| `records.jsonl` | Importer, mapping | One record per line |
-| `derivations.jsonl` | Worker | Target, kind, model, version, params, confidence, result |
-| `files/<sha256>` + `files.jsonl` | If files are delivered | Content named by SHA-256; names, paths, times, MIME type |
-| `log.jsonl` | Yes | `{"ts_utc", "level", "msg", "progress"}` |
-
-```json
-{"type": "message", "locator": "table=sms;rowid=4711",
- "times": [{"role": "sent", "raw": "694287600", "encoding": "apple_cocoa_seconds", "tz_assumed": "UTC"}],
- "parties": [{"role": "from", "kind": "phone", "value": "+999 0000001"}],
- "text": "Synthetic test message", "attrs": {"service": "sms", "direction": "incoming"},
- "files": [], "raw": {"rowid": 4711, "date": 694287600, "text": "Synthetic test message"}}
-```
-
-The host adds `record_id`, `run_id` and the remaining provenance.
-
-### 8.5 Rules
-
-- Plugins MUST NOT access the network, write outside `output_dir` and `temp_dir`, or modify inputs.
-- Output MUST be deterministic for the same input and plugin version, apart from log timestamps.
-- Exit code 0 = finished (see `result.json`), 1 = failed, 2 = invalid job. Partial output of a cancelled job is discarded.
-- The host MUST check that every line is a JSON object with `type` and `locator`, because it needs both for the record ID (section 6.2). Lines that fail this check go to `rejected.jsonl` with the reason and are counted in the manifest, never dropped silently.
-- The host MUST check `device_id` in records and `files.jsonl` lines against the run's devices (section 3). Lines that fail go to `rejected.jsonl` the same way.
-- Validating every line against the JSON Schemas at commit is OPTIONAL. A host that does validate MUST handle invalid lines the same way (`rejected.jsonl`, counted). Whether a package conforms is checked separately with the validator (section 10), at any time, for example before a package is handed over.
-
-### 8.6 Importers and exporters are independent
+## 8. Importers and exporters are independent
 
 ARCA sits between tools so that a change in one tool's format is handled in one place: the adapters of that tool. Adapters of all other tools keep working unchanged. This holds only if importers and exporters meet in the common fields and nowhere else.
 
@@ -416,80 +292,35 @@ ARCA sits between tools so that a change in one tool's format is handled in one 
 - **Exception, same tool:** an exporter MAY use `x-` fields and `raw` of records that came from the format it writes (e.g. UFDR to ARCA to UFDR), to restore them more completely. It MUST check the content of each such record before using it this way. The run's `plugin` and `tool` MAY serve as a hint but are not sufficient, because other importers can read the same format. It MUST fall back to the common fields if the expected structure is missing, and MUST document what it restores this way.
 - If an exporter needs information that is only in an `x-` field of another tool, that is a gap in the common model. It is closed in the specification and the importer, not in the exporter.
 
-## 9. Mapping files (TOML)
-
-A mapping file turns a CSV or JSON table into records without code. It is declarative only, so a mapping can be reviewed and trusted like data.
-
-```toml
-[mapping]
-name = "example-chat-export"
-version = "1.0.0"
-arca = "0.1"
-tool = { name = "ExampleTool", versions = [">=2.0,<3.0"] }
-
-[input]
-format = "csv"                    # csv | json | jsonl
-encoding = "utf-8"
-delimiter = ","
-header = true
-require_columns = ["Timestamp", "Sender", "Body"]
-
-[record]
-type = "message"
-locator = "row={row_number}"
-text = "Body"
-
-[[record.times]]
-role = "sent"
-column = "Timestamp"
-encoding = "text"
-pattern = "%Y-%m-%d %H:%M:%S"
-tz_assumed = "UTC"
-
-[[record.parties]]
-role = "from"
-kind = "phone"
-column = "Sender"
-
-[record.attrs]
-service = { const = "example-chat" }
-direction = { column = "Direction", map = { "in" = "incoming", "out" = "outgoing" } }
-```
-
-- **Operations:** `column`, `const`, `map`, `split`, `when` (equals, empty, not empty on one column) **\[Proposal\]**. No scripts, no free expressions.
-- **Every source column goes to `raw`,** mapped or not.
-- **Version guard:** `require_columns` and `tool.versions` make the importer refuse non-matching files instead of producing wrong records. Mappings for third-party tools MUST be verified against real output files or documentation before publication.
-- Mappings are versioned like plugins and can be shared independently, e.g. in a public mapping collection.
-
-## 10. Conformance, schemas, test vectors
+## 9. Conformance, schemas, test vectors
 
 ARCA is published with everything another tool needs to implement it without reading any host’s code.
 
 | Deliverable | Content |
 | --- | --- |
-| JSON Schemas | Manifest, run, record (per core type), timestamp, derivation, journal event, export receipt, plugin manifest, job, result |
-| SQL schema | DDL of the optional position index `index.sqlite`, including required indexes |
+| JSON Schemas | Manifest, run, record (per core type), timestamp, export receipt, `files.jsonl` line, log line, rejected line |
 | Test vectors | Small synthetic packages, valid and deliberately broken (bad hash chain, wrong local header, rejected lines), with expected validator output |
-| Reference validator | Command-line tool that checks a package: structure, schemas, hash chains, container hashes. It is the separate verification step of section 8.5 |
+| Reference validator | Command-line tool that checks a package: structure, schemas, hash chains, container hashes |
 | Reference reader | Minimal library to open a package and read records and files |
 
 Conformance levels **\[Proposal\]**:
 
 1. **Reader:** opens a package read-only, verifies manifest chain, reads records and files.
 2. **Writer:** creates packages and runs that pass the validator.
-3. **Journal:** reads, writes and merges journals, including release and visibility.
+
+Validating every record against the JSON Schemas when it is written is OPTIONAL; whether a package conforms is checked separately with the validator, at any time, for example before a package is handed over.
 
 All test data MUST be synthetic.
 
 **Versioning.** The spec and its schemas are released together as one set with one version (semantic versioning). Each release has its own folder `schemas/<major.minor>/`; a package states the set in `manifest.format_version` and is validated against exactly that folder. A schema that did not change is carried into the next folder unchanged, and its own `version` keyword shows in which release it last changed (e.g. `message` stays `0.1.0` while `event` becomes `0.2.0`); the changelog names the changed schemas. Because every record type builds on `common.schema.json`, a change there is a change for all types. A reader MUST refuse a major version it does not know and SHOULD read newer minor versions, ignoring unknown fields.
 
-## 11. Relation to CASE/UCO and AFF4-L
+## 10. Relation to CASE/UCO and AFF4-L
 
 ARCA complements both rather than replacing them.
 
 | Format | Purpose | Relation to ARCA |
 | --- | --- | --- |
-| CASE/UCO | Semantic exchange of investigative information as linked data | ARCA stores and exchanges large cases efficiently; a defined ARCA-to-CASE mapping exports selected or released content. Exporting whole large cases is impractical: the CASE/UCO SDK cites roughly 32,000 objects per 16 GB RAM. |
+| CASE/UCO | Semantic exchange of investigative information as linked data | ARCA stores and exchanges large cases efficiently; a defined ARCA-to-CASE mapping exports selected content. Exporting whole large cases is impractical: the CASE/UCO SDK cites roughly 32,000 objects per 16 GB RAM. |
 | AFF4-L | Logical evidence container (ZIP64-based, RDF metadata) | Considered as internal container and not chosen: write libraries are immature, the format has no package-level integrity check, and RDF metadata is slow for millions of files. An ARCA-to-AFF4-L export is planned for hand-over to tools that read AFF4-L. |
 
 Both mappings are planned as companion documents, not part of v0.1.

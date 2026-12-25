@@ -41,6 +41,6 @@ The LEAPPs' conversation view (key `data_views.conversation` in `_lava_data.lava
 | Any other table | `other`; every `datetime` column becomes a timestamp with the column name as role |
 | Every row | `raw` = complete LAVA row; locator `table=<t>;rowid=<n>` unless merged by a message id; provenance keeps LEAPP name/version and, as `x-lava.artifact`, `x-lava.category`, `x-lava.source_path`, the LAVA artifact, category and original device path |
 | Timestamps | `encoding: unix_seconds`, with a note that the LEAPP already converted them |
-| Invalid records | Validated against the record schemas before writing; invalid ones go to `rejected.jsonl` with the reason and are counted in the manifest (spec 8.5) |
+| Invalid records | Validated against the record schemas before writing; invalid ones go to `rejected.jsonl` with the reason and are counted in the manifest (spec section 4) |
 
 Provenance chain: device file (e.g. `sms.db`) -> LEAPP -> `_lava_artifacts.db` (SHA-256 in manifest) -> ARCA record. `entry_hash` is computed over RFC 8785 canonical JSON.

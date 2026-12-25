@@ -1,17 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
-"""JSON Schemas, the timestamp encoding registry and index.sql."""
+"""JSON Schemas and the timestamp encoding registry."""
 import copy
 import datetime as dt
 import json
-import sqlite3
-import tomllib
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
 
 from arca_validate.schemas import SchemaSet
-from arca_validate.validator import INDEX_TABLES
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS = ROOT / "schemas" / "0.1"
@@ -78,11 +75,6 @@ def test_app_id_and_display_name(rtype):
     assert attrs["app_name"]["type"] == ["string", "null"] and "app" in attrs
 
 
-def test_plugin_output_types_match_record_types():
-    enum = S.docs["plugin.schema.json"]["properties"]["output"]["properties"]["types"]["items"]["enum"]
-    assert set(enum) == set(S.record_types)
-
-
 # ------------------------------------------------------------------ examples from the specification
 SPEC_RECORD = {"type": "message", "locator": "table=sms;rowid=4711",
                "times": [{"role": "sent", "raw": "694287600", "encoding": "apple_cocoa_seconds", "tz_assumed": "UTC"}],
@@ -100,10 +92,6 @@ SPEC_RUN = {"run_id": RUN, "kind": "import", "plugin": {"name": "example-importe
 SPEC_MANIFEST = {"format": "arca", "format_version": "0.1", "package_id": PKG, "title": "Synthetic test case 01",
                  "created_utc": "2026-12-20T17:00:00Z", "origin": None, "runs": [SPEC_RUN], "signatures": []}
 
-SPEC_EVENT = {"event_id": RUN, "package_id": PKG, "writer_id": "ws-analyst01-3f2a", "seq": 42, "author": "analyst01",
-              "ts_utc": "2026-12-20T18:02:11Z", "kind": "tag.add", "target": {"record": "5d41402abc4b2a76b9719d911017c592"},
-              "payload": {"tag": "relevant"}, "visibility": "all", "prev_hash": SHA, "hash": SHA}
-
 SPEC_RECEIPT = {"format": "arca-export-receipt", "format_version": "0.1", "receipt_id": RUN, "package_id": PKG,
                 "package_entry_hash": SHA, "exported_utc": "2026-12-21T10:00:00Z", "operator": "analyst01",
                 "exporter": {"name": "arca-to-lava", "version": "0.1.0"}, "target": {"format": "lava", "format_version": "2"},
@@ -112,46 +100,13 @@ SPEC_RECEIPT = {"format": "arca-export-receipt", "format_version": "0.1", "recei
                              "inputs": [{"name": "export.db", "sha256": SHA}]}],
                 "outputs": [{"path": "_lava_artifacts.db", "size": 8192, "sha256": SHA}], "x-lab.case": "1/2026"}
 
-SPEC_EXPORT_EVENT = dict(SPEC_EVENT, kind="export.done", target={"export": RUN}, payload=SPEC_RECEIPT)
-
-SPEC_PLUGIN_TOML = """
-[plugin]
-name = "example-importer"
-kind = "importer"
-version = "0.1.0"
-arca = "0.1"
-license = "Apache-2.0"
-entrypoint = { windows-x64 = "bin/example-importer.exe", linux-x64 = "bin/example-importer" }
-
-[input]
-accepts = ["sqlite"]
-detect = { filename = ["export.db"] }
-
-[output]
-types = ["message", "call", "contact", "other"]
-
-[resources]
-gpu = "none"
-memory_mb = 2048
-timeout_s = 0
-"""
-
-SPEC_JOB = {"arca": "0.1", "job_id": RUN, "kind": "importer",
-            "inputs": [{"path": "/work/in/export.db", "sha256": SHA, "size": 104857600}], "params": {},
-            "device": {"device_id": "dev-01", "label": "Phone A"}, "output_dir": "/work/job-0193f4b3/out",
-            "temp_dir": "/work/job-0193f4b3/tmp"}
-
 
 @pytest.mark.parametrize("schema, instance", [
     ("message.schema.json", SPEC_RECORD),
     ("manifest.schema.json", SPEC_MANIFEST),
-    ("journal-event.schema.json", SPEC_EVENT),
-    ("plugin.schema.json", tomllib.loads(SPEC_PLUGIN_TOML)),
-    ("job.schema.json", SPEC_JOB),
     ("run.schema.json", {k: v for k, v in SPEC_RUN.items() if k not in ("containers", "entry_hash")}),
     ("export-receipt.schema.json", SPEC_RECEIPT),
-    ("journal-event.schema.json", SPEC_EXPORT_EVENT),
-], ids=["record 8.4", "manifest 3", "journal 7", "plugin 8.2", "job 8.3", "run.json", "receipt 7", "export event 7"])
+], ids=["record 5.4", "manifest 3", "run.json", "receipt 7"])
 def test_spec_examples_are_valid(schema, instance):
     assert S.errors(schema, instance) == []
 
@@ -189,20 +144,13 @@ def changed(base, path, value=None, delete=False):
                                      {"apps": ["exampleapp"], "app_names": [], "records_left_out": 0})),
     ("manifest.schema.json", changed(SPEC_MANIFEST, ["runs", 0, "selection"],
                                      {"apps": ["exampleapp"], "artifact_prefixes": [], "records_left_out": 0})),
-    ("journal-event.schema.json", changed(SPEC_EVENT, ["payload"], {})),
-    ("journal-event.schema.json", changed(SPEC_EVENT, ["target"], {"run": RUN})),
-    ("job.schema.json", changed(SPEC_JOB, ["output_dir"], delete=True)),
     ("export-receipt.schema.json", changed(SPEC_RECEIPT, ["outputs", 0, "sha256"], delete=True)),
     ("export-receipt.schema.json", changed(SPEC_RECEIPT, ["case_number"], "1/2026")),
-    ("journal-event.schema.json", changed(SPEC_EXPORT_EVENT, ["target"], {"record": "5d41402abc4b2a76b9719d911017c592"})),
-    ("journal-event.schema.json", changed(SPEC_EXPORT_EVENT, ["payload"], {"tag": "x"})),
-    ("journal-event.schema.json", changed(SPEC_EVENT, ["target"], {"export": RUN})),
 ], ids=["bad direction", "missing file without reason", "missing file with bad reason",
         "missing file with role of another type", "missing file with x- role where files[] has none", "no raw", "unnamespaced attr", "no title", "major 1",
         "no entry_hash", "selection without count", "selection type typo", "selection all null",
-        "selection restricts nothing", "selection empty app_names", "selection empty artifact_prefixes","tag without tag", "tag on run", "job without output_dir",
-        "receipt output without hash", "receipt field without x- prefix", "export on record", "export without receipt",
-        "tag on export"])
+        "selection restricts nothing", "selection empty app_names", "selection empty artifact_prefixes",
+        "receipt output without hash", "receipt field without x- prefix"])
 def test_invalid_examples_are_rejected(schema, instance):
     assert S.errors(schema, instance) != []
 
@@ -239,21 +187,6 @@ def test_registry_examples_convert_to_their_utc(enc):
         got = epoch + dt.timedelta(seconds=raw // per_second, microseconds=(raw % per_second) * 1_000_000 // per_second)
     elif enc["name"] == "iso8601":
         got = dt.datetime.fromisoformat(raw).astimezone(dt.timezone.utc)
-    else:  # text, pattern as in the mapping file example, tz_assumed UTC
+    else:  # text, strftime pattern, tz_assumed UTC
         got = dt.datetime.strptime(raw, "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc)
     assert got == expected
-
-
-# ------------------------------------------------------------------ index.sql
-def test_index_sql_creates_required_tables_and_indexes():
-    con = sqlite3.connect(":memory:")
-    con.executescript((SCHEMAS / "index.sql").read_text(encoding="utf-8"))
-    tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    assert set(INDEX_TABLES) <= tables
-    index_cols = set()
-    for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type='index' AND sql IS NOT NULL"):
-        table = con.execute("SELECT tbl_name FROM sqlite_master WHERE name=?", (name,)).fetchone()[0]
-        cols = tuple(r[2] for r in con.execute(f"PRAGMA index_info('{name}')"))
-        index_cols.add((table, cols))
-    required = {("record", ("type", "ts_utc")), ("record", ("run_id",))}
-    assert required <= index_cols

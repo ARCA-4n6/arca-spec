@@ -3,8 +3,8 @@
 
 Usage: python lava_to_arca.py <lava folder> <output>.arca
 
-Plays both roles of spec section 8: the importer (reads LAVA, produces records and files) and the host (adds
-record ids and provenance, validates every record, writes the container, the optional position index index.sqlite and manifest.json).
+Plays both roles: the importer (reads LAVA, produces records and files) and the host (adds
+record ids and provenance, validates every record, writes the container and manifest.json).
 At the end it validates its own output with the reference validator (tools/arca_validate) in full mode and
 exits 1 if the package is invalid.
 
@@ -226,7 +226,7 @@ class Importer:
 
 
 def write_package(imp: Importer, out: Path) -> None:
-    """The host part: host fields, validation, container, optional position index, manifest."""
+    """The host part: host fields, validation, container, manifest."""
     schemas = SchemaSet(SCHEMAS)
     run_id, package_id = uuid7(), uuid7()
     started = utc_now()
@@ -239,7 +239,7 @@ def write_package(imp: Importer, out: Path) -> None:
                              "tool_version": imp.tool["version"], "plugin": PLUGIN["name"],
                              "plugin_version": PLUGIN["version"], "run_id": run_id, **prov}
         errors = schemas.errors(schemas.record_types[rec["type"]], rec) + schemas.host_field_errors(rec)
-        if errors:  # spec 8.5: invalid lines go to rejected.jsonl with the reason, never dropped silently
+        if errors:  # spec section 4: invalid lines go to rejected.jsonl with the reason, never dropped silently
             rejected.append({"file": "records.jsonl", "line_number": n, "line": canon(rec), "reason": "; ".join(errors)})
         else:
             records.append(rec)
@@ -274,34 +274,10 @@ def write_package(imp: Importer, out: Path) -> None:
     os.replace(partial, out / seg)
     entry["containers"] = [{"name": seg, "size": (out / seg).stat().st_size, "sha256": sha256_file(out / seg)}]
     entry["entry_hash"] = sha256_hex(entry)  # RFC 8785 canonical JSON of the entry without entry_hash
-    write_index(out, entry, records, file_lines)
     manifest = {"format": "arca", "format_version": "0.1", "package_id": package_id, "title": "Synthetic LAVA example",
                 "created_utc": started, "origin": None, "runs": [entry], "signatures": []}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(records)} records, {len(imp.files)} files, {len(rejected)} rejected -> {out}")
-
-
-def write_index(out: Path, entry: dict, records: list, file_lines: list) -> None:
-    """Optional position index (spec 5.1): where every stored file and every record line is."""
-    con = sqlite3.connect(out / "index.sqlite")
-    con.execute("PRAGMA foreign_keys = ON")
-    con.executescript((SCHEMAS / "index.sql").read_text(encoding="utf-8"))
-    run_id, seg = entry["run_id"], entry["containers"][0]["name"]
-    con.execute("INSERT INTO run VALUES (?,?)", (run_id, entry["entry_hash"]))
-    mime = {x["sha256"]: x["mime"] for x in file_lines}
-    with zipfile.ZipFile(out / seg) as z:  # location of every stored file for direct access (spec 4, rule 4)
-        for info in z.infolist():
-            if info.filename.startswith("files/"):
-                sha = info.filename[6:]
-                con.execute("INSERT INTO file(sha256, size, mime, segment, header_offset, stored_length, method) "
-                            "VALUES (?,?,?,?,?,?,?)", (sha, info.file_size, mime.get(sha), seg, info.header_offset,
-                                                       info.compress_size, info.compress_type))
-    for line, r in enumerate(records, 1):
-        first = next((t["utc"] for t in r["times"] if t["utc"]), None)
-        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?)",
-                    (r["record_id"], r["type"], run_id, DEVICE["device_id"], first, seg, "records.jsonl", line))
-    con.commit()
-    con.close()
 
 
 def main(argv=None) -> int:

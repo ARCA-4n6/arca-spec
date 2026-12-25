@@ -1,10 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Direct access to a stored ZIP entry via its local file header (spec section 4, rule 4)."""
+"""Reading the local file header of a ZIP entry (spec section 4, rule 5)."""
 from __future__ import annotations
 
-import hashlib
 import struct
-import zlib
 from dataclasses import dataclass
 
 LOCAL_HEADER_SIG = b"PK\x03\x04"
@@ -56,28 +54,3 @@ def _zip64_sizes(extra: bytes, usize: int, csize: int) -> tuple[int, int]:
             break
         i += 4 + size
     return usize, csize
-
-
-def hash_entry(f, header: LocalHeader, stored_length: int) -> tuple[str, int]:
-    """SHA-256 and size of the entry content, reading stored_length bytes from the data offset."""
-    f.seek(header.data_offset)
-    h = hashlib.sha256()
-    size = 0
-    remaining = stored_length
-    inflater = zlib.decompressobj(-15) if header.method == 8 else None
-    if header.method not in (0, 8):
-        raise ZipHeaderError(f"unsupported compression method {header.method}")
-    while remaining > 0:
-        chunk = f.read(min(1 << 20, remaining))
-        if not chunk:
-            raise ZipHeaderError("unexpected end of file")
-        remaining -= len(chunk)
-        if inflater:
-            chunk = inflater.decompress(chunk)
-        h.update(chunk)
-        size += len(chunk)
-    if inflater:
-        tail = inflater.flush()
-        h.update(tail)
-        size += len(tail)
-    return h.hexdigest(), size

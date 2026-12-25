@@ -572,7 +572,7 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 ### Host fields
 
-Fields the host adds to a record before it is stored in a container (spec sections 6.1, 6.2, 8.4). Validate stored records against the record type schema and this definition.
+Fields the host adds to a record before it is stored in a container (spec sections 6.1, 6.2). Validate stored records against the record type schema and this definition.
 
 Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
@@ -582,7 +582,7 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 | `run_id` | yes |  | UUID |  |
 | `provenance` | yes |  | [Provenance](#provenance) |  |
 
-## Package, journal and plugin files
+## Package files
 
 ### manifest.json
 
@@ -597,17 +597,17 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `package_id` | yes |  | UUID |  |
 | `title` | yes |  | string |  |
 | `created_utc` | yes |  | UTC date-time (…Z) |  |
-| `origin` | yes | yes | object | For a package derived from another (e.g. a released subset): the source package_id and its latest entry_hash |
+| `origin` | yes | yes | object | For a package derived from another (e.g. a selection): the source package_id and its latest entry_hash |
 | `runs` | yes |  | array of object |  |
 | `runs[].run_id` | yes |  | UUID |  |
 | `runs[].kind` | yes |  | string, pattern `^[a-z][a-z0-9_-]*$` | Kind of run, e.g. import. |
 | `runs[].plugin` | yes |  | [Name and version](#name-and-version) |  |
-| `runs[].tool` | yes | yes | [Name and version](#name-and-version) | Tool that produced the input, as reported by the input; null if there is none (e.g. a worker run) |
+| `runs[].tool` | yes | yes | [Name and version](#name-and-version) | Tool that produced the input, as reported by the input; null if there is none |
 | `runs[].host` | yes |  | [Name and version](#name-and-version) |  |
 | `runs[].started_utc` | yes |  | UTC date-time (…Z) |  |
 | `runs[].finished_utc` | yes |  | UTC date-time (…Z) |  |
 | `runs[].operator` | yes | yes | string |  |
-| `runs[].devices` | no |  | array of object | Devices or data sources in the run's input, each device_id once; empty if the run has none (e.g. a worker run). A record names its device with device_id; with exactly one device it MAY omit it. |
+| `runs[].devices` | no |  | array of object | Devices or data sources in the run's input, each device_id once; empty if the run has none. A record names its device with device_id; with exactly one device it MAY omit it. |
 | `runs[].devices[].device_id` | yes |  | string, non-empty |  |
 | `runs[].devices[].label` | no | yes | string |  |
 | `runs[].devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
@@ -624,7 +624,6 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `runs[].counts` | yes |  | object |  |
 | `runs[].counts.records` | yes |  | integer, ≥ 0 |  |
 | `runs[].counts.files` | yes |  | integer, ≥ 0 |  |
-| `runs[].counts.derivations` | no |  | integer, ≥ 0 |  |
 | `runs[].counts.rejected` | yes |  | integer, ≥ 0 |  |
 | `runs[].prev_hash` | yes | yes | SHA-256 (64 hex) | entry_hash of the previous run in the manifest; null for the first run |
 | `runs[].containers` | yes |  | array of object, at least 1 |  |
@@ -647,12 +646,12 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | `run_id` | yes |  | UUID |  |
 | `kind` | yes |  | string, pattern `^[a-z][a-z0-9_-]*$` | Kind of run, e.g. import. |
 | `plugin` | yes |  | [Name and version](#name-and-version) |  |
-| `tool` | yes | yes | [Name and version](#name-and-version) | Tool that produced the input, as reported by the input; null if there is none (e.g. a worker run) |
+| `tool` | yes | yes | [Name and version](#name-and-version) | Tool that produced the input, as reported by the input; null if there is none |
 | `host` | yes |  | [Name and version](#name-and-version) |  |
 | `started_utc` | no |  | UTC date-time (…Z) |  |
 | `finished_utc` | no |  | UTC date-time (…Z) |  |
 | `operator` | no | yes | string |  |
-| `devices` | no |  | array of object | Devices or data sources in the run's input, each device_id once; empty if the run has none (e.g. a worker run). A record names its device with device_id; with exactly one device it MAY omit it. |
+| `devices` | no |  | array of object | Devices or data sources in the run's input, each device_id once; empty if the run has none. A record names its device with device_id; with exactly one device it MAY omit it. |
 | `devices[].device_id` | yes |  | string, non-empty |  |
 | `devices[].label` | no | yes | string |  |
 | `devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
@@ -669,13 +668,12 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | `counts` | yes |  | object |  |
 | `counts.records` | yes |  | integer, ≥ 0 |  |
 | `counts.files` | yes |  | integer, ≥ 0 |  |
-| `counts.derivations` | no |  | integer, ≥ 0 |  |
 | `counts.rejected` | yes |  | integer, ≥ 0 |  |
 | `prev_hash` | no | yes | SHA-256 (64 hex) | entry_hash of the previous run in the manifest; null for the first run |
 
 ### files.jsonl line
 
-One name of one file, as delivered in files.jsonl (spec sections 4, 5.1, 8.4). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object.
+One name of one file, as delivered in files.jsonl (spec section 4). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object.
 
 Version **0.1.0** · Schema: `schemas/0.1/files-line.schema.json`
 
@@ -697,141 +695,9 @@ Version **0.1.0** · Schema: `schemas/0.1/files-line.schema.json`
 | `provenance` | no |  | [Provenance](#provenance) |  |
 | `x-<producer>.<field>` | no |  | any | Producer extension field |
 
-### derivation
-
-A derived result on a record or file that is not itself a file, one per line in derivations.jsonl (spec sections 4, 5.1, 8.4): e.g. transcription, OCR, classification, a duplicate group assignment (6.4) or a time zone correction (6.3).
-
-Version **0.1.0** · Schema: `schemas/0.1/derivation.schema.json`
-
-| Field | Required | Null | Values | Meaning |
-| --- | --- | --- | --- | --- |
-| `derivation_id` | no |  | string, non-empty | Assigned by the host; plugins MAY omit it |
-| `target` | yes |  | object |  |
-| `target.record` | no |  | record_id (32 hex) |  |
-| `target.file` | no |  | SHA-256 (64 hex) |  |
-| `kind` | yes |  | string, pattern `^[a-z][a-z0-9_.-]*$` | Lowercase kind, e.g. transcription, ocr, classification, dup_group, tz_correction |
-| `model` | no | yes | string | Model, rule or algorithm name |
-| `version` | no | yes | string | Version of the model, rule or algorithm |
-| `params` | no |  | object | Parameters the derivation ran with |
-| `confidence` | no | yes | number, 0 to 1 |  |
-| `result` | yes |  | object |  |
-| `result.text` | no | yes | string | Text result; indexed for full-text search |
-| `result.files` | no |  | array of [File reference](#file-reference) | Result files delivered under files/<sha256> |
-| `result.data` | no |  | object | Structured result |
-| `run_id` | no |  | UUID |  |
-| `x-<producer>.<field>` | no |  | any | Producer extension field |
-
-### journal event
-
-One line of journal/<writer_id>.jsonl (spec section 7). hash = SHA-256 over the canonical event (RFC 8785) without 'hash'; prev_hash = hash of the same writer's previous event, null for the first. Release targets and visibility values are [Proposal].
-
-Version **0.1.0** · Schema: `schemas/0.1/journal-event.schema.json`
-
-| Field | Required | Null | Values | Meaning |
-| --- | --- | --- | --- | --- |
-| `event_id` | yes |  | UUID |  |
-| `package_id` | yes |  | UUID |  |
-| `writer_id` | yes |  | string, pattern `^[A-Za-z0-9][A-Za-z0-9._-]*$` | Identifies the host instance; also the journal file name, so it MUST be a valid ASCII file name |
-| `seq` | yes |  | integer, ≥ 0 | Position in the writer's journal |
-| `author` | yes |  | string, non-empty |  |
-| `ts_utc` | yes |  | UTC date-time (…Z) |  |
-| `kind` | yes |  | `tag.add`, `tag.remove`, `comment.add`, `comment.edit`, `comment.delete`, `bookmark.add`, `bookmark.remove`, `review.set`, `release.set`, `release.revoke`, `export.done` |  |
-| `target` | yes |  | object | Exactly one of: a record, a file, a derivation, a time range on a media file, and for release events also a run, a device, a record type within a device, or a saved filter [Proposal]; for export.done the receipt_id of the export (spec 7.1). |
-| `target.record` | no |  | record_id (32 hex) |  |
-| `target.file` | no |  | SHA-256 (64 hex) |  |
-| `target.derivation` | no |  | string, non-empty |  |
-| `target.range` | no |  | object | Offsets in seconds from the start of the media |
-| `target.range.start_s` | yes |  | number, ≥ 0 |  |
-| `target.range.end_s` | yes |  | number, ≥ 0 |  |
-| `target.run` | no |  | UUID |  |
-| `target.device` | no |  | string, non-empty |  |
-| `target.record_type` | no |  | string, non-empty |  |
-| `target.filter` | no |  | object |  |
-| `target.export` | no |  | UUID |  |
-| `payload` | yes |  | object |  |
-| `visibility` | yes |  | `restricted`, `all` |  |
-| `prev_hash` | yes | yes | SHA-256 (64 hex) |  |
-| `hash` | yes |  | SHA-256 (64 hex) |  |
-
-Additional rules:
-
-- If `kind` is one of `tag.add`, `tag.remove`: `payload.tag` is not empty.
-- If `kind` is not one of `release.set`, `release.revoke`, `export.done`: (`target.record` present or `target.derivation` present or `target.file` present).
-- If `kind` = `"export.done"`: `target.export` present and `payload.format_version` present and `payload.receipt_id` present and `payload.package_id` present and `payload.package_entry_hash` present and `payload.exported_utc` present and `payload.operator` present and `payload.exporter` present and `payload.target` present and `payload.selection` present and `payload.sources` present and `payload.outputs` present and `payload.format` = `"arca-export-receipt"` and `payload.exporter.version` present and `payload.exporter.name` is not empty and `payload.target.format` is not empty and `payload.selection.records` present and `payload.selection.files` present and (`payload.selection.record_list.sha256` present and `payload.selection.record_list.name` is not empty or `payload.selection.record_list` is null).
-- Exactly one of: `target.record` present; `target.file` present; `target.derivation` is not empty; `target.file` present and `target.range` present and `target.range.start_s` present and `target.range.end_s` present; `target.run` present; `target.device` is not empty; `target.device` is not empty and `target.record_type` is not empty; `target.filter` present; `target.export` present.
-
-### plugin manifest (plugin.toml)
-
-JSON Schema of plugin.toml after parsing the TOML (spec section 8.2).
-
-Version **0.1.0** · Schema: `schemas/0.1/plugin.schema.json`
-
-| Field | Required | Null | Values | Meaning |
-| --- | --- | --- | --- | --- |
-| `plugin` | yes |  | object |  |
-| `plugin.name` | yes |  | string, pattern `^[a-z0-9][a-z0-9._-]*$` |  |
-| `plugin.kind` | yes |  | `preprocess`, `importer`, `mapping`, `worker`, `exporter` |  |
-| `plugin.version` | yes |  | string, non-empty | Semantic version; the major version MUST be bumped when the locator scheme changes (spec section 6.2) |
-| `plugin.arca` | yes |  | string, pattern `^[0-9]+\.[0-9]+$` | ARCA format version the plugin implements |
-| `plugin.license` | no |  | string | SPDX license expression |
-| `plugin.entrypoint` | yes |  | object | Executable per platform, e.g. windows-x64, linux-x64; paths relative to the plugin directory |
-| `input` | no |  | object |  |
-| `input.accepts` | no |  | array of string, non-empty |  |
-| `input.detect` | no |  | object | Detection hints; only 'filename' is defined so far |
-| `input.detect.filename` | no |  | array of string, non-empty |  |
-| `output` | no |  | object |  |
-| `output.types` | no |  | array of `message`, `call`, `contact`, `location`, `media`, `web_visit`, `app_usage`, `log_entry`, `event`, `finding`, `other` |  |
-| `resources` | no |  | object |  |
-| `resources.gpu` | no |  | `none`, `optional`, `required` |  |
-| `resources.memory_mb` | no |  | integer, ≥ 0 |  |
-| `resources.timeout_s` | no |  | integer, ≥ 0 | 0 = no limit |
-
-### job file (job.json)
-
-The job the host hands to a plugin: <entrypoint> run --job <path>/job.json (spec section 8.3).
-
-Version **0.1.0** · Schema: `schemas/0.1/job.schema.json`
-
-| Field | Required | Null | Values | Meaning |
-| --- | --- | --- | --- | --- |
-| `arca` | yes |  | string, pattern `^[0-9]+\.[0-9]+$` |  |
-| `job_id` | yes |  | UUID |  |
-| `kind` | yes |  | `preprocess`, `importer`, `mapping`, `worker`, `exporter` |  |
-| `inputs` | yes |  | array of object |  |
-| `inputs[].path` | yes |  | string, non-empty |  |
-| `inputs[].sha256` | yes |  | SHA-256 (64 hex) |  |
-| `inputs[].size` | yes |  | integer, ≥ 0 |  |
-| `params` | yes |  | object |  |
-| `device` | no | yes | object | Device the operator assigned to the input. A plugin that finds several devices in the input reports them in result.json (devices). |
-| `output_dir` | yes |  | string, non-empty |  |
-| `temp_dir` | yes |  | string, non-empty |  |
-
-### plugin result (result.json)
-
-Written by the plugin into output_dir (spec section 8.4): status, counts, and the tool name and version found in the input.
-
-Version **0.1.0** · Schema: `schemas/0.1/result.schema.json`
-
-| Field | Required | Null | Values | Meaning |
-| --- | --- | --- | --- | --- |
-| `status` | yes |  | `ok`, `partial`, `failed` |  |
-| `counts` | yes |  | object |  |
-| `counts.records` | no |  | integer, ≥ 0 |  |
-| `counts.files` | no |  | integer, ≥ 0 |  |
-| `counts.derivations` | no |  | integer, ≥ 0 |  |
-| `tool` | yes | yes | [Name and version](#name-and-version) | Tool name and version as found in the input; null if the input names none |
-| `devices` | no |  | array of object | Devices or data sources the plugin found in the input (e.g. one per extraction), each device_id once. Omitted: the run gets the job's device. Records name theirs with device_id. |
-| `devices[].device_id` | yes |  | string, non-empty |  |
-| `devices[].label` | no | yes | string |  |
-| `devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
-| `devices[].evidence_ref` | no | yes | string | Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known |
-| `devices[].parent_device_id` | no | yes | string | device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own |
-| `devices[].x-<producer>.<field>` | no |  | any | Producer extension field |
-| `message` | no | yes | string | Short human-readable summary, e.g. the reason for partial or failed |
-
 ### log line
 
-One line of log.jsonl (spec sections 4, 8.4).
+One line of log.jsonl (spec section 4).
 
 Version **0.1.0** · Schema: `schemas/0.1/log-line.schema.json`
 
@@ -844,7 +710,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log-line.schema.json`
 
 ### rejected.jsonl line
 
-A plugin output line the host rejected during validation, with the reason (spec sections 4, 8.5).
+A plugin output line the host rejected during validation, with the reason (spec section 4).
 
 Version **0.1.0** · Schema: `schemas/0.1/rejected-line.schema.json`
 
@@ -872,4 +738,4 @@ Version **0.1.0** · Registry: `schemas/0.1/timestamp-encodings.json`
 | `windows_filetime` | number | 1601-01-01T00:00:00Z | 100ns | 100-nanosecond intervals since 1601-01-01T00:00:00Z (Windows FILETIME). |
 | `webkit_microseconds` | number | 1601-01-01T00:00:00Z | us | Microseconds since 1601-01-01T00:00:00Z (WebKit / Chromium time). |
 | `iso8601` | string |  |  | ISO 8601 / RFC 3339 text. If the text carries no offset, tz_assumed states the zone applied, or unknown if none is applied. |
-| `text` | string |  |  | Local date and time text read with a strftime-style pattern (as in the mapping file field 'pattern'); tz_assumed states the zone applied, or unknown if none is applied. The timestamp object has no field for the pattern yet. |
+| `text` | string |  |  | Local date and time text read with a strftime-style pattern; tz_assumed states the zone applied, or unknown if none is applied. The timestamp object has no field for the pattern yet. |

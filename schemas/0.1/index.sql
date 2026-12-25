@@ -1,4 +1,4 @@
--- ARCA index.sqlite DDL (spec section 5.1), schema version 0.1.0
+-- NOT part of the ARCA specification. Kept only until arca-tools brings its own copy; then this file is removed.
 --
 -- index.sqlite is OPTIONAL. It is a position index only: where each record line and each stored file sits
 -- in the containers, so a reader can open a large package without scanning every segment first.
@@ -36,7 +36,7 @@ CREATE TABLE record (
     line            INTEGER NOT NULL CHECK (line >= 1)  -- line number in the entry, counted from 1
 );
 
--- Required indexes (spec 5.3).
+-- Required indexes.
 CREATE INDEX record_type_ts      ON record(type, ts_utc);
 CREATE INDEX record_run          ON record(run_id);
 CREATE INDEX record_device_ts    ON record(device_id, ts_utc);

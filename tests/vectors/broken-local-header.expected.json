@@ -4,8 +4,7 @@
   "quick": {
     "valid": false,
     "error_codes": [
-      "container.local_header",
-      "index.local_header_name"
+      "container.local_header"
     ],
     "warning_codes": []
   },
@@ -13,8 +12,7 @@
     "valid": false,
     "error_codes": [
       "container.local_header",
-      "file.read",
-      "index.local_header_name"
+      "file.read"
     ],
     "warning_codes": []
   }

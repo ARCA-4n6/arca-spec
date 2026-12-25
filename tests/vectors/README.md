@@ -6,24 +6,20 @@ Each vector is a package `<name>.arca/` and `<name>.expected.json` with the resu
 
 | Vector | Quick | Full | Description |
 | --- | --- | --- | --- |
-| `valid-minimal` | valid | valid | One run with one message record; no files, no journal. |
-| `valid-full` | valid | valid | Two runs (hash chain), every core record type, stored files deduplicated across runs, files.jsonl, a derivation, a rejected line counted in the manifest, two journal writers. |
+| `valid-minimal` | valid | valid | One run with one message record; no files. |
+| `valid-full` | valid | valid | Two runs (hash chain), every core record type, stored files deduplicated across runs, files.jsonl, a rejected line counted in the manifest. |
 | `broken-prev-hash` | invalid: `manifest.hash_chain.prev_hash` | invalid: `manifest.hash_chain.prev_hash` | Run 2's prev_hash does not point to run 1's entry_hash (consistently written in run.json and covered by entry_hash): broken hash chain. |
 | `broken-entry-hash` | invalid: `manifest.hash_chain.entry_hash` | invalid: `manifest.hash_chain.entry_hash` | entry_hash of the only run is not the hash of the entry. |
 | `broken-run-removed` | invalid: `manifest.hash_chain.prev_hash` | invalid: `manifest.hash_chain.prev_hash` | The middle of three runs was removed from the manifest and its container deleted; the chain shows the gap. |
-| `broken-container-hash` | invalid: `container.sha256` | invalid: `container.sha256`, `file.read`, `file.sha256` | One byte of a stored file changed after the run was committed: the container SHA-256 no longer matches; full mode also finds the file hash. |
-| `broken-local-header` | invalid: `container.local_header`, `index.local_header_name` | invalid: `container.local_header`, `file.read`, `index.local_header_name` | The local file header of a stored file is not named files/<sha256> (the central directory is); container hashes are consistent. |
+| `broken-container-hash` | invalid: `container.sha256` | invalid: `container.sha256`, `file.read` | One byte of a stored file changed after the run was committed: the container SHA-256 no longer matches; full mode also finds the damaged file. |
+| `broken-local-header` | invalid: `container.local_header` | invalid: `container.local_header`, `file.read` | The local file header of a stored file is not named files/<sha256> (the central directory is); container hashes are consistent. |
 | `broken-message-schema` | invalid: `record.schema` | invalid: `record.schema` | A message record with attrs.direction = 'sideways'. |
 | `broken-record-missing-raw` | invalid: `record.schema` | invalid: `record.schema` | A record without the required field 'raw'. |
 | `broken-manifest-missing-title` | invalid: `manifest.schema` | invalid: `manifest.schema` | manifest.json without the required field 'title'. |
 | `broken-record-id` | invalid: `record.record_id` | invalid: `record.record_id` | A record whose record_id is not derived from source_sha256, locator and type. |
-| `broken-index-missing-file` | invalid: `index.file_missing` | invalid: `index.file_missing` | Stored files are not in the index table 'file'. |
-| `broken-index-record-position` | valid | invalid: `index.record_position` | The position index points two records to each other's line; quick mode does not read record positions, full mode does. |
 | `valid-multi-device` | valid | valid | One run with two devices (phone and SIM); every record names its device. |
 | `broken-record-device` | invalid: `record.device` | invalid: `record.device` | A run with two devices: one record names a device that is not listed, another names none. |
 | `broken-device-parent` | invalid: `manifest.devices` | invalid: `manifest.devices` | A SIM card whose parent_device_id names no device of the package. |
 | `valid-partial-import` | valid | valid | A run that took only the messages of one app; the run entry says so. |
 | `valid-incomplete-records` | valid | valid | Items with missing parts (message without time and body, attachments the source does not deliver, call without party or time, contact without name, place without time): valid, reported as warning. |
-| `valid-no-index` | valid | valid | Two runs without the optional position index index.sqlite. |
-| `broken-journal-hash` | invalid: `journal.hash_chain.hash` | invalid: `journal.hash_chain.hash` | A journal event was changed after its hash was computed. |
 | `broken-format-version` | invalid: `manifest.format_version` | invalid: `manifest.format_version` | format_version 1.0, a major version the validator does not know. |

@@ -46,18 +46,17 @@
       "counts": {
         "records": 12,
         "files": 2,
-        "rejected": 1,
-        "derivations": 1
+        "rejected": 1
       },
       "prev_hash": null,
       "containers": [
         {
           "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
-          "size": 4140,
-          "sha256": "000b194e09f7caf92c79d9f46775a267c700ab4aaca23c3265598c68c9d0f663"
+          "size": 3872,
+          "sha256": "c824db20d6e1ef2597e85d1310bcaafaa74845562f22601e673e325d726494e3"
         }
       ],
-      "entry_hash": "c73053780d689704d7b20032bac2b3c9ce6f95a32fc094539a699f39d51df234"
+      "entry_hash": "25e5b0385798de16d8ae83c2fe23845ef23084aab4c4ae1da529d3e44a6997ac"
     },
     {
       "run_id": "0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f",
@@ -101,15 +100,15 @@
         "files": 0,
         "rejected": 0
       },
-      "prev_hash": "c73053780d689704d7b20032bac2b3c9ce6f95a32fc094539a699f39d51df234",
+      "prev_hash": "25e5b0385798de16d8ae83c2fe23845ef23084aab4c4ae1da529d3e44a6997ac",
       "containers": [
         {
           "name": "containers/r-0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f-000.zip",
-          "size": 1777,
-          "sha256": "b25802b01ca0fcb6f6f81c8fe4d40cd34693e6c6460a0fac2adace36a98a19ff"
+          "size": 1774,
+          "sha256": "a3076eac7e47776c92fd4699cbe1d8150f24fb72ed71e1254fee2859de4753d2"
         }
       ],
-      "entry_hash": "c63cb3dcc8d9f746650e1bf78fa177621a51d400ef434f480e3efe31a5e270af"
+      "entry_hash": "29b1fd0a8588837115dc4db5b98324f4dab28c6f46cc9fb20a7fb8207c2a5cdf"
     }
   ],
   "signatures": []

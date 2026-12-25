@@ -140,7 +140,7 @@
     },
     "device": {
       "type": "object",
-      "description": "Device or data source (spec section 3): one entry of a run's devices, the device of a job (spec 8.3) or a device reported in result.json (spec 8.4).",
+      "description": "Device or data source (spec section 3): one entry of a run's devices.",
       "required": ["device_id"],
       "properties": {
         "device_id": {"type": "string", "minLength": 1},
@@ -179,7 +179,7 @@
       "additionalProperties": false
     },
     "host_fields": {
-      "description": "Fields the host adds to a record before it is stored in a container (spec sections 6.1, 6.2, 8.4). Validate stored records against the record type schema and this definition.",
+      "description": "Fields the host adds to a record before it is stored in a container (spec sections 6.1, 6.2). Validate stored records against the record type schema and this definition.",
       "type": "object",
       "required": ["record_id", "run_id", "provenance"],
       "properties": {

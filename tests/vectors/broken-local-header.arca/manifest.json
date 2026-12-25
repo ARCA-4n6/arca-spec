@@ -46,18 +46,17 @@
       "counts": {
         "records": 12,
         "files": 2,
-        "rejected": 1,
-        "derivations": 1
+        "rejected": 1
       },
       "prev_hash": null,
       "containers": [
         {
           "name": "containers/r-0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e-000.zip",
-          "size": 4140,
-          "sha256": "db68313db86001b2ffb387ea6b96287278eff09dd7478656c58c6b47414413bc"
+          "size": 3872,
+          "sha256": "997e4a62aa36e2dcda386551f90d80c2ddfaf344ea6010444fef48cb5c9c02c7"
         }
       ],
-      "entry_hash": "b0984f932cd3cebc48934f2053b6030900bf6517b35c6c7e85863744fb4f3dc1"
+      "entry_hash": "946da37c7c9c1d604161341914c0c8111ca1d9af6c0b6873b44169ef41c6c0c2"
     }
   ],
   "signatures": []

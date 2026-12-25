@@ -13,7 +13,7 @@
     "title": {"type": "string"},
     "created_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
     "origin": {
-      "description": "For a package derived from another (e.g. a released subset): the source package_id and its latest entry_hash",
+      "description": "For a package derived from another (e.g. a selection): the source package_id and its latest entry_hash",
       "anyOf": [
         {
           "type": "object",

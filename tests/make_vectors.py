@@ -20,7 +20,6 @@ import copy
 import hashlib
 import json
 import shutil
-import sqlite3
 import sys
 import tempfile
 import zipfile
@@ -33,7 +32,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 from arca_validate.jcs import canonicalize, sha256_hex  # noqa: E402
 
 OUT = ROOT / "tests" / "vectors"
-DDL = ROOT / "schemas" / "0.1" / "index.sql"
 ZIP_TIME = (2026, 12, 20, 0, 0, 0)
 PACKAGE_ID = "0193f4b2-6c1e-7a3d-9f20-5b8e2c1d4a77"
 RUN_IDS = ["0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e", "0193f4b4-1b22-7d53-9e6f-2a3b4c5d6e7f",
@@ -142,7 +140,6 @@ class Run:
     records: list[dict] = field(default_factory=list)
     files: dict[str, tuple[bytes, str, str]] = field(default_factory=dict)  # sha256 -> (content, name, mime)
     names_only: list[tuple[str, int, str, str]] = field(default_factory=list)  # names of files stored in earlier runs
-    derivations: list[dict] = field(default_factory=list)
     rejected: list[dict] = field(default_factory=list)
     prev_hash_override: str | None = None
     entry_hash_override: str | None = None
@@ -164,13 +161,8 @@ class Vector:
     quick: tuple[bool, set[str]]
     full: tuple[bool, set[str]] | None = None             # None: same as quick
     warnings: set[str] = field(default_factory=set)
-    journal: bool = True
-    journal_tamper: bool = False
     manifest_patch: Callable[[dict], None] | None = None  # applied after everything
     drop_run: int | None = None                           # remove this run from the manifest after building
-    index: bool = True                                    # write the optional position index
-    index_skip_files: bool = False
-    index_patch: Callable[[sqlite3.Connection], None] | None = None  # applied to the finished index
     record_patch: Callable[[list[dict]], None] | None = None  # applied to the host-completed records of the last run
 
 
@@ -203,10 +195,6 @@ def build(vec: Vector, out_dir: Path) -> None:
     shutil.rmtree(pkg, ignore_errors=True)
     (pkg / "containers").mkdir(parents=True)
     entries, prev = [], None
-    stored_files: list[tuple[str, int, str, int, int, int]] = []  # sha, size, segment, offset, stored_length, method
-    all_records: list[tuple[Run, dict]] = []
-    all_lines: list[tuple[Run, dict]] = []
-    all_derivations: list[tuple[Run, int, dict]] = []
     for i, run in enumerate(vec.runs):
         records = [complete_record(run, r) for r in run.records]
         if vec.record_patch and i == len(vec.runs) - 1:
@@ -220,8 +208,6 @@ def build(vec: Vector, out_dir: Path) -> None:
                              "md5": None, "sha1": None}],
                  "counts": {"records": len(records), "files": len(run.files), "rejected": len(run.rejected)},
                  "prev_hash": run.prev_hash_override if run.prev_hash_override is not None else prev}
-        if run.derivations:
-            entry["counts"]["derivations"] = len(run.derivations)
         if run.selection:
             entry["selection"] = run.selection
         seg = f"containers/r-{run.run_id}-000.zip"
@@ -234,18 +220,10 @@ def build(vec: Vector, out_dir: Path) -> None:
             z.writestr(zipinfo("records.jsonl", zipfile.ZIP_DEFLATED), "".join(canon(r) + "\n" for r in records))
             if lines:
                 z.writestr(zipinfo("files.jsonl", zipfile.ZIP_DEFLATED), "".join(canon(x) + "\n" for x in lines))
-            if run.derivations:
-                z.writestr(zipinfo("derivations.jsonl", zipfile.ZIP_DEFLATED),
-                           "".join(canon(d) + "\n" for d in run.derivations))
             if run.rejected:
                 z.writestr(zipinfo("rejected.jsonl", zipfile.ZIP_DEFLATED), "".join(canon(x) + "\n" for x in run.rejected))
             z.writestr(zipinfo("log.jsonl", zipfile.ZIP_DEFLATED),
                        canon({"ts_utc": f"2026-12-20T17:0{i}:15Z", "level": "info", "msg": "synthetic run", "progress": 1}) + "\n")
-        with zipfile.ZipFile(path) as z:
-            for info in z.infolist():
-                if info.filename.startswith("files/"):
-                    stored_files.append((info.filename[6:], info.file_size, seg, info.header_offset,
-                                         info.compress_size, info.compress_type))
         if run.zip_patch:
             run.zip_patch(path)
         data = path.read_bytes()
@@ -256,26 +234,13 @@ def build(vec: Vector, out_dir: Path) -> None:
         if run.after_seal:
             run.after_seal(path)
         entries.append(entry)
-        all_records += [(run, r) for r in records]
-        all_lines += [(run, x) for x in lines]
-        all_derivations += [(run, n, d) for n, d in enumerate(run.derivations, 1)]
 
     if vec.drop_run is not None:
         dropped = entries.pop(vec.drop_run)
         (pkg / dropped["containers"][0]["name"]).unlink()
-        gone = dropped["run_id"]
-        all_records = [(r, x) for r, x in all_records if r.run_id != gone]
-        all_lines = [(r, x) for r, x in all_lines if r.run_id != gone]
-        all_derivations = [(r, n, d) for r, n, d in all_derivations if r.run_id != gone]
-        stored_files = [f for f in stored_files if f[2] != dropped["containers"][0]["name"]]
 
     manifest = {"format": "arca", "format_version": "0.1", "package_id": PACKAGE_ID, "title": f"Test vector {vec.name}",
                 "created_utc": "2026-12-20T17:00:00Z", "origin": None, "runs": entries, "signatures": []}
-    if vec.index:
-        write_index(pkg / "index.sqlite", entries, all_records, all_lines,
-                    [] if vec.index_skip_files else stored_files, vec.index_patch)
-    if vec.journal:
-        write_journals(pkg / "journal", [r for _, r in all_records], vec.journal_tamper)
     if vec.manifest_patch:
         vec.manifest_patch(manifest)
     (pkg / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
@@ -286,74 +251,6 @@ def build(vec: Vector, out_dir: Path) -> None:
                 "full": {"valid": full_valid, "error_codes": sorted(full_codes), "warning_codes": sorted(vec.warnings)}}
     (out_dir / f"{vec.name}.expected.json").write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8",
                                                       newline="\n")
-
-
-def write_index(path: Path, entries, records, lines, stored_files, patch=None) -> None:
-    """Populate the optional position index per schemas/0.1/index.sql (reference for how a host fills it)."""
-    con = sqlite3.connect(path)
-    con.execute("PRAGMA page_size = 1024")  # keeps the small vectors small; one page per table and index
-    con.execute("PRAGMA foreign_keys = ON")
-    con.executescript(DDL.read_text(encoding="utf-8"))
-    for e in entries:
-        con.execute("INSERT INTO run VALUES (?,?)", (e["run_id"], e["entry_hash"]))
-    mime = {x["sha256"]: x.get("mime") for _, x in lines}
-    for sha, size, seg, offset, stored_length, method in stored_files:
-        con.execute("INSERT INTO file(sha256, size, mime, segment, header_offset, stored_length, method) "
-                    "VALUES (?,?,?,?,?,?,?)", (sha, size, mime.get(sha), seg, offset, stored_length, method))
-    line_no: dict[str, int] = {}
-    for run, r in records:
-        device = r.get("device_id") or (run.devices[0]["device_id"] if len(run.devices) == 1 else None)  # every vector run writes one segment with one records.jsonl, in record order
-        seg = f"containers/r-{run.run_id}-000.zip"
-        line_no[seg] = line_no.get(seg, 0) + 1
-        first = next((t["utc"] for t in r["times"] if t.get("utc")), None)
-        con.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?)",
-                    (r["record_id"], r["type"], run.run_id, device, first, seg, "records.jsonl", line_no[seg]))
-    if patch:
-        patch(con)
-    con.commit()
-    con.close()
-
-
-def export_receipt(record: str) -> dict:
-    """A synthetic export receipt (spec 7) for one exported record; hashes are fixed placeholders."""
-    return {"format": "arca-export-receipt", "format_version": "0.1", "receipt_id": "0193f4d0-0000-7000-8000-000000000001",
-            "package_id": PACKAGE_ID, "package_title": "Synthetic package", "package_entry_hash": "e" * 64,
-            "exported_utc": "2026-12-20T19:00:00Z", "operator": "analyst02",
-            "exporter": {"name": "example-exporter", "version": "0.1.0"},
-            "target": {"format": "lava", "format_version": "2", "description": "handed over on synthetic media"},
-            "selection": {"records": 1, "files": 0, "criteria": {"record": record},
-                          "record_list": {"name": "arca-export-records.txt", "sha256": sha256((record + "\n").encode())}},
-            "sources": [{"run_id": RUN_IDS[0], "device_id": DEVICE["device_id"], "evidence_ref": DEVICE["evidence_ref"],
-                         "parent_device_id": None, "records": 1, "files": 0,
-                         "inputs": [{"name": "export.db", "sha256": sha256(INPUT_A)}]}],
-            "outputs": [{"path": "_lava_artifacts.db", "size": 4096, "sha256": "f" * 64}],
-            "x-example.case_number": "SYNTHETIC-CASE-1"}
-
-
-def write_journals(folder: Path, records: list[dict], tamper: bool) -> None:
-    folder.mkdir()
-    target = records[0]["record_id"]
-    writers = {
-        "ws-analyst01-3f2a": [("analyst01", "tag.add", {"tag": "relevant"}, "all"),
-                              ("analyst01", "comment.add", {"text": "Synthetic working note"}, "restricted")],
-        "ws-analyst02-9c1b": [("analyst02", "review.set", {"state": "reviewed"}, "all"),
-                              ("analyst02", "release.set", {"note": "synthetic release"}, "all"),
-                              ("analyst02", "export.done", export_receipt(target), "all")],
-    }
-    for w, (writer, events) in enumerate(writers.items()):
-        prev, lines = None, []
-        for seq, (author, kind, payload, visibility) in enumerate(events, 1):
-            ev = {"event_id": f"0193f4c0-0000-7000-8000-0000000{w}{seq:04d}", "package_id": PACKAGE_ID,
-                  "writer_id": writer, "seq": seq, "author": author, "ts_utc": f"2026-12-20T18:{w}{seq}:00Z",
-                  "kind": kind, "target": ({"run": RUN_IDS[0]} if kind == "release.set" else
-                                           {"export": payload["receipt_id"]} if kind == "export.done" else {"record": target}),
-                  "payload": payload, "visibility": visibility, "prev_hash": prev}
-            ev["hash"] = sha256_hex(ev)
-            prev = ev["hash"]
-            lines.append(ev)
-        if tamper and w == 0:
-            lines[0]["payload"]["tag"] = "not-relevant"   # changed after hashing
-        (folder / f"{writer}.jsonl").write_text("".join(canon(e) + "\n" for e in lines), encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------------------------------------- defects
@@ -380,9 +277,6 @@ def rename_local_header(path: Path) -> None:
 def run_a(**kw) -> Run:
     return Run(RUN_IDS[0], "export.db", INPUT_A, records=all_types_records(),
                files={sha256(IMG): (IMG, "IMG_0001.png", "image/png"), sha256(JPG): (JPG, "IMG_0002.jpg", "image/jpeg")},
-               derivations=[{"target": {"record": record_id(sha256(INPUT_A), "table=photos;rowid=1", "media")},
-                             "kind": "ocr", "model": "example-ocr", "version": "1.0", "params": {"lang": "en"},
-                             "confidence": 0.9, "result": {"text": "Synthetic text in photo"}}],
                rejected=[{"file": "records.jsonl", "line_number": 13,
                           "line": '{"type":"message","locator":"table=sms;rowid=99"}',
                           "reason": "message: 'raw' is a required property"}], **kw)
@@ -430,73 +324,60 @@ def wrong_record_id(records: list[dict]) -> None:
     records[0]["record_id"] = "0" * 32
 
 
-def swap_lines(con: sqlite3.Connection) -> None:
-    con.execute("UPDATE record SET line = CASE line WHEN 1 THEN 2 WHEN 2 THEN 1 ELSE line END")
-
-
 def vectors() -> list[Vector]:
     ok = (True, set())
     return [
-        Vector("valid-minimal", "One run with one message record; no files, no journal.",
-               [single()], ok, journal=False),
+        Vector("valid-minimal", "One run with one message record; no files.",
+               [single()], ok),
         Vector("valid-full", "Two runs (hash chain), every core record type, stored files deduplicated across runs, "
-               "files.jsonl, a derivation, a rejected line counted in the manifest, two journal writers.",
+               "files.jsonl, a rejected line counted in the manifest.",
                [run_a(), run_b()], ok),
         Vector("broken-prev-hash", "Run 2's prev_hash does not point to run 1's entry_hash (consistently written in "
                "run.json and covered by entry_hash): broken hash chain.",
                [run_a(), run_b(prev_hash_override="0" * 64)], (False, {"manifest.hash_chain.prev_hash"})),
         Vector("broken-entry-hash", "entry_hash of the only run is not the hash of the entry.",
-               [single(entry_hash_override="f" * 64)], (False, {"manifest.hash_chain.entry_hash"}), journal=False),
+               [single(entry_hash_override="f" * 64)], (False, {"manifest.hash_chain.entry_hash"})),
         Vector("broken-run-removed", "The middle of three runs was removed from the manifest and its container "
                "deleted; the chain shows the gap.",
                [run_a(), run_b(), run_c()], (False, {"manifest.hash_chain.prev_hash"}), drop_run=1),
         Vector("broken-container-hash", "One byte of a stored file changed after the run was committed: the "
-               "container SHA-256 no longer matches; full mode also finds the file hash.",
+               "container SHA-256 no longer matches; full mode also finds the damaged file.",
                [run_a(after_seal=flip_byte_in_stored_file)],
-               (False, {"container.sha256"}), full=(False, {"container.sha256", "file.read", "file.sha256"})),
+               (False, {"container.sha256"}), full=(False, {"container.sha256", "file.read"})),
         Vector("broken-local-header", "The local file header of a stored file is not named files/<sha256> "
                "(the central directory is); container hashes are consistent.",
                [run_a(zip_patch=rename_local_header)],
-               (False, {"container.local_header", "index.local_header_name"}),
-               full=(False, {"container.local_header", "index.local_header_name", "file.read"})),
+               (False, {"container.local_header"}),
+               full=(False, {"container.local_header", "file.read"})),
         Vector("broken-message-schema", "A message record with attrs.direction = 'sideways'.",
-               [single()], (False, {"record.schema"}), journal=False, record_patch=bad_direction),
+               [single()], (False, {"record.schema"}), record_patch=bad_direction),
         Vector("broken-record-missing-raw", "A record without the required field 'raw'.",
-               [single()], (False, {"record.schema"}), journal=False, record_patch=drop_raw),
+               [single()], (False, {"record.schema"}), record_patch=drop_raw),
         Vector("broken-manifest-missing-title", "manifest.json without the required field 'title'.",
-               [single()], (False, {"manifest.schema"}), journal=False,
+               [single()], (False, {"manifest.schema"}),
                manifest_patch=lambda m: m.pop("title")),
         Vector("broken-record-id", "A record whose record_id is not derived from source_sha256, locator and type.",
-               [single()], (False, {"record.record_id"}), journal=False, record_patch=wrong_record_id),
-        Vector("broken-index-missing-file", "Stored files are not in the index table 'file'.",
-               [run_a()], (False, {"index.file_missing"}), index_skip_files=True),
-        Vector("broken-index-record-position", "The position index points two records to each other's line; "
-               "quick mode does not read record positions, full mode does.",
-               [run_a()], ok, full=(False, {"index.record_position"}), journal=False, index_patch=swap_lines),
+               [single()], (False, {"record.record_id"}), record_patch=wrong_record_id),
         Vector("valid-multi-device", "One run with two devices (phone and SIM); every record names its device.",
-               [run_multi()], ok, journal=False),
+               [run_multi()], ok),
         Vector("broken-record-device", "A run with two devices: one record names a device that is not listed, "
                "another names none.",
-               [run_multi()], (False, {"record.device"}), journal=False,
+               [run_multi()], (False, {"record.device"}),
                record_patch=lambda recs: (drop_device(recs), unknown_device(recs))),
         Vector("broken-device-parent", "A SIM card whose parent_device_id names no device of the package.",
-               [run_multi(sim=dict(SIM, parent_device_id="dev-99"))], (False, {"manifest.devices"}), journal=False),
+               [run_multi(sim=dict(SIM, parent_device_id="dev-99"))], (False, {"manifest.devices"})),
         Vector("valid-partial-import", "A run that took only the messages of one app; the run entry says so.",
                [single(selection={"types": ["message"], "apps": ["exampleapp"], "artifacts": None,
                                   "app_names": ["exampleapp", "invalid.example.app"], "artifact_prefixes": None,
-                                  "records_left_out": 11, "records_without_app": 2})], ok, journal=False,
+                                  "records_left_out": 11, "records_without_app": 2})], ok,
                warnings={"run.partial"}),
         Vector("valid-incomplete-records", "Items with missing parts (message without time and body, attachments the "
                "source does not deliver, call without party or time, contact without name, place without time): "
                "valid, reported as warning.",
-               [Run(RUN_IDS[0], "export.db", INPUT_A, records=incomplete_records())], ok, journal=False,
+               [Run(RUN_IDS[0], "export.db", INPUT_A, records=incomplete_records())], ok,
                warnings={"record.incomplete"}),
-        Vector("valid-no-index", "Two runs without the optional position index index.sqlite.",
-               [run_a(), run_b()], ok, index=False),
-        Vector("broken-journal-hash", "A journal event was changed after its hash was computed.",
-               [run_a()], (False, {"journal.hash_chain.hash"}), journal_tamper=True),
         Vector("broken-format-version", "format_version 1.0, a major version the validator does not know.",
-               [single()], (False, {"manifest.format_version"}), journal=False,
+               [single()], (False, {"manifest.format_version"}),
                manifest_patch=lambda m: m.__setitem__("format_version", "1.0")),
     ]
 
@@ -539,11 +420,6 @@ def fingerprint(folder: Path) -> dict:
         if p.suffix == ".zip":
             with zipfile.ZipFile(p) as z:
                 fp[rel] = [(i.filename, i.compress_type, i.CRC, i.file_size) for i in z.infolist()]
-        elif p.name == "index.sqlite":
-            con = sqlite3.connect(p)
-            fp[rel] = [line for line in con.iterdump() if not line.startswith('INSERT INTO "run"')]
-            fp[rel + ":runs"] = sorted(r[0] for r in con.execute("SELECT run_id FROM run"))
-            con.close()
         elif p.name == "manifest.json":
             m = json.loads(p.read_text(encoding="utf-8"))
             for e in m.get("runs", []):
