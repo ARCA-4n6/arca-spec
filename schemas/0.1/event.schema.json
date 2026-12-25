@@ -170,6 +170,13 @@
           ],
           "description": "Bundle or package id of the app, if known"
         },
+        "app_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from"
+        },
         "user": {
           "type": [
             "string",

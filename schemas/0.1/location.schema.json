@@ -49,6 +49,7 @@
         "fix_source": {"enum": ["gps", "gnss", "wifi", "cell", "ip", "exif", "manual", "other", "unknown", null], "description": "Source of the fix"},
         "label": {"type": ["string", "null"], "description": "Place name or address as stored"},
         "app": {"type": ["string", "null"], "description": "Bundle or package id of the app that stored the location"},
+        "app_name": {"type": ["string", "null"], "description": "Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from"},
         "deleted": {"type": ["boolean", "null"]},
         "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
         "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}

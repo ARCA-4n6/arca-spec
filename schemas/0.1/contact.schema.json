@@ -47,6 +47,7 @@
         "organization": {"type": ["string", "null"]},
         "notes": {"type": ["string", "null"]},
         "app": {"type": ["string", "null"], "description": "Bundle or package id of the app that stored the contact"},
+        "app_name": {"type": ["string", "null"], "description": "Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from"},
         "account": {"type": ["string", "null"], "description": "Account the contact belongs to, as stored"},
         "deleted": {"type": ["boolean", "null"]},
         "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},

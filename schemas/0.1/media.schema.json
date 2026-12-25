@@ -54,6 +54,7 @@
         "latitude": {"type": ["number", "null"], "minimum": -90, "maximum": 90, "description": "WGS 84, decimal degrees, e.g. from EXIF"},
         "longitude": {"type": ["number", "null"], "minimum": -180, "maximum": 180, "description": "WGS 84, decimal degrees, e.g. from EXIF"},
         "app": {"type": ["string", "null"], "description": "Bundle or package id of the app that stored the media"},
+        "app_name": {"type": ["string", "null"], "description": "Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from"},
         "album": {"type": ["string", "null"]},
         "deleted": {"type": ["boolean", "null"]},
         "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},

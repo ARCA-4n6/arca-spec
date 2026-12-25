@@ -71,6 +71,13 @@ def test_time_in_unknown_zone_has_no_utc(extra, ok):
     assert (S.errors("media.schema.json", record) == []) is ok
 
 
+@pytest.mark.parametrize("rtype", ["message", "call", "contact", "location", "media", "event", "app_usage"])
+def test_app_id_and_display_name(rtype):
+    """Spec 5.2: these types name their app by id and by display name, each independent of the other."""
+    attrs = S.docs[f"{rtype}.schema.json"]["properties"]["attrs"]["properties"]
+    assert attrs["app_name"]["type"] == ["string", "null"] and "app" in attrs
+
+
 def test_plugin_output_types_match_record_types():
     enum = S.docs["plugin.schema.json"]["properties"]["output"]["properties"]["types"]["items"]["enum"]
     assert set(enum) == set(S.record_types)

@@ -169,6 +169,8 @@ Every record MUST have a type, provenance and `raw`. Further required fields are
 | `unreadable` | The content is in the input but cannot be read |
 | `unknown` | The input does not say |
 
+**App of a record.** `attrs.app` holds the bundle or package id, `attrs.app_name` the display name as the source or the tool names it. A producer fills what the source states and MUST NOT derive one from the other. If a tool names a log or database as the source of an entry (e.g. knowledgeC), that is not the app. Both fields make it possible to select the data of one app without knowing the tool it came from (section 8.6).
+
 Type-specific fields live in `attrs`, defined by one JSON Schema per type. Producers MAY add fields under a namespace `x-<producer>.<field>`; readers keep and index them without interpreting them. Every mapping of a tool field to a core field MUST be documented by the producer, because fields such as “deleted”, “read” or “direction” are not defined identically across tools.
 
 The field reference [`fields.md`](fields.md) lists every field of every schema, which fields are required, which values are allowed, and the version of each schema. It is generated from the JSON Schemas in `schemas/0.1/`.
@@ -195,6 +197,7 @@ One message in any messaging service or e-mail. One record per message, not per 
 | `attrs.direction` | `incoming`, `outgoing`, `unknown` | From the device owner’s point of view |
 | `attrs.service` | lowercase name, e.g. `sms`, `mms`, `rcs`, `imessage`, `whatsapp`, `signal`, `telegram`, `email` | Transport or service |
 | `attrs.app` | bundle or package id | App that stored the message |
+| `attrs.app_name` | display name, e.g. `WhatsApp` | The same app as the source or the tool names it |
 | `attrs.kind` | `text`, `media`, `location`, `contact`, `call_event`, `system`, `other` | Nature of the message |
 | `attrs.thread` | `{id, label, is_group}` | Conversation the message belongs to; `id` is unique within the source |
 | `attrs.source_message_id` | string | The app’s own message id (e.g. GUID) |

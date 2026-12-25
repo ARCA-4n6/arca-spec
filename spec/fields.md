@@ -38,6 +38,7 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `attrs.direction` | yes |  | `incoming`, `outgoing`, `unknown` |  |
 | `attrs.service` | no | yes | string | Lowercase service name, e.g. sms, mms, rcs, imessage, whatsapp, signal, telegram, email |
 | `attrs.app` | no | yes | string | Bundle or package id of the app, if known |
+| `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
 | `attrs.kind` | no | yes | `text`, `media`, `location`, `contact`, `call_event`, `system`, `other` |  |
 | `attrs.thread` | no | yes | object |  |
 | `attrs.thread.id` | no | yes | string |  |
@@ -87,6 +88,7 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | `attrs.duration_s` | no | yes | number, ≥ 0 | Duration in seconds as stated by the source |
 | `attrs.service` | no | yes | string | Lowercase service name, e.g. phone, facetime, whatsapp, signal |
 | `attrs.app` | no | yes | string | Bundle or package id of the app, if known |
+| `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
 | `attrs.status` | no | yes | `answered`, `missed`, `rejected`, `blocked`, `cancelled`, `failed`, `unknown` |  |
 | `attrs.media` | no | yes | `audio`, `video`, `unknown` |  |
 | `attrs.is_group` | no | yes | boolean |  |
@@ -131,6 +133,7 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `attrs.organization` | no | yes | string |  |
 | `attrs.notes` | no | yes | string |  |
 | `attrs.app` | no | yes | string | Bundle or package id of the app that stored the contact |
+| `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
 | `attrs.account` | no | yes | string | Account the contact belongs to, as stored |
 | `attrs.deleted` | no | yes | boolean |  |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
@@ -176,6 +179,7 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | `attrs.fix_source` | no | yes | `gps`, `gnss`, `wifi`, `cell`, `ip`, `exif`, `manual`, `other`, `unknown` | Source of the fix |
 | `attrs.label` | no | yes | string | Place name or address as stored |
 | `attrs.app` | no | yes | string | Bundle or package id of the app that stored the location |
+| `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
 | `attrs.deleted` | no | yes | boolean |  |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
@@ -220,6 +224,7 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `attrs.latitude` | no | yes | number, -90 to 90 | WGS 84, decimal degrees, e.g. from EXIF |
 | `attrs.longitude` | no | yes | number, -180 to 180 | WGS 84, decimal degrees, e.g. from EXIF |
 | `attrs.app` | no | yes | string | Bundle or package id of the app that stored the media |
+| `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
 | `attrs.album` | no | yes | string |  |
 | `attrs.deleted` | no | yes | boolean |  |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
@@ -419,6 +424,7 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `attrs.url` | no | yes | string |  |
 | `attrs.title` | no | yes | string |  |
 | `attrs.app` | no | yes | string | Bundle or package id of the app, if known |
+| `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
 | `attrs.user` | no | yes | string | User or account name as stored |
 | `attrs.outcome` | no | yes | string | Result as stored, e.g. success, failure |
 | `attrs.count` | no | yes | integer, ≥ 0 | Repetition count as stated by the source |
