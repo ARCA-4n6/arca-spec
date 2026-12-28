@@ -138,25 +138,6 @@
         }
       }
     },
-    "missing_files": {
-      "items": {
-        "properties": {
-          "role": {
-            "anyOf": [
-              {
-                "enum": [
-                  "icon",
-                  "screenshot"
-                ]
-              },
-              {
-                "$ref": "common.schema.json#/$defs/x_role"
-              }
-            ]
-          }
-        }
-      }
-    },
     "attrs": {
       "type": "object",
       "required": [

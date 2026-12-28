@@ -24,17 +24,11 @@
       }
     },
     "files": {
+      "description": "Exactly one file has the role self; its content is in the package",
       "minItems": 1,
-      "contains": {"properties": {"role": {"const": "self"}}, "required": ["role"]},
+      "contains": {"properties": {"role": {"const": "self"}, "missing": {"not": {}}}, "required": ["role"]},
       "minContains": 1,
       "maxContains": 1,
-      "items": {
-        "properties": {
-          "role": {"anyOf": [{"enum": ["self", "thumbnail", "preview", "sidecar"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
-        }
-      }
-    },
-    "missing_files": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["self", "thumbnail", "preview", "sidecar"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}

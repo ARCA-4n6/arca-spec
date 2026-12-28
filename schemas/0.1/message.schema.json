@@ -77,21 +77,6 @@
         }
       }
     },
-    "missing_files": {
-      "items": {
-        "properties": {
-          "role": {
-            "enum": [
-              "attachment",
-              "thumbnail",
-              "voice_note",
-              "sticker",
-              "avatar"
-            ]
-          }
-        }
-      }
-    },
     "attrs": {
       "type": "object",
       "required": [

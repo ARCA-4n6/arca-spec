@@ -3,12 +3,14 @@
 import copy
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
 
 from arca_validate.schemas import SchemaSet
+from arca_validate.validator import record_id
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS = ROOT / "schemas" / "0.1"
@@ -61,7 +63,7 @@ def test_selection_with_one_restriction_is_valid(selection):
     ({"utc": "2026-02-01T09:00:00Z"}, True),
 ], ids=["unknown, utc null", "unknown, utc absent", "unknown with utc", "zone with utc", "null with utc", "utc only"])
 def test_time_in_unknown_zone_has_no_utc(extra, ok):
-    """Spec 6.3: a local time whose zone is unknown must not carry a UTC value."""
+    """Spec 4.4: a local time whose zone is unknown must not carry a UTC value."""
     time = {"role": "captured", "raw": "2026-02-01T10:00:00", "encoding": "iso8601", **extra}
     record = {"type": "media", "locator": "file=1", "times": [time], "parties": [], "text": None,
               "files": [{"sha256": SHA, "role": "self"}], "attrs": {"media_kind": "image"}, "raw": {"id": 1}}
@@ -70,7 +72,7 @@ def test_time_in_unknown_zone_has_no_utc(extra, ok):
 
 @pytest.mark.parametrize("rtype", ["message", "call", "contact", "location", "media", "event", "app_usage"])
 def test_app_id_and_display_name(rtype):
-    """Spec 5.2: these types name their app by id and by display name, each independent of the other."""
+    """Spec 4.2: these types name their app by id and by display name, each independent of the other."""
     attrs = S.docs[f"{rtype}.schema.json"]["properties"]["attrs"]["properties"]
     assert attrs["app_name"]["type"] == ["string", "null"] and "app" in attrs
 
@@ -106,9 +108,25 @@ SPEC_RECEIPT = {"format": "arca-export-receipt", "format_version": "0.1", "recei
     ("manifest.schema.json", SPEC_MANIFEST),
     ("run.schema.json", {k: v for k, v in SPEC_RUN.items() if k not in ("containers", "entry_hash")}),
     ("export-receipt.schema.json", SPEC_RECEIPT),
-], ids=["record 5.4", "manifest 3", "run.json", "receipt 7"])
+], ids=["record", "manifest 3.2", "run.json", "receipt 9.4"])
 def test_spec_examples_are_valid(schema, instance):
     assert S.errors(schema, instance) == []
+
+
+def test_record_example_in_the_specification_is_valid():
+    """The complete record of section 2, read from the text itself, with its computed record_id."""
+    text = (ROOT / "spec" / "arca-0.1.md").read_text(encoding="utf-8")
+    record = next(r for r in map(json.loads, re.findall(r"```json\n(\{\n.*?\n\})\n```", text, re.S)) if "record_id" in r)
+    assert S.errors("message.schema.json", record) == [] and S.host_field_errors(record) == []
+    prov = record["provenance"]
+    assert record["record_id"] == record_id(prov["source_sha256"], record["locator"], record["type"])
+
+
+def test_media_needs_the_content_of_its_file():
+    media = {"type": "media", "locator": "file=1", "times": [], "parties": [], "attrs": {}, "raw": {},
+             "files": [{"role": "self", "sha256": SHA}]}
+    assert S.errors("media.schema.json", media) == []
+    assert S.errors("media.schema.json", changed(media, ["files"], [{"role": "self", "missing": "unknown"}])) != []
 
 
 def changed(base, path, value=None, delete=False):
@@ -125,10 +143,10 @@ def changed(base, path, value=None, delete=False):
 
 @pytest.mark.parametrize("schema, instance", [
     ("message.schema.json", changed(SPEC_RECORD, ["attrs", "direction"], "sideways")),
-    ("message.schema.json", changed(SPEC_RECORD, ["missing_files"], [{"role": "attachment"}])),
-    ("message.schema.json", changed(SPEC_RECORD, ["missing_files"], [{"role": "attachment", "reason": "lost"}])),
-    ("message.schema.json", changed(SPEC_RECORD, ["missing_files"], [{"role": "voicemail", "reason": "unknown"}])),
-    ("message.schema.json", changed(SPEC_RECORD, ["missing_files"], [{"role": "x-acme.blob", "reason": "unknown"}])),
+    ("message.schema.json", changed(SPEC_RECORD, ["files"], [{"role": "attachment"}])),
+    ("message.schema.json", changed(SPEC_RECORD, ["files"], [{"role": "attachment", "missing": "lost"}])),
+    ("message.schema.json", changed(SPEC_RECORD, ["files"], [{"role": "voicemail", "missing": "unknown"}])),
+    ("message.schema.json", changed(SPEC_RECORD, ["files"], [{"role": "x-acme.blob", "missing": "unknown"}])),
     ("message.schema.json", changed(SPEC_RECORD, ["raw"], delete=True)),
     ("message.schema.json", changed(SPEC_RECORD, ["attrs", "unknown"], 1)),
     ("manifest.schema.json", changed(SPEC_MANIFEST, ["title"], delete=True)),
@@ -146,8 +164,8 @@ def changed(base, path, value=None, delete=False):
                                      {"apps": ["exampleapp"], "artifact_prefixes": [], "records_left_out": 0})),
     ("export-receipt.schema.json", changed(SPEC_RECEIPT, ["outputs", 0, "sha256"], delete=True)),
     ("export-receipt.schema.json", changed(SPEC_RECEIPT, ["case_number"], "1/2026")),
-], ids=["bad direction", "missing file without reason", "missing file with bad reason",
-        "missing file with role of another type", "missing file with x- role where files[] has none", "no raw", "unnamespaced attr", "no title", "major 1",
+], ids=["bad direction", "file without content or reason", "missing file with bad reason",
+        "missing file with role of another type", "missing file with unknown role", "no raw", "unnamespaced attr", "no title", "major 1",
         "no entry_hash", "selection without count", "selection type typo", "selection all null",
         "selection restricts nothing", "selection empty app_names", "selection empty artifact_prefixes",
         "receipt output without hash", "receipt field without x- prefix"])
@@ -170,8 +188,8 @@ def test_file_entry_can_state_its_own_path(entry, ok):
 
 @pytest.mark.parametrize("role, ok", [("voicemail", True), ("x-acme.blob", True), ("attachment", False)])
 def test_missing_file_role_follows_files_role_of_type(role, ok):
-    call = {"type": "call", "locator": "table=calls;rowid=1", "times": [], "parties": [], "files": [],
-            "missing_files": [{"role": role, "reason": "not_in_source"}], "attrs": {}, "raw": {}}
+    call = {"type": "call", "locator": "table=calls;rowid=1", "times": [], "parties": [],
+            "files": [{"role": role, "missing": "not_in_source"}], "attrs": {}, "raw": {}}
     assert (S.errors("call.schema.json", call) == []) == ok
 
 
@@ -187,7 +205,7 @@ def test_missing_file_role_follows_files_role_of_type(role, ok):
     ({"path": "data/chat.db", "column": "body"}, False),
 ])
 def test_source_in_the_evidence(entry, ok):
-    """Spec 6.5: every field is optional, an entry has at least one. The same for every record type."""
+    """Spec 5.2: every field is optional, an entry has at least one. The same for every record type."""
     for rtype in ("other", "call"):
         record = {"type": rtype, "locator": "hit=1", "times": [], "parties": [], "files": [], "sources": [entry],
                   "attrs": {}, "raw": {}}

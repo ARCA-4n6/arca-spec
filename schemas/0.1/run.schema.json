@@ -3,7 +3,7 @@
   "$id": "https://arca.example/0.1/run.schema.json",
   "title": "ARCA 0.1 run.json (container entry)",
   "version": "0.1.0",
-  "description": "The run's manifest entry as stored in run.json inside each container segment (spec section 4): the entry without container hashes. Because entry_hash covers the containers, run.json carries neither 'containers' nor 'entry_hash'. $defs/core holds the fields shared with the manifest run entry.",
+  "description": "The run's manifest entry as stored in run.json inside each container segment (spec section 3.3): the entry without container hashes. Because entry_hash covers the containers, run.json carries neither 'containers' nor 'entry_hash'. $defs/core holds the fields shared with the manifest run entry.",
   "$defs": {
     "core": {
       "type": "object",
@@ -45,7 +45,7 @@
         },
         "selection": {
           "anyOf": [{"$ref": "common.schema.json#/$defs/selection"}, {"type": "null"}],
-          "description": "Set if the run took only a part of its input (spec section 3); absent or null = everything the plugin supports"
+          "description": "Set if the run took only a part of its input (spec section 9.2); absent or null = everything the plugin supports"
         },
         "counts": {
           "type": "object",

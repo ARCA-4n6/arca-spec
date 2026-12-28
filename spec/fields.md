@@ -25,16 +25,7 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -61,7 +52,7 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `call`
 
@@ -80,16 +71,7 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `recording`, `voicemail`, `avatar`, `x-…` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `recording`, `voicemail`, `avatar`, `x-…` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -110,7 +92,7 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `contact`
 
@@ -129,16 +111,7 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `avatar`, `attachment`, `x-…` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `avatar`, `attachment`, `x-…` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -159,7 +132,7 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `location`
 
@@ -178,16 +151,7 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `source`, `thumbnail`, `x-…` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `source`, `thumbnail`, `x-…` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -209,7 +173,7 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `media`
 
@@ -226,18 +190,9 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `parties` | yes |  | array of [Party](#party) |  |
 | `parties[].role` | yes |  | `owner`, `author`, `depicted`, `x-…` |  |
 | `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference), at least 1 |  |
+| `files` | yes |  | array of [File reference](#file-reference), at least 1 | Exactly one file has the role self; its content is in the package |
 | `files[].role` | yes |  | `self`, `thumbnail`, `preview`, `sidecar`, `x-…` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `self`, `thumbnail`, `preview`, `sidecar`, `x-…` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -261,7 +216,7 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `web_visit`
 
@@ -280,16 +235,7 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -318,7 +264,7 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `app_usage`
 
@@ -337,16 +283,7 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `icon`, `screenshot`, `x-…` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `icon`, `screenshot`, `x-…` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -371,7 +308,7 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 Additional rules:
 
@@ -395,16 +332,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `source`, `x-…` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `source`, `x-…` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -436,7 +364,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `event`
 
@@ -455,16 +383,7 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -489,7 +408,7 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `finding`
 
@@ -508,16 +427,7 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 | `text` | yes | yes | string, non-empty | Short text describing the finding |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
 | `files[].role` | yes |  | `evidence`, `report`, `x-…` | evidence = file the finding refers to |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | `evidence`, `report`, `x-…` | evidence = file the finding refers to |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -533,7 +443,7 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `other`
 
@@ -549,16 +459,7 @@ Version **0.1.0** · Schema: `schemas/0.1/other.schema.json`
 | `parties` | yes |  | array of [Party](#party) |  |
 | `text` | no | yes | string |  |
 | `files` | yes |  | array of [File reference](#file-reference) |  |
-| `missing_files` | no |  | array of object | Files the source names for this record but does not deliver (spec section 5.2) |
-| `missing_files[].role` | yes |  | string | Same roles as files[].role of the record type |
-| `missing_files[].reason` | yes |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
-| `missing_files[].name` | no | yes | string | File name as stored |
-| `missing_files[].original_path` | no | yes | string | Path on the device as stored |
-| `missing_files[].url` | no | yes | string | URL as stored; never fetched |
-| `missing_files[].mime` | no | yes | string | MIME type as stated by the source |
-| `missing_files[].size` | no | yes | integer, ≥ 0 | Size in bytes as stated by the source |
-| `missing_files[].sha256` | no | yes | SHA-256 (64 hex) | Hash as stated by the source; the content is not in the package |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 6.5) |
+| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -566,7 +467,7 @@ Version **0.1.0** · Schema: `schemas/0.1/other.schema.json`
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
 | `attrs` | yes |  | object |  |
 | `raw` | yes |  | object |  |
-| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none. |
+| `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ## Shared objects
 
@@ -580,7 +481,7 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 | `raw` | yes |  | number or string |  |
 | `encoding` | yes |  | string |  |
 | `utc` | no | yes | string |  |
-| `tz_assumed` | no | yes | string | Zone applied to a local-time value; unknown = local time whose zone is not known, utc is then null or absent (spec section 6.3) |
+| `tz_assumed` | no | yes | string | Zone applied to a local-time value; unknown = local time whose zone is not known, utc is then null or absent (spec section 4.4) |
 | `precision` | no | yes | `s`, `ms`, `us`, `ns`, `min`, `day` |  |
 | `source_note` | no | yes | string |  |
 
@@ -603,17 +504,28 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 ### File reference
 
+One file that belongs to a record (spec section 4.3). Either its content is in the package under files/<sha256>, or missing says why it is not.
+
 Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `sha256` | yes |  | SHA-256 (64 hex) |  |
 | `role` | yes |  | string |  |
-| `original_path` | no | yes | string | Path of this file on the source, only as stated by the tool; never a source of the record (spec section 6.5) |
+| `sha256` | no | yes | SHA-256 (64 hex) | Names the content in files/<sha256>. For a missing file: hash as stated by the source, if any |
+| `missing` | no |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | Only if the content is not in the package. not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
+| `original_path` | no | yes | string | Path of this file on the source, only as stated by the tool; never a source of the record |
+| `name` | no | yes | string | Missing file: name as stored. For a file in the package the name is in files.jsonl |
+| `url` | no | yes | string | Missing file: URL as stored; never fetched |
+| `mime` | no | yes | string | Missing file: MIME type as stated by the source |
+| `size` | no | yes | integer, ≥ 0 | Missing file: size in bytes as stated by the source |
+
+Additional rules:
+
+- At least one of: `sha256` present; **or** `missing` present.
 
 ### Provenance
 
-Spec section 6.1. Added by the host when a run is committed; plugins do not deliver it.
+Spec section 5.1. Added by the host when a run is committed; plugins do not deliver it.
 
 Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
@@ -639,7 +551,7 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 ### Host fields
 
-Fields the host adds to a record before it is stored in a container (spec sections 6.1, 6.2). Validate stored records against the record type schema and this definition.
+Fields the host adds to a record before it is stored in a container (spec section 5.1). Validate stored records against the record type schema and this definition.
 
 Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
@@ -653,7 +565,7 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 ### manifest.json
 
-Package identity, runs and the hashes needed to verify them (spec section 3). Runs form a hash chain: entry_hash = SHA-256 over the run entry without entry_hash, serialized as canonical JSON (RFC 8785) [Proposal]; prev_hash = entry_hash of the previous run, null for the first.
+Package identity, runs and the hashes needed to verify them (spec sections 3.2 and 9.1). Runs form a hash chain: entry_hash = SHA-256 over the run entry without entry_hash, serialized as canonical JSON (RFC 8785) [Proposal]; prev_hash = entry_hash of the previous run, null for the first.
 
 Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 
@@ -687,7 +599,7 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `runs[].inputs[].sha256` | yes |  | SHA-256 (64 hex) |  |
 | `runs[].inputs[].md5` | no | yes | MD5 (32 hex) | Only when supplied, for comparison with tool reports |
 | `runs[].inputs[].sha1` | no | yes | SHA-1 (40 hex) | Only when supplied, for comparison with tool reports |
-| `runs[].selection` | no | yes | object | Set if the run took only a part of its input (spec section 3); absent or null = everything the plugin supports |
+| `runs[].selection` | no | yes | object | Set if the run took only a part of its input (spec section 9.2); absent or null = everything the plugin supports |
 | `runs[].counts` | yes |  | object |  |
 | `runs[].counts.records` | yes |  | integer, ≥ 0 |  |
 | `runs[].counts.files` | yes |  | integer, ≥ 0 |  |
@@ -704,7 +616,7 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 
 ### run.json (container entry)
 
-The run's manifest entry as stored in run.json inside each container segment (spec section 4): the entry without container hashes. Because entry_hash covers the containers, run.json carries neither 'containers' nor 'entry_hash'. $defs/core holds the fields shared with the manifest run entry.
+The run's manifest entry as stored in run.json inside each container segment (spec section 3.3): the entry without container hashes. Because entry_hash covers the containers, run.json carries neither 'containers' nor 'entry_hash'. $defs/core holds the fields shared with the manifest run entry.
 
 Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 
@@ -731,7 +643,7 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | `inputs[].sha256` | yes |  | SHA-256 (64 hex) |  |
 | `inputs[].md5` | no | yes | MD5 (32 hex) | Only when supplied, for comparison with tool reports |
 | `inputs[].sha1` | no | yes | SHA-1 (40 hex) | Only when supplied, for comparison with tool reports |
-| `selection` | no | yes | object | Set if the run took only a part of its input (spec section 3); absent or null = everything the plugin supports |
+| `selection` | no | yes | object | Set if the run took only a part of its input (spec section 9.2); absent or null = everything the plugin supports |
 | `counts` | yes |  | object |  |
 | `counts.records` | yes |  | integer, ≥ 0 |  |
 | `counts.files` | yes |  | integer, ≥ 0 |  |
@@ -740,13 +652,13 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 
 ### files.jsonl line
 
-One name of one file, as delivered in files.jsonl (spec section 4). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object.
+One name of one file, as delivered in files.jsonl (spec section 3.3). The content is stored under files/<sha256>; one content can have many names, so the same sha256 MAY appear on several lines. File system times use the timestamp object.
 
 Version **0.1.0** · Schema: `schemas/0.1/files-line.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `device_id` | no |  | string, non-empty | Device the file name belongs to, one of the run's devices; same rules as for records (spec section 3) |
+| `device_id` | no |  | string, non-empty | Device the file name belongs to, one of the run's devices; same rules as for records (spec section 3.2) |
 | `sha256` | yes |  | SHA-256 (64 hex) |  |
 | `size` | yes |  | integer, ≥ 0 |  |
 | `name` | yes |  | string, non-empty | File name as found |
@@ -764,7 +676,7 @@ Version **0.1.0** · Schema: `schemas/0.1/files-line.schema.json`
 
 ### log line
 
-One line of log.jsonl (spec section 4).
+One line of log.jsonl (spec section 3.3).
 
 Version **0.1.0** · Schema: `schemas/0.1/log-line.schema.json`
 
@@ -777,7 +689,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log-line.schema.json`
 
 ### rejected.jsonl line
 
-A plugin output line the host rejected during validation, with the reason (spec section 4).
+A plugin output line the host rejected during validation, with the reason (spec section 3.3).
 
 Version **0.1.0** · Schema: `schemas/0.1/rejected-line.schema.json`
 
@@ -790,7 +702,7 @@ Version **0.1.0** · Schema: `schemas/0.1/rejected-line.schema.json`
 
 ## Timestamp encodings
 
-Registered values for timestamp.encoding (spec section 6.3) [Proposal]. A timestamp with an encoding not listed here keeps raw and leaves utc empty. All examples describe 2023-01-01T17:40:00Z.
+Registered values for timestamp.encoding (spec section 4.4) [Proposal]. A timestamp with an encoding not listed here keeps raw and leaves utc empty. All examples describe 2023-01-01T17:40:00Z.
 
 Version **0.1.0** · Registry: `schemas/0.1/timestamp-encodings.json`
 

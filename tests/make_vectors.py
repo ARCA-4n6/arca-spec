@@ -119,9 +119,10 @@ def incomplete_records() -> list[dict]:
     """Items as real sources hold them: something is missing, the type stays."""
     empty = message(1, None)
     empty["times"], empty["attrs"]["thread"] = [], None
-    missing = dict(message(2, None), missing_files=[
-        {"role": "attachment", "reason": "not_in_source", "name": "synthetic.jpg", "mime": "image/jpeg", "size": 1234},
-        {"role": "attachment", "reason": "remote_only", "url": "https://example.invalid/synthetic.mp4"}])
+    missing = message(2, None, files=[
+        {"role": "attachment", "missing": "not_in_source", "name": "synthetic.jpg", "mime": "image/jpeg", "size": 1234,
+         "sha256": sha256(b"synthetic photo that was not delivered")},
+        {"role": "attachment", "missing": "remote_only", "url": "https://example.invalid/synthetic.mp4"}])
     return [
         empty, missing,
         rec("call", "table=calls;rowid=1", [ts("start", 1700000300)], attrs={"direction": "incoming"}),

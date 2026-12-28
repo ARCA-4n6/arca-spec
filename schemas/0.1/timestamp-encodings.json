@@ -2,7 +2,7 @@
   "$schema": "timestamp-encodings.schema.json",
   "format_version": "0.1",
   "status": "proposal",
-  "description": "Registered values for timestamp.encoding (spec section 6.3) [Proposal]. A timestamp with an encoding not listed here keeps raw and leaves utc empty. All examples describe 2023-01-01T17:40:00Z.",
+  "description": "Registered values for timestamp.encoding (spec section 4.4) [Proposal]. A timestamp with an encoding not listed here keeps raw and leaves utc empty. All examples describe 2023-01-01T17:40:00Z.",
   "encodings": [
     {
       "name": "unix_seconds",

@@ -13,7 +13,7 @@
         "raw": {"type": ["string", "number"]},
         "encoding": {"type": "string"},
         "utc": {"type": ["string", "null"], "format": "date-time"},
-        "tz_assumed": {"type": ["string", "null"], "description": "Zone applied to a local-time value; unknown = local time whose zone is not known, utc is then null or absent (spec section 6.3)"},
+        "tz_assumed": {"type": ["string", "null"], "description": "Zone applied to a local-time value; unknown = local time whose zone is not known, utc is then null or absent (spec section 4.4)"},
         "precision": {"enum": ["s", "ms", "us", "ns", "min", "day", null]},
         "source_note": {"type": ["string", "null"]}
       },
@@ -35,21 +35,31 @@
       "additionalProperties": false
     },
     "file_ref": {
+      "description": "One file that belongs to a record (spec section 4.3). Either its content is in the package under files/<sha256>, or missing says why it is not.",
       "type": "object",
-      "required": ["sha256", "role"],
+      "required": ["role"],
+      "anyOf": [
+        {"required": ["sha256"], "properties": {"sha256": {"type": "string"}}},
+        {"required": ["missing"]}
+      ],
       "properties": {
-        "sha256": {"$ref": "#/$defs/sha256"},
         "role": {"type": "string"},
-        "original_path": {"type": ["string", "null"], "description": "Path of this file on the source, only as stated by the tool; never a source of the record (spec section 6.5)"}
+        "sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}], "description": "Names the content in files/<sha256>. For a missing file: hash as stated by the source, if any"},
+        "missing": {"enum": ["not_in_source", "remote_only", "unreadable", "unknown"], "description": "Only if the content is not in the package. not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say"},
+        "original_path": {"type": ["string", "null"], "description": "Path of this file on the source, only as stated by the tool; never a source of the record"},
+        "name": {"type": ["string", "null"], "description": "Missing file: name as stored. For a file in the package the name is in files.jsonl"},
+        "url": {"type": ["string", "null"], "description": "Missing file: URL as stored; never fetched"},
+        "mime": {"type": ["string", "null"], "description": "Missing file: MIME type as stated by the source"},
+        "size": {"type": ["integer", "null"], "minimum": 0, "description": "Missing file: size in bytes as stated by the source"}
       },
       "additionalProperties": false
     },
     "record_type": {
-      "description": "Name of a core record type; one schema <name>.schema.json per name (spec section 5.2)",
+      "description": "Name of a core record type; one schema <name>.schema.json per name (spec section 4.2)",
       "enum": ["message", "call", "contact", "location", "media", "web_visit", "app_usage", "log_entry", "event", "finding", "other"]
     },
     "selection": {
-      "description": "What was selected when only a part of the data was imported or exported (spec sections 3 and 7). types AND (apps OR artifacts); null or absent = not restricted. At least one of types, apps, artifacts is set.",
+      "description": "What was selected when only a part of the data was imported or exported (spec sections 9.2 and 9.4). types AND (apps OR artifacts); null or absent = not restricted. At least one of types, apps, artifacts is set.",
       "type": "object",
       "required": ["records_left_out"],
       "anyOf": [
@@ -69,24 +79,8 @@
       "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
       "additionalProperties": false
     },
-    "missing_file": {
-      "description": "A file the source names but whose content is not in the input, e.g. an attachment that was not extracted.",
-      "type": "object",
-      "required": ["role", "reason"],
-      "properties": {
-        "role": {"type": "string", "description": "Same roles as files[].role of the record type"},
-        "reason": {"enum": ["not_in_source", "remote_only", "unreadable", "unknown"], "description": "not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say"},
-        "name": {"type": ["string", "null"], "description": "File name as stored"},
-        "original_path": {"type": ["string", "null"], "description": "Path on the device as stored"},
-        "url": {"type": ["string", "null"], "description": "URL as stored; never fetched"},
-        "mime": {"type": ["string", "null"], "description": "MIME type as stated by the source"},
-        "size": {"type": ["integer", "null"], "minimum": 0, "description": "Size in bytes as stated by the source"},
-        "sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}], "description": "Hash as stated by the source; the content is not in the package"}
-      },
-      "additionalProperties": false
-    },
     "evidence_source": {
-      "description": "One place in the evidence (e.g. a file of the extraction) the tool names as source of a record (spec section 6.5). At least one field.",
+      "description": "One place in the evidence (e.g. a file of the extraction) the tool names as source of a record (spec section 5.2). At least one field.",
       "type": "object",
       "minProperties": 1,
       "properties": {
@@ -108,21 +102,20 @@
         "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}},
         "text": {"type": ["string", "null"]},
         "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}},
-        "missing_files": {"type": "array", "items": {"$ref": "#/$defs/missing_file"}, "description": "Files the source names for this record but does not deliver (spec section 5.2)"},
-        "sources": {"type": "array", "items": {"$ref": "#/$defs/evidence_source"}, "description": "Where in the evidence the record was read from, only as stated by the tool (spec section 6.5)"},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/evidence_source"}, "description": "Where in the evidence the record was read from, only as stated by the tool (spec section 5.2)"},
         "attrs": {"type": "object"},
         "raw": {"type": "object"},
         "device_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Device of the record, one of the run's devices (spec section 3). Optional if the run has exactly one device, required if it has several, absent if it has none."
+          "description": "Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none."
         }
       }
     },
     "md5": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
     "sha1": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "uuid": {
-      "description": "Lowercase UUID in canonical form. Spec section 3: UUIDv7 [Proposal]; any version is accepted here.",
+      "description": "Lowercase UUID in canonical form. Spec section 3.2: UUIDv7 [Proposal]; any version is accepted here.",
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
@@ -133,7 +126,7 @@
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
     },
     "record_id": {
-      "description": "Spec section 6.2: first 32 hex characters of SHA-256 over source_sha256 \\x00 locator \\x00 type [Proposal].",
+      "description": "Spec section 5.1: first 32 hex characters of SHA-256 over source_sha256 \\x00 locator \\x00 type [Proposal].",
       "type": "string",
       "pattern": "^[0-9a-f]{32}$"
     },
@@ -158,7 +151,7 @@
     },
     "device": {
       "type": "object",
-      "description": "Device or data source (spec section 3): one entry of a run's devices.",
+      "description": "Device or data source (spec section 3.2): one entry of a run's devices.",
       "required": ["device_id"],
       "properties": {
         "device_id": {"type": "string", "minLength": 1},
@@ -181,7 +174,7 @@
       "additionalProperties": false
     },
     "provenance": {
-      "description": "Spec section 6.1. Added by the host when a run is committed; plugins do not deliver it.",
+      "description": "Spec section 5.1. Added by the host when a run is committed; plugins do not deliver it.",
       "type": "object",
       "required": ["source_sha256", "locator", "tool", "tool_version", "plugin", "plugin_version", "run_id"],
       "properties": {
@@ -197,7 +190,7 @@
       "additionalProperties": false
     },
     "host_fields": {
-      "description": "Fields the host adds to a record before it is stored in a container (spec sections 6.1, 6.2). Validate stored records against the record type schema and this definition.",
+      "description": "Fields the host adds to a record before it is stored in a container (spec section 5.1). Validate stored records against the record type schema and this definition.",
       "type": "object",
       "required": ["record_id", "run_id", "provenance"],
       "properties": {

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Reading the local file header of a ZIP entry (spec section 4, rule 5)."""
+"""Reading the local file header of a ZIP entry (spec section 3.3)."""
 from __future__ import annotations
 
 import struct

@@ -11,7 +11,7 @@ arca-validate <package> [--full] [--json] [--schemas DIR]               # after 
 
 | Option | Meaning |
 | --- | --- |
-| `--full` | Also read every stored file and check its SHA-256 (spec section 4, rule 7). Without it, file content is not read. |
+| `--full` | Also read every stored file and check its SHA-256 (spec section 9.1). Without it, file content is not read. |
 | `--json` | Print the report as JSON instead of text. |
 | `--schemas DIR` | Folder with one subfolder per format version. Default: `schemas/` of this repository. Required when the package is installed without the repository. |
 

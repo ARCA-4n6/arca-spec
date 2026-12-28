@@ -42,7 +42,7 @@ def record_id(source_sha256: str, locator: str, rtype: str) -> str:
 
 
 def missing_parts(rec: dict) -> list[str]:
-    """What a complete record of its type has and this one lacks (spec 5.2). Not an error: sources are incomplete."""
+    """What a complete record of its type has and this one lacks (spec 4.2). Not an error: sources are incomplete."""
     attrs = rec.get("attrs") if isinstance(rec.get("attrs"), dict) else {}
     rtype, times, parties = rec.get("type"), rec.get("times"), rec.get("parties")
     out = []
@@ -50,9 +50,9 @@ def missing_parts(rec: dict) -> list[str]:
         thread = attrs.get("thread")
         if not times and not (isinstance(thread, dict) and thread.get("id")):
             out.append("neither time nor thread id")
-        if not (rec.get("text") or rec.get("files") or rec.get("missing_files")
+        if not (rec.get("text") or rec.get("files")
                 or attrs.get("kind") in ("system", "call_event", "location", "contact")):
-            out.append("no text, file, missing file or kind that explains the empty body")
+            out.append("no text, file or kind that explains the empty body")
     elif rtype == "call":
         if not times:
             out.append("no time")
@@ -408,7 +408,7 @@ class Validator:
             if src not in run.input_hashes:
                 self.referenced.setdefault(src, where + " provenance.source_sha256")
         for i, f in enumerate(rec.get("files") or []):
-            if isinstance(f, dict) and isinstance(f.get("sha256"), str):
+            if isinstance(f, dict) and isinstance(f.get("sha256"), str) and "missing" not in f:
                 self.referenced.setdefault(f["sha256"], f"{where} files[{i}]")
 
     def report_incomplete(self) -> None:
@@ -425,7 +425,7 @@ class Validator:
             self.referenced.setdefault(obj["sha256"], where)
 
     def check_device(self, run: _Run, obj: dict, where: str, code: str) -> None:
-        """Spec 3: device_id is one of the run's devices; required if the run has several."""
+        """Spec 3.2: device_id is one of the run's devices; required if the run has several."""
         dev = obj.get("device_id")
         if dev is not None and dev not in run.devices:
             self.r.error(code, where, f"device_id {dev!r} is not one of the run's devices")

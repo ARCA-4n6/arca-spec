@@ -3,7 +3,7 @@
   "$id": "https://arca.example/0.1/manifest.schema.json",
   "title": "ARCA 0.1 manifest.json",
   "version": "0.1.0",
-  "description": "Package identity, runs and the hashes needed to verify them (spec section 3). Runs form a hash chain: entry_hash = SHA-256 over the run entry without entry_hash, serialized as canonical JSON (RFC 8785) [Proposal]; prev_hash = entry_hash of the previous run, null for the first.",
+  "description": "Package identity, runs and the hashes needed to verify them (spec sections 3.2 and 9.1). Runs form a hash chain: entry_hash = SHA-256 over the run entry without entry_hash, serialized as canonical JSON (RFC 8785) [Proposal]; prev_hash = entry_hash of the previous run, null for the first.",
   "type": "object",
   "required": ["format", "format_version", "package_id", "title", "created_utc", "origin", "runs", "signatures"],
   "properties": {

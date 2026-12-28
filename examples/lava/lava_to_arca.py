@@ -239,7 +239,7 @@ def write_package(imp: Importer, out: Path) -> None:
                              "tool_version": imp.tool["version"], "plugin": PLUGIN["name"],
                              "plugin_version": PLUGIN["version"], "run_id": run_id, **prov}
         errors = schemas.errors(schemas.record_types[rec["type"]], rec) + schemas.host_field_errors(rec)
-        if errors:  # spec section 4: invalid lines go to rejected.jsonl with the reason, never dropped silently
+        if errors:  # spec section 3.3: invalid lines go to rejected.jsonl with the reason, never dropped silently
             rejected.append({"file": "records.jsonl", "line_number": n, "line": canon(rec), "reason": "; ".join(errors)})
         else:
             records.append(rec)
@@ -261,7 +261,7 @@ def write_package(imp: Importer, out: Path) -> None:
     (out / "containers").mkdir(parents=True, exist_ok=False)
     seg = f"containers/r-{run_id}-000.zip"
     partial = out / (seg + ".partial")
-    with zipfile.ZipFile(partial, "w", allowZip64=True) as z:  # spec 4: written as .partial, renamed when complete
+    with zipfile.ZipFile(partial, "w", allowZip64=True) as z:  # spec 3.3: written as .partial, renamed when complete
         for sha, path in imp.files.items():
             z.write(path, f"files/{sha}", zipfile.ZIP_STORED)
         z.writestr("run.json", canon(entry), zipfile.ZIP_DEFLATED)
