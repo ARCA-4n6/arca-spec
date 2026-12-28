@@ -1,0 +1,23 @@
+{
+  "type": "call",
+  "times": [
+    {"role": "start", "raw": 1700000300, "encoding": "unix_seconds", "utc": "2023-11-14T22:18:20Z"}
+  ],
+  "parties": [
+    {"role": "from", "kind": "phone", "value": "+999 0000001", "value_norm": "+9990000001", "display_name": "Synthetic Person", "is_self": false},
+    {"role": "to", "kind": "phone", "value": "+999 0000002", "value_norm": "+9990000002", "is_self": true}
+  ],
+  "text": "Hello, this is a synthetic voicemail. Please call me back.",
+  "files": [
+    {"role": "voicemail", "sha256": "a38ac78ac9cee3a42c9e44e435c491bd2df9443b4a64b75b4e42dcc4c3c890ff",
+     "original_path": "data/data/com.example.phone/files/voicemail_12.amr"}
+  ],
+  "attrs": {
+    "direction": "incoming", "status": "missed", "media": "audio", "duration_s": 0, "is_group": false,
+    "service": "phone", "source_call_id": "12"
+  },
+  "sources": [{"path": "data/data/com.example.phone/databases/calls.db", "tables": ["calls"], "row": "_id: 12"}],
+  "locator": "table=calls;rowid=12",
+  "raw": {"rowid": 12, "number": "+999 0000001", "date": 1700000300, "duration": 0, "kind": "missed",
+          "transcription": "Hello, this is a synthetic voicemail. Please call me back."}
+}

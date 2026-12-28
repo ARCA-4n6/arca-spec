@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Generate spec/fields.md, a human-readable field reference, from the JSON Schemas in schemas/0.1/.
 
+The example of each record type is taken from examples/records/<type>.json.
+
 The reference has no version of its own; every section shows the version of its schema (keyword "version").
 
 Usage:
@@ -18,9 +20,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = ROOT / "schemas" / "0.1"
+EXAMPLE_DIR = ROOT / "examples" / "records"
 OUT = ROOT / "spec" / "fields.md"
 
 RECORD_TYPES = ["message", "call", "contact", "location", "media", "web_visit", "app_usage", "log_entry", "event", "finding", "other"]
+# What the example of each record type shows.
+EXAMPLES = {
+    "message": "An incoming chat message with a picture.",
+    "call": "A missed call; the caller left a voicemail, and the tool delivered its transcription.",
+    "contact": "An address book entry with a phone number, an e-mail address and a picture.",
+    "location": "A GPS position stored by a map app.",
+    "media": "A photo with its camera data. The time zone of the EXIF time is not known, so `utc` stays empty.",
+    "web_visit": "A single visit to a page, opened through a link.",
+    "app_usage": "One minute in which an app was used.",
+    "log_entry": "An entry of the systemd journal.",
+    "event": "The charger was plugged in at 80 percent battery.",
+    "finding": "A keyword hit in a message; `records` names the message.",
+    "other": "A row of a settings table, for which there is no better type.",
+}
 OTHER_SCHEMAS = ["manifest", "run", "files-line", "log-line", "rejected-line"]
 
 # Shared objects get their own section; references to them are rendered as links, not expanded.
@@ -273,7 +290,7 @@ def table(rows: list) -> list[str]:
     return out
 
 
-def section(S: Schemas, title: str, anchor_src: str, schema: dict, base: str, note: str | None = None) -> list[str]:
+def section(S: Schemas, title: str, anchor_src: str, schema: dict, base: str, example: str | None = None) -> list[str]:
     parts, refs = [], []
     flatten(S, schema, base, parts, refs)
     rows, conds = rows_for(S, parts)
@@ -281,8 +298,9 @@ def section(S: Schemas, title: str, anchor_src: str, schema: dict, base: str, no
     desc = schema.get("description")
     if desc:
         out += [desc, ""]
-    if note:
-        out += [note, ""]
+    if example:
+        text = (EXAMPLE_DIR / f"{example}.json").read_text(encoding="utf-8").strip()
+        out += [f"**Example.** {EXAMPLES[example]}", "", "```json", text, "```", ""]
     out += [f"Version **{S.docs[anchor_src]['version']}** · Schema: `schemas/0.1/{anchor_src}`", ""]
     out += table(rows)
     c = render_conditions(S, conds)
@@ -296,7 +314,7 @@ def generate() -> str:
     out = [
         "# ARCA field reference",
         "",
-        "Generated from the JSON Schemas in `schemas/0.1/` by `tools/gen_field_docs.py`. Do not edit by hand; change the schema and regenerate. "
+        "Generated from the JSON Schemas in `schemas/0.1/` and the examples in `examples/records/` by `tools/gen_field_docs.py`. Do not edit by hand; change the schema and regenerate. "
         "This file has no version of its own: every section states the version of the schema it was generated from.",
         "",
         "**How to read the tables.** *Required* = yes: the field MUST be present whenever its parent object is present. "
@@ -307,12 +325,14 @@ def generate() -> str:
         "",
         "## Record types",
         "",
-        "Every record also carries the fields the host adds when it commits a run, see [Host fields](#host-fields).",
+        "Each type starts with a filled-in example (synthetic data, from `examples/records/`). Fields the source does not state are left out.",
+        "",
+        "Every record also carries the fields the host adds when it commits a run, see [Host fields](#host-fields). The examples do not show them.",
         "",
     ]
     for t in RECORD_TYPES:
         name = f"{t}.schema.json"
-        out += section(S, f"`{t}`", name, S.docs[name], name)
+        out += section(S, f"`{t}`", name, S.docs[name], name, example=t)
     out += ["## Shared objects", ""]
     for key, (title, _anchor) in SHARED.items():
         file = key.partition("#")[0]

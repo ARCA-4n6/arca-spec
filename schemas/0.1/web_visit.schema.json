@@ -36,7 +36,7 @@
           }
         }
       },
-      "description": "Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened."
+      "description": "When the page was visited. The role recorded means when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened"
     },
     "parties": {
       "items": {
@@ -55,7 +55,8 @@
             "description": "Role for this visit, e.g. user = the person or account that browsed"
           }
         }
-      }
+      },
+      "description": "The person or account that browsed, if the source names one. Usually empty"
     },
     "files": {
       "items": {
@@ -76,7 +77,11 @@
             "description": "What the file is for the visit, e.g. favicon = the icon of the website"
           }
         }
-      }
+      },
+      "description": "Files of the visit, e.g. the icon of the website. Usually empty"
+    },
+    "text": {
+      "description": "Usually empty; the page title is in attrs.title"
     },
     "attrs": {
       "type": "object",

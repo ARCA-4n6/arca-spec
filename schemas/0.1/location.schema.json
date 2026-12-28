@@ -13,22 +13,26 @@
         "properties": {
           "role": {"anyOf": [{"enum": ["recorded", "start", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. recorded = the position was stored; start and end = a stay"}
         }
-      }
+      },
+      "description": "When the position was recorded, or start and end of a stay"
     },
     "parties": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["owner"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Role for this position, e.g. owner = the person the position belongs to"}
         }
-      }
+      },
+      "description": "The person the position belongs to, if the source names one. Usually empty"
     },
     "files": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["source", "thumbnail"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "What the file is for the position, e.g. source = the photo it was read from"}
         }
-      }
+      },
+      "description": "Files of the position, e.g. the photo it was read from. Usually empty"
     },
+    "text": {"description": "Usually empty; a place name or address is in attrs.label"},
     "attrs": {
       "type": "object",
       "required": ["latitude", "longitude"],

@@ -1,0 +1,19 @@
+{
+  "type": "log_entry",
+  "times": [
+    {"role": "logged", "raw": 1700000800000000, "encoding": "unix_microseconds", "utc": "2023-11-14T22:26:40Z"}
+  ],
+  "parties": [],
+  "text": "Synthetic service started",
+  "files": [],
+  "attrs": {
+    "log_format": "journald", "level": "info", "level_as_stored": "6", "provider": "exampled",
+    "host": "example-host", "process": {"pid": 42, "name": "exampled", "path": "/usr/bin/exampled"},
+    "user_id": "1000", "record_number": "9001"
+  },
+  "sources": [{"path": "var/log/journal/example/system.journal"}],
+  "locator": "file=journal.json;line=9",
+  "raw": {"__REALTIME_TIMESTAMP": "1700000800000000", "__SEQNUM": "9001", "PRIORITY": "6", "SYSLOG_IDENTIFIER": "exampled",
+          "MESSAGE": "Synthetic service started", "_PID": "42", "_COMM": "exampled", "_EXE": "/usr/bin/exampled",
+          "_UID": "1000", "_HOSTNAME": "example-host"}
+}

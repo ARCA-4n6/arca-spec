@@ -38,7 +38,7 @@
           }
         }
       },
-      "description": "Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened."
+      "description": "When the event happened, or its start and end. The role recorded means when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened"
     },
     "parties": {
       "items": {
@@ -59,7 +59,8 @@
             "description": "Role in this event, e.g. actor = who triggered it"
           }
         }
-      }
+      },
+      "description": "Accounts or persons the event names. Usually empty"
     },
     "files": {
       "items": {
@@ -80,7 +81,11 @@
             "description": "What the file is for the event, e.g. attachment"
           }
         }
-      }
+      },
+      "description": "Files of the event, e.g. the picture of a notification. Usually empty"
+    },
+    "text": {
+      "description": "Text of the event, e.g. the body of a notification. Empty for most events"
     },
     "attrs": {
       "type": "object",

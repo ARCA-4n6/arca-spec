@@ -39,7 +39,8 @@
             "description": "Which moment the time describes, e.g. read = when the message was read. message = the tool shows a time without saying which moment it is"
           }
         }
-      }
+      },
+      "description": "When the message was e.g. sent, received and read"
     },
     "parties": {
       "items": {
@@ -62,7 +63,8 @@
             "description": "Role in this message, e.g. from = sender, to = recipient"
           }
         }
-      }
+      },
+      "description": "Sender, recipients and persons mentioned"
     },
     "files": {
       "items": {
@@ -78,7 +80,11 @@
             "description": "What the file is for the message, e.g. attachment = a picture sent with it"
           }
         }
-      }
+      },
+      "description": "Files sent with the message, e.g. a picture or voice note"
+    },
+    "text": {
+      "description": "The message body as delivered by the tool"
     },
     "attrs": {
       "type": "object",

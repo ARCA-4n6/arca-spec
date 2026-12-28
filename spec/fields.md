@@ -1,29 +1,61 @@
 # ARCA field reference
 
-Generated from the JSON Schemas in `schemas/0.1/` by `tools/gen_field_docs.py`. Do not edit by hand; change the schema and regenerate. This file has no version of its own: every section states the version of the schema it was generated from.
+Generated from the JSON Schemas in `schemas/0.1/` and the examples in `examples/records/` by `tools/gen_field_docs.py`. Do not edit by hand; change the schema and regenerate. This file has no version of its own: every section states the version of the schema it was generated from.
 
 **How to read the tables.** *Required* = yes: the field MUST be present whenever its parent object is present. *Required* = yes with "at least N" in *Values*: the array MUST be present and hold at least N items. *Null* = yes: the value MAY be `null`; this does not make the field optional. `x-…` values and `x-<producer>.<field>` fields are producer extensions. *Additional rules* list requirements that depend on several fields.
 
 ## Record types
 
-Every record also carries the fields the host adds when it commits a run, see [Host fields](#host-fields).
+Each type starts with a filled-in example (synthetic data, from `examples/records/`). Fields the source does not state are left out.
+
+Every record also carries the fields the host adds when it commits a run, see [Host fields](#host-fields). The examples do not show them.
 
 ### `message`
 
 A single message in any messaging service or e-mail, as delivered by a plugin in records.jsonl.
 
+**Example.** An incoming chat message with a picture.
+
+```json
+{
+  "type": "message",
+  "times": [
+    {"role": "sent", "raw": 1700000000, "encoding": "unix_seconds", "utc": "2023-11-14T22:13:20Z"},
+    {"role": "read", "raw": 1700000060, "encoding": "unix_seconds", "utc": "2023-11-14T22:14:20Z"}
+  ],
+  "parties": [
+    {"role": "from", "kind": "phone", "value": "+999 0000001", "value_norm": "+9990000001", "display_name": "Synthetic Person", "is_self": false},
+    {"role": "to", "kind": "phone", "value": "+999 0000002", "value_norm": "+9990000002", "is_self": true}
+  ],
+  "text": "Here is the picture",
+  "files": [
+    {"role": "attachment", "sha256": "0cc48162eedd91e73a1a4b602f8a87cd9fd3b34f1f5e97d12cf61a59ae1c3ad6",
+     "original_path": "data/media/0/Pictures/IMG_0001.jpg"}
+  ],
+  "attrs": {
+    "direction": "incoming", "kind": "media", "status": "read",
+    "service": "examplechat", "app": "com.example.chat", "app_name": "Example Chat",
+    "thread": {"id": "17", "label": "Synthetic Person", "is_group": false},
+    "source_message_id": "MSG-0007"
+  },
+  "sources": [{"path": "data/data/com.example.chat/databases/chat.db", "tables": ["message"], "row": "_id: 7"}],
+  "locator": "table=messages;rowid=4711",
+  "raw": {"rowid": 4711, "sender": "+999 0000001", "sent": 1700000000, "read": 1700000060, "body": "Here is the picture"}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"message"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"message"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When the message was e.g. sent, received and read |
 | `times[].role` | yes |  | `message`, `sent`, `received`, `read`, `delivered`, `played`, `edited`, `deleted`, `expires`, `x-…` | Which moment the time describes, e.g. read = when the message was read. message = the tool shows a time without saying which moment it is |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | Sender, recipients and persons mentioned |
 | `parties[].role` | yes |  | `from`, `to`, `cc`, `bcc`, `mentioned`, `x-…` | Role in this message, e.g. from = sender, to = recipient |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `text` | no | yes | string | The message body as delivered by the tool |
+| `files` | yes |  | array of [File reference](#file-reference) | Files sent with the message, e.g. a picture or voice note |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` | What the file is for the message, e.g. attachment = a picture sent with it |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -31,7 +63,7 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.direction` | yes |  | `incoming`, `outgoing`, `unknown` | From the device owner's point of view, e.g. incoming = received by the owner |
 | `attrs.service` | no | yes | string | Lowercase service name, e.g. sms, mms, rcs, imessage, whatsapp, signal, telegram, email |
 | `attrs.app` | no | yes | string | Bundle or package id of the app, if known |
@@ -58,18 +90,46 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 
 A phone or VoIP call, as delivered by a plugin in records.jsonl.
 
+**Example.** A missed call; the caller left a voicemail, and the tool delivered its transcription.
+
+```json
+{
+  "type": "call",
+  "times": [
+    {"role": "start", "raw": 1700000300, "encoding": "unix_seconds", "utc": "2023-11-14T22:18:20Z"}
+  ],
+  "parties": [
+    {"role": "from", "kind": "phone", "value": "+999 0000001", "value_norm": "+9990000001", "display_name": "Synthetic Person", "is_self": false},
+    {"role": "to", "kind": "phone", "value": "+999 0000002", "value_norm": "+9990000002", "is_self": true}
+  ],
+  "text": "Hello, this is a synthetic voicemail. Please call me back.",
+  "files": [
+    {"role": "voicemail", "sha256": "a38ac78ac9cee3a42c9e44e435c491bd2df9443b4a64b75b4e42dcc4c3c890ff",
+     "original_path": "data/data/com.example.phone/files/voicemail_12.amr"}
+  ],
+  "attrs": {
+    "direction": "incoming", "status": "missed", "media": "audio", "duration_s": 0, "is_group": false,
+    "service": "phone", "source_call_id": "12"
+  },
+  "sources": [{"path": "data/data/com.example.phone/databases/calls.db", "tables": ["calls"], "row": "_id: 12"}],
+  "locator": "table=calls;rowid=12",
+  "raw": {"rowid": 12, "number": "+999 0000001", "date": 1700000300, "duration": 0, "kind": "missed",
+          "transcription": "Hello, this is a synthetic voicemail. Please call me back."}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"call"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"call"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When the call started, was answered and ended |
 | `times[].role` | yes |  | `start`, `connected`, `end`, `x-…` | Which moment the time describes, e.g. connected = the call was answered |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | Caller, called party and other participants |
 | `parties[].role` | yes |  | `from`, `to`, `participant`, `x-…` | Role in this call, e.g. from = caller, to = called party |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `text` | no | yes | string | Text for the call, e.g. the transcription of a voicemail. Empty for most calls |
+| `files` | yes |  | array of [File reference](#file-reference) | Files of the call, e.g. a voicemail or a recording |
 | `files[].role` | yes |  | `recording`, `voicemail`, `avatar`, `x-…` | What the file is for the call, e.g. recording |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -77,7 +137,7 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.direction` | no | yes | `incoming`, `outgoing`, `unknown` | From the device owner's point of view |
 | `attrs.duration_s` | no | yes | number, ≥ 0 | Duration in seconds as stated by the source |
 | `attrs.service` | no | yes | string | Lowercase service name, e.g. phone, facetime, whatsapp, signal |
@@ -98,18 +158,45 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 
 An entry in an address book or an app's contact list, as delivered by a plugin in records.jsonl.
 
+**Example.** An address book entry with a phone number, an e-mail address and a picture.
+
+```json
+{
+  "type": "contact",
+  "times": [
+    {"role": "created", "raw": 1690000000, "encoding": "unix_seconds", "utc": "2023-07-22T04:26:40Z"}
+  ],
+  "parties": [
+    {"role": "contact", "kind": "phone", "value": "+999 0000001", "value_norm": "+9990000001"},
+    {"role": "contact", "kind": "email", "value": "person@example.invalid"}
+  ],
+  "files": [
+    {"role": "avatar", "sha256": "faea6920e19ee3d717bea4b3b927a552aae5421362e8bc7db24612d9850a32b8"}
+  ],
+  "attrs": {
+    "name": "Synthetic Person", "given_name": "Synthetic", "family_name": "Person",
+    "organization": "Example Org", "notes": "Met at the example fair",
+    "account": "owner@example.invalid", "source_contact_id": "3"
+  },
+  "sources": [{"path": "data/data/com.example.contacts/databases/contacts.db", "tables": ["contacts", "data"], "row": "_id: 3"}],
+  "locator": "table=contacts;rowid=3",
+  "raw": {"rowid": 3, "name": "Synthetic Person", "phone": "+999 0000001", "email": "person@example.invalid",
+          "company": "Example Org", "note": "Met at the example fair", "created": 1690000000}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"contact"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"contact"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When the entry was e.g. created or changed |
 | `times[].role` | yes |  | `created`, `modified`, `last_contacted`, `x-…` | Which moment the time describes, e.g. created = the contact was saved |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | The contact's phone numbers, e-mail addresses and other identifiers, one entry each |
 | `parties[].role` | yes |  | `contact`, `owner`, `x-…` | contact = identifier of the contact; owner = owner of the address book |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `text` | no | yes | string | Usually empty; the name is in attrs.name, notes are in attrs.notes |
+| `files` | yes |  | array of [File reference](#file-reference) | Files of the contact, e.g. the contact's picture |
 | `files[].role` | yes |  | `avatar`, `attachment`, `x-…` | What the file is for the contact, e.g. avatar = the contact's picture |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -117,7 +204,7 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.name` | no | yes | string | Display name as stored |
 | `attrs.given_name` | no | yes | string | First name as stored, e.g. Synthetic |
 | `attrs.family_name` | no | yes | string | Last name as stored, e.g. Person |
@@ -138,18 +225,40 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 
 A position, normally at a point in time, as delivered by a plugin in records.jsonl.
 
+**Example.** A GPS position stored by a map app.
+
+```json
+{
+  "type": "location",
+  "times": [
+    {"role": "recorded", "raw": 1700000400, "encoding": "unix_seconds", "utc": "2023-11-14T22:20:00Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {
+    "latitude": 0.5, "longitude": -0.25, "accuracy_m": 12, "altitude_m": 35.5,
+    "speed_mps": 1.4, "heading_deg": 90, "fix_source": "gps", "label": "Synthetic place",
+    "app": "com.example.maps", "app_name": "Example Maps"
+  },
+  "sources": [{"path": "data/data/com.example.maps/databases/track.db", "tables": ["points"], "row": "id: 88"}],
+  "locator": "table=locations;rowid=88",
+  "raw": {"rowid": 88, "time": 1700000400, "lat": 0.5, "lon": -0.25, "acc": 12, "alt": 35.5, "speed": 1.4, "bearing": 90,
+          "provider": "gps", "name": "Synthetic place"}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"location"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"location"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When the position was recorded, or start and end of a stay |
 | `times[].role` | yes |  | `recorded`, `start`, `end`, `x-…` | Which moment the time describes, e.g. recorded = the position was stored; start and end = a stay |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | The person the position belongs to, if the source names one. Usually empty |
 | `parties[].role` | yes |  | `owner`, `x-…` | Role for this position, e.g. owner = the person the position belongs to |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `text` | no | yes | string | Usually empty; a place name or address is in attrs.label |
+| `files` | yes |  | array of [File reference](#file-reference) | Files of the position, e.g. the photo it was read from. Usually empty |
 | `files[].role` | yes |  | `source`, `thumbnail`, `x-…` | What the file is for the position, e.g. source = the photo it was read from |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -157,7 +266,7 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.latitude` | yes |  | number, -90 to 90 | WGS 84, decimal degrees |
 | `attrs.longitude` | yes |  | number, -180 to 180 | WGS 84, decimal degrees |
 | `attrs.accuracy_m` | no | yes | number, ≥ 0 | Horizontal accuracy in metres as stated by the source |
@@ -179,18 +288,45 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 
 A photo, video, audio file or document, as delivered by a plugin in records.jsonl.
 
+**Example.** A photo with its camera data. The time zone of the EXIF time is not known, so `utc` stays empty.
+
+```json
+{
+  "type": "media",
+  "times": [
+    {"role": "captured", "raw": "2023-11-14 23:21:40", "encoding": "text", "utc": null, "tz_assumed": "unknown", "precision": "s",
+     "source_note": "EXIF time without time zone"}
+  ],
+  "parties": [],
+  "files": [
+    {"role": "self", "sha256": "0cc48162eedd91e73a1a4b602f8a87cd9fd3b34f1f5e97d12cf61a59ae1c3ad6",
+     "original_path": "data/media/0/Pictures/IMG_0001.jpg"},
+    {"role": "thumbnail", "sha256": "a88772c4e2c097814ccd904d7fd520034cea9d7daa6a9651d8d0646b2dd06d3e"}
+  ],
+  "attrs": {
+    "media_kind": "image", "mime": "image/jpeg", "width": 4032, "height": 3024,
+    "camera_make": "ExampleCam", "camera_model": "EC-100", "latitude": 0.5, "longitude": -0.25,
+    "album": "Pictures"
+  },
+  "sources": [{"path": "data/media/0/Pictures/IMG_0001.jpg"}],
+  "locator": "table=photos;rowid=21",
+  "raw": {"rowid": 21, "file": "IMG_0001.jpg", "taken": "2023-11-14 23:21:40", "size": "4032x3024", "camera": "ExampleCam EC-100",
+          "lat": 0.5, "lon": -0.25}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"media"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"media"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp) | Times stated inside the media or by the tool; file system times belong in files.jsonl |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When the photo was taken, etc.: times stated inside the media or by the tool; file system times belong in files.jsonl |
 | `times[].role` | yes |  | `captured`, `created`, `modified`, `added`, `x-…` | Which moment the time describes, e.g. captured = the photo was taken |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | Owner, author or persons shown, if the source names them. Usually empty |
 | `parties[].role` | yes |  | `owner`, `author`, `depicted`, `x-…` | Role for this media, e.g. author = the person who made it, depicted = the person shown |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference), at least 1 | Exactly one file has the role self; its content is in the package |
+| `text` | no | yes | string | Text stored with the media, e.g. a caption. Usually empty |
+| `files` | yes |  | array of [File reference](#file-reference), at least 1 | The media file itself and e.g. its thumbnail. Exactly one file has the role self; its content is in the package |
 | `files[].role` | yes |  | `self`, `thumbnail`, `preview`, `sidecar`, `x-…` | What the file is for the record, e.g. self = the photo itself, thumbnail = its small preview |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -198,7 +334,7 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.media_kind` | no | yes | `image`, `video`, `audio`, `document`, `other` | Kind of media, e.g. image |
 | `attrs.mime` | no | yes | string | MIME type as stated by the source, e.g. image/jpeg |
 | `attrs.width` | no | yes | integer, ≥ 0 | Width in pixels, e.g. 4032 |
@@ -222,18 +358,40 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 
 A visit to a URL in a browser or web view, or the per-URL history entry of a browser (scope), as delivered by a plugin in records.jsonl. Web searches and downloads are not web_visit; use event until they get their own types.
 
+**Example.** A single visit to a page, opened through a link.
+
+```json
+{
+  "type": "web_visit",
+  "times": [
+    {"role": "visited", "raw": 13344474200000000, "encoding": "webkit_microseconds", "utc": "2023-11-14T22:23:20Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {
+    "scope": "visit", "url": "https://example.invalid/page", "title": "Example page",
+    "browser": "ExampleBrowser", "profile": "Default", "transition": "link", "duration_s": 42,
+    "source_visit_id": "301", "from_visit_id": "300", "from_url": "https://example.invalid/"
+  },
+  "sources": [{"path": "data/data/com.example.browser/History", "tables": ["visits", "urls"], "row": "id: 301"}],
+  "locator": "table=visits;rowid=301",
+  "raw": {"rowid": 301, "visit_time": 13344474200000000, "url": "https://example.invalid/page", "title": "Example page",
+          "visit_duration": 42, "transition": "link", "from_visit": 300}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"web_visit"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"web_visit"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
+| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | When the page was visited. The role recorded means when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened |
 | `times[].role` | yes |  | `visited`, `last_visited`, `first_visited`, `recorded`, `x-…` | Which moment the time describes, e.g. visited = the page was opened |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | The person or account that browsed, if the source names one. Usually empty |
 | `parties[].role` | yes |  | `user`, `x-…` | Role for this visit, e.g. user = the person or account that browsed |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `text` | no | yes | string | Usually empty; the page title is in attrs.title |
+| `files` | yes |  | array of [File reference](#file-reference) | Files of the visit, e.g. the icon of the website. Usually empty |
 | `files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` | What the file is for the visit, e.g. favicon = the icon of the website |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -241,7 +399,7 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.url` | yes |  | string, non-empty | Address of the page as stored, e.g. https://example.invalid/page |
 | `attrs.scope` | yes |  | `visit`, `url` | visit = one row per single visit (e.g. Chromium visits, Firefox moz_historyvisits, Safari history_visits); url = one row per URL with counters and last visit (e.g. Chromium urls, Firefox moz_places) |
 | `attrs.title` | no | yes | string | Title of the page as stored, e.g. Example page |
@@ -270,18 +428,39 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 
 Use of an app on a device: launch, focus, foreground/background change or a usage summary, as delivered by a plugin in records.jsonl.
 
+**Example.** One minute in which an app was used.
+
+```json
+{
+  "type": "app_usage",
+  "times": [
+    {"role": "start", "raw": 721693500, "encoding": "apple_cocoa_seconds", "utc": "2023-11-14T22:25:00Z"},
+    {"role": "end", "raw": 721693560, "encoding": "apple_cocoa_seconds", "utc": "2023-11-14T22:26:00Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {
+    "app": "com.example.chat", "app_name": "Example Chat", "activity": "in_focus", "activity_as_stored": "/app/inFocus",
+    "duration_s": 60, "synced": false
+  },
+  "sources": [{"path": "private/var/example/usage.db", "tables": ["usage"], "row": "id: 55"}],
+  "locator": "table=app_in_focus;rowid=55",
+  "raw": {"rowid": 55, "stream": "/app/inFocus", "bundle": "com.example.chat", "start": 721693500, "end": 721693560}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"app_usage"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"app_usage"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
+| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | When the app was used, e.g. start and end. The role recorded means when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened |
 | `times[].role` | yes |  | `start`, `end`, `occurred`, `last_used`, `recorded`, `x-…` | Which moment the time describes, e.g. start = the app came to the foreground |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | The person or account that used the app, if the source names one. Usually empty |
 | `parties[].role` | yes |  | `user`, `x-…` | Role for this usage, e.g. user = the person or account that used the app |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `text` | no | yes | string | Usually empty; what happened is in attrs.activity |
+| `files` | yes |  | array of [File reference](#file-reference) | Files of the usage, e.g. a screenshot. Usually empty |
 | `files[].role` | yes |  | `icon`, `screenshot`, `x-…` | What the file is for the usage, e.g. icon = the icon of the app |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -289,7 +468,7 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.app` | yes |  | string, non-empty | Bundle id, package name or executable as stored |
 | `attrs.app_name` | no | yes | string | Display name, if the source has one |
 | `attrs.app_version` | no | yes | string | Version of the app as stored, e.g. 2.1.0 |
@@ -319,18 +498,42 @@ Additional rules:
 
 One entry of a system or application log (e.g. Windows event log, systemd journal, Apple unified log, syslog, logcat), as delivered by a plugin in records.jsonl. text holds the message as stored or rendered by the tool.
 
+**Example.** An entry of the systemd journal.
+
+```json
+{
+  "type": "log_entry",
+  "times": [
+    {"role": "logged", "raw": 1700000800000000, "encoding": "unix_microseconds", "utc": "2023-11-14T22:26:40Z"}
+  ],
+  "parties": [],
+  "text": "Synthetic service started",
+  "files": [],
+  "attrs": {
+    "log_format": "journald", "level": "info", "level_as_stored": "6", "provider": "exampled",
+    "host": "example-host", "process": {"pid": 42, "name": "exampled", "path": "/usr/bin/exampled"},
+    "user_id": "1000", "record_number": "9001"
+  },
+  "sources": [{"path": "var/log/journal/example/system.journal"}],
+  "locator": "file=journal.json;line=9",
+  "raw": {"__REALTIME_TIMESTAMP": "1700000800000000", "__SEQNUM": "9001", "PRIORITY": "6", "SYSLOG_IDENTIFIER": "exampled",
+          "MESSAGE": "Synthetic service started", "_PID": "42", "_COMM": "exampled", "_EXE": "/usr/bin/exampled",
+          "_UID": "1000", "_HOSTNAME": "example-host"}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"log_entry"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"log_entry"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
+| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | When the entry was logged. The role recorded means when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened |
 | `times[].role` | yes |  | `logged`, `occurred`, `recorded`, `x-…` | Which moment the time describes, e.g. logged = the time in the log line |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | Accounts the entry names, e.g. who logged on. Usually empty |
 | `parties[].role` | yes |  | `user`, `actor`, `target`, `x-…` | Role in this entry, e.g. user = the account the entry names |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `text` | no | yes | string | The log message as stored or as rendered by the tool |
+| `files` | yes |  | array of [File reference](#file-reference) | Files of the entry, e.g. the log file. Usually empty |
 | `files[].role` | yes |  | `source`, `x-…` | What the file is for the entry, e.g. source = the log file |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -338,7 +541,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.log_format` | yes |  | `evtx`, `journald`, `unified_log`, `syslog`, `logcat`, `text`, `other` | Kind of log, e.g. evtx = Windows event log |
 | `attrs.level` | no | yes | `critical`, `error`, `warning`, `notice`, `info`, `debug`, `trace`, `unknown` | Normalized level; the mapping MUST be documented by the producer |
 | `attrs.level_as_stored` | no | yes | string | Severity exactly as stored, e.g. info. The normalized value is in level |
@@ -370,18 +573,37 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 
 Something that happened at a time and fits no more specific type (web_visit, app_usage, log_entry, call, message, location), e.g. screen lock, power, connectivity or notification events, web searches and downloads, as delivered by a plugin in records.jsonl.
 
+**Example.** The charger was plugged in at 80 percent battery.
+
+```json
+{
+  "type": "event",
+  "times": [
+    {"role": "occurred", "raw": 1700000900, "encoding": "unix_seconds", "utc": "2023-11-14T22:28:20Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {
+    "category": "power", "subject": "battery", "state_as_stored": "Plugged In", "value": 80
+  },
+  "sources": [{"path": "data/system/example/power.db", "tables": ["battery"], "row": "id: 640"}],
+  "locator": "table=battery;rowid=640",
+  "raw": {"rowid": 640, "time": 1700000900, "state": "Plugged In", "percent": 80}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"event"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"event"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
+| `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | When the event happened, or its start and end. The role recorded means when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened |
 | `times[].role` | yes |  | `occurred`, `start`, `end`, `first_seen`, `last_seen`, `recorded`, `x-…` | Which moment the time describes, e.g. occurred = the event happened |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | Accounts or persons the event names. Usually empty |
 | `parties[].role` | yes |  | `user`, `actor`, `target`, `x-…` | Role in this event, e.g. actor = who triggered it |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `text` | no | yes | string | Text of the event, e.g. the body of a notification. Empty for most events |
+| `files` | yes |  | array of [File reference](#file-reference) | Files of the event, e.g. the picture of a notification. Usually empty |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` | What the file is for the event, e.g. attachment |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -389,7 +611,7 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.category` | yes |  | `device_state`, `power`, `connectivity`, `notification`, `media_playback`, `search`, `download`, `security`, `account`, `system`, `other`, `x-…` | Fixed list; producer-specific categories as x-<producer>.<name> |
 | `attrs.subject` | no | yes | string | What the event is about, e.g. screen, battery, wifi, bluetooth, an app id |
 | `attrs.state_as_stored` | no | yes | string | State or action exactly as stored, e.g. Locked, Plugged In |
@@ -414,18 +636,39 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 
 A result of an analysis or rule, e.g. a crypto hit, keyword hit or rule match, as delivered by a plugin in records.jsonl.
 
+**Example.** A keyword hit in a message; `records` names the message.
+
+```json
+{
+  "type": "finding",
+  "times": [
+    {"role": "detected", "raw": "2026-12-20T16:40:00Z", "encoding": "iso8601", "utc": "2026-12-20T16:40:00Z"}
+  ],
+  "parties": [],
+  "text": "Keyword 'picture' found in a message",
+  "files": [],
+  "attrs": {
+    "category": "keyword", "value": "picture", "rule": "example-keywords", "rule_version": "1.2", "confidence": 1,
+    "records": ["3f7a4fb5ae98d2eb9a3fba3d85ab7e6c"]
+  },
+  "locator": "table=hits;rowid=5",
+  "raw": {"rowid": 5, "list": "example-keywords 1.2", "keyword": "picture", "table": "messages", "row": 4711,
+          "found": "2026-12-20T16:40:00Z"}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"finding"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"finding"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When the tool made the finding, or when the thing it found happened |
 | `times[].role` | yes |  | `detected`, `occurred`, `x-…` | Which moment the time describes, e.g. detected = the tool found it |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties` | yes |  | array of [Party](#party) | Persons the finding is about. Usually empty |
 | `parties[].role` | yes |  | `subject`, `mentioned`, `x-…` | Role in this finding, e.g. subject = the party the finding is about |
 | `text` | yes | yes | string, non-empty | Short text describing the finding |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files` | yes |  | array of [File reference](#file-reference) | Files the finding refers to, e.g. the evidence file or a report |
 | `files[].role` | yes |  | `evidence`, `report`, `x-…` | evidence = file the finding refers to |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
@@ -433,7 +676,7 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Fields of this record type, one per row below |
 | `attrs.category` | yes |  | string, non-empty | Lowercase category, e.g. crypto_address, keyword, rule_match |
 | `attrs.confidence` | no | yes | number, 0 to 1 | How sure the tool is, from 0 to 1, e.g. 0.87 |
 | `attrs.records` | no |  | array of record_id (32 hex) | record_ids of linked records |
@@ -449,23 +692,40 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 
 A record without a better type, e.g. a table row the importer does not map, as delivered by a plugin in records.jsonl.
 
+**Example.** A row of a settings table, for which there is no better type.
+
+```json
+{
+  "type": "other",
+  "times": [
+    {"role": "x-modified", "raw": 1700001000, "encoding": "unix_seconds", "utc": "2023-11-14T22:30:00Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {"table": "settings"},
+  "sources": [{"path": "data/data/com.example.chat/databases/chat.db", "tables": ["settings"], "row": "_id: 2"}],
+  "locator": "table=settings;rowid=2",
+  "raw": {"rowid": 2, "key": "theme", "value": "dark", "modified": 1700001000}
+}
+```
+
 Version **0.1.0** · Schema: `schemas/0.1/other.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"other"` | What kind of item the record is, e.g. message |
+| `type` | yes |  | `"other"` | Record type; decides which fields attrs can have |
 | `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
-| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
-| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
-| `text` | no | yes | string | What: the text of the record, e.g. the message body |
-| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts the record names |
+| `text` | no | yes | string | What: the text of the record, if it has one |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record |
 | `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs` | yes |  | object | Any fields; for this type there is no fixed list |
 | `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 

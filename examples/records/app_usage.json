@@ -1,0 +1,16 @@
+{
+  "type": "app_usage",
+  "times": [
+    {"role": "start", "raw": 721693500, "encoding": "apple_cocoa_seconds", "utc": "2023-11-14T22:25:00Z"},
+    {"role": "end", "raw": 721693560, "encoding": "apple_cocoa_seconds", "utc": "2023-11-14T22:26:00Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {
+    "app": "com.example.chat", "app_name": "Example Chat", "activity": "in_focus", "activity_as_stored": "/app/inFocus",
+    "duration_s": 60, "synced": false
+  },
+  "sources": [{"path": "private/var/example/usage.db", "tables": ["usage"], "row": "id: 55"}],
+  "locator": "table=app_in_focus;rowid=55",
+  "raw": {"rowid": 55, "stream": "/app/inFocus", "bundle": "com.example.chat", "start": 721693500, "end": 721693560}
+}

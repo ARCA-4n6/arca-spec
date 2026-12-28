@@ -1,0 +1,22 @@
+{
+  "type": "contact",
+  "times": [
+    {"role": "created", "raw": 1690000000, "encoding": "unix_seconds", "utc": "2023-07-22T04:26:40Z"}
+  ],
+  "parties": [
+    {"role": "contact", "kind": "phone", "value": "+999 0000001", "value_norm": "+9990000001"},
+    {"role": "contact", "kind": "email", "value": "person@example.invalid"}
+  ],
+  "files": [
+    {"role": "avatar", "sha256": "faea6920e19ee3d717bea4b3b927a552aae5421362e8bc7db24612d9850a32b8"}
+  ],
+  "attrs": {
+    "name": "Synthetic Person", "given_name": "Synthetic", "family_name": "Person",
+    "organization": "Example Org", "notes": "Met at the example fair",
+    "account": "owner@example.invalid", "source_contact_id": "3"
+  },
+  "sources": [{"path": "data/data/com.example.contacts/databases/contacts.db", "tables": ["contacts", "data"], "row": "_id: 3"}],
+  "locator": "table=contacts;rowid=3",
+  "raw": {"rowid": 3, "name": "Synthetic Person", "phone": "+999 0000001", "email": "person@example.invalid",
+          "company": "Example Org", "note": "Met at the example fair", "created": 1690000000}
+}

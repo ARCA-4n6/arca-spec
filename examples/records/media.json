@@ -1,0 +1,22 @@
+{
+  "type": "media",
+  "times": [
+    {"role": "captured", "raw": "2023-11-14 23:21:40", "encoding": "text", "utc": null, "tz_assumed": "unknown", "precision": "s",
+     "source_note": "EXIF time without time zone"}
+  ],
+  "parties": [],
+  "files": [
+    {"role": "self", "sha256": "0cc48162eedd91e73a1a4b602f8a87cd9fd3b34f1f5e97d12cf61a59ae1c3ad6",
+     "original_path": "data/media/0/Pictures/IMG_0001.jpg"},
+    {"role": "thumbnail", "sha256": "a88772c4e2c097814ccd904d7fd520034cea9d7daa6a9651d8d0646b2dd06d3e"}
+  ],
+  "attrs": {
+    "media_kind": "image", "mime": "image/jpeg", "width": 4032, "height": 3024,
+    "camera_make": "ExampleCam", "camera_model": "EC-100", "latitude": 0.5, "longitude": -0.25,
+    "album": "Pictures"
+  },
+  "sources": [{"path": "data/media/0/Pictures/IMG_0001.jpg"}],
+  "locator": "table=photos;rowid=21",
+  "raw": {"rowid": 21, "file": "IMG_0001.jpg", "taken": "2023-11-14 23:21:40", "size": "4032x3024", "camera": "ExampleCam EC-100",
+          "lat": 0.5, "lon": -0.25}
+}

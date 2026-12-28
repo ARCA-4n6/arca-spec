@@ -1,0 +1,17 @@
+{
+  "type": "location",
+  "times": [
+    {"role": "recorded", "raw": 1700000400, "encoding": "unix_seconds", "utc": "2023-11-14T22:20:00Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {
+    "latitude": 0.5, "longitude": -0.25, "accuracy_m": 12, "altitude_m": 35.5,
+    "speed_mps": 1.4, "heading_deg": 90, "fix_source": "gps", "label": "Synthetic place",
+    "app": "com.example.maps", "app_name": "Example Maps"
+  },
+  "sources": [{"path": "data/data/com.example.maps/databases/track.db", "tables": ["points"], "row": "id: 88"}],
+  "locator": "table=locations;rowid=88",
+  "raw": {"rowid": 88, "time": 1700000400, "lat": 0.5, "lon": -0.25, "acc": 12, "alt": 35.5, "speed": 1.4, "bearing": 90,
+          "provider": "gps", "name": "Synthetic place"}
+}

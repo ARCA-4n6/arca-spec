@@ -100,7 +100,7 @@
           }
         }
       },
-      "description": "Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened."
+      "description": "When the app was used, e.g. start and end. The role recorded means when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened"
     },
     "parties": {
       "items": {
@@ -119,7 +119,8 @@
             "description": "Role for this usage, e.g. user = the person or account that used the app"
           }
         }
-      }
+      },
+      "description": "The person or account that used the app, if the source names one. Usually empty"
     },
     "files": {
       "items": {
@@ -139,7 +140,11 @@
             "description": "What the file is for the usage, e.g. icon = the icon of the app"
           }
         }
-      }
+      },
+      "description": "Files of the usage, e.g. a screenshot. Usually empty"
+    },
+    "text": {
+      "description": "Usually empty; what happened is in attrs.activity"
     },
     "attrs": {
       "type": "object",

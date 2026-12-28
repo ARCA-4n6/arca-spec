@@ -1,0 +1,14 @@
+{
+  "type": "event",
+  "times": [
+    {"role": "occurred", "raw": 1700000900, "encoding": "unix_seconds", "utc": "2023-11-14T22:28:20Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {
+    "category": "power", "subject": "battery", "state_as_stored": "Plugged In", "value": 80
+  },
+  "sources": [{"path": "data/system/example/power.db", "tables": ["battery"], "row": "id: 640"}],
+  "locator": "table=battery;rowid=640",
+  "raw": {"rowid": 640, "time": 1700000900, "state": "Plugged In", "percent": 80}
+}

@@ -35,7 +35,7 @@
           }
         }
       },
-      "description": "Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened."
+      "description": "When the entry was logged. The role recorded means when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened"
     },
     "parties": {
       "items": {
@@ -56,7 +56,8 @@
             "description": "Role in this entry, e.g. user = the account the entry names"
           }
         }
-      }
+      },
+      "description": "Accounts the entry names, e.g. who logged on. Usually empty"
     },
     "files": {
       "items": {
@@ -75,7 +76,11 @@
             "description": "What the file is for the entry, e.g. source = the log file"
           }
         }
-      }
+      },
+      "description": "Files of the entry, e.g. the log file. Usually empty"
+    },
+    "text": {
+      "description": "The log message as stored or as rendered by the tool"
     },
     "attrs": {
       "type": "object",

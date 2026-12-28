@@ -15,21 +15,24 @@
         "properties": {
           "role": {"anyOf": [{"enum": ["detected", "occurred"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. detected = the tool found it"}
         }
-      }
+      },
+      "description": "When the tool made the finding, or when the thing it found happened"
     },
     "parties": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["subject", "mentioned"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Role in this finding, e.g. subject = the party the finding is about"}
         }
-      }
+      },
+      "description": "Persons the finding is about. Usually empty"
     },
     "files": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["evidence", "report"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "evidence = file the finding refers to"}
         }
-      }
+      },
+      "description": "Files the finding refers to, e.g. the evidence file or a report"
     },
     "attrs": {
       "type": "object",

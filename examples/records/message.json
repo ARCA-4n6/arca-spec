@@ -1,0 +1,25 @@
+{
+  "type": "message",
+  "times": [
+    {"role": "sent", "raw": 1700000000, "encoding": "unix_seconds", "utc": "2023-11-14T22:13:20Z"},
+    {"role": "read", "raw": 1700000060, "encoding": "unix_seconds", "utc": "2023-11-14T22:14:20Z"}
+  ],
+  "parties": [
+    {"role": "from", "kind": "phone", "value": "+999 0000001", "value_norm": "+9990000001", "display_name": "Synthetic Person", "is_self": false},
+    {"role": "to", "kind": "phone", "value": "+999 0000002", "value_norm": "+9990000002", "is_self": true}
+  ],
+  "text": "Here is the picture",
+  "files": [
+    {"role": "attachment", "sha256": "0cc48162eedd91e73a1a4b602f8a87cd9fd3b34f1f5e97d12cf61a59ae1c3ad6",
+     "original_path": "data/media/0/Pictures/IMG_0001.jpg"}
+  ],
+  "attrs": {
+    "direction": "incoming", "kind": "media", "status": "read",
+    "service": "examplechat", "app": "com.example.chat", "app_name": "Example Chat",
+    "thread": {"id": "17", "label": "Synthetic Person", "is_group": false},
+    "source_message_id": "MSG-0007"
+  },
+  "sources": [{"path": "data/data/com.example.chat/databases/chat.db", "tables": ["message"], "row": "_id: 7"}],
+  "locator": "table=messages;rowid=4711",
+  "raw": {"rowid": 4711, "sender": "+999 0000001", "sent": 1700000000, "read": 1700000060, "body": "Here is the picture"}
+}

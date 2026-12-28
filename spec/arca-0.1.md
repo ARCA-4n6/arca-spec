@@ -72,7 +72,7 @@ One line of `records.jsonl`, here a chat message with two pictures, one of which
 
 **The way back:** `sources` leads back to the evidence: here row `_id: 7` of table `message` in `chat.db` on the phone. It is there only if the tool names the place. `locator` is a technical field: the position in the imported file, from which the record ID is computed.
 
-All fields with their allowed values are listed in [`fields.md`](fields.md), generated from the JSON Schemas in `schemas/0.1/`.
+All fields with their allowed values, and a filled-in example for every record type, are in [`fields.md`](fields.md), generated from the JSON Schemas in `schemas/0.1/`.
 
 ## 3. Package
 

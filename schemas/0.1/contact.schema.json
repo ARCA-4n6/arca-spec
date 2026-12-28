@@ -15,22 +15,26 @@
         "properties": {
           "role": {"anyOf": [{"enum": ["created", "modified", "last_contacted"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. created = the contact was saved"}
         }
-      }
+      },
+      "description": "When the entry was e.g. created or changed"
     },
     "parties": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["contact", "owner"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "contact = identifier of the contact; owner = owner of the address book"}
         }
-      }
+      },
+      "description": "The contact's phone numbers, e-mail addresses and other identifiers, one entry each"
     },
     "files": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["avatar", "attachment"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "What the file is for the contact, e.g. avatar = the contact's picture"}
         }
-      }
+      },
+      "description": "Files of the contact, e.g. the contact's picture"
     },
+    "text": {"description": "Usually empty; the name is in attrs.name, notes are in attrs.notes"},
     "attrs": {
       "type": "object",
       "properties": {

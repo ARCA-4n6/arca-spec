@@ -9,7 +9,7 @@
   "properties": {
     "type": {"const": "media"},
     "times": {
-      "description": "Times stated inside the media or by the tool; file system times belong in files.jsonl",
+      "description": "When the photo was taken, etc.: times stated inside the media or by the tool; file system times belong in files.jsonl",
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["captured", "created", "modified", "added"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. captured = the photo was taken"}
@@ -21,10 +21,11 @@
         "properties": {
           "role": {"anyOf": [{"enum": ["owner", "author", "depicted"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Role for this media, e.g. author = the person who made it, depicted = the person shown"}
         }
-      }
+      },
+      "description": "Owner, author or persons shown, if the source names them. Usually empty"
     },
     "files": {
-      "description": "Exactly one file has the role self; its content is in the package",
+      "description": "The media file itself and e.g. its thumbnail. Exactly one file has the role self; its content is in the package",
       "minItems": 1,
       "contains": {"properties": {"role": {"const": "self"}, "missing": {"not": {}}}, "required": ["role"]},
       "minContains": 1,
@@ -35,6 +36,7 @@
         }
       }
     },
+    "text": {"description": "Text stored with the media, e.g. a caption. Usually empty"},
     "attrs": {
       "type": "object",
       "properties": {

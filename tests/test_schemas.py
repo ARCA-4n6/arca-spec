@@ -227,6 +227,27 @@ def test_source_in_the_evidence(entry, ok):
         assert (S.errors(f"{rtype}.schema.json", record) == []) is ok
 
 
+# ------------------------------------------------------------------ examples of the record types
+RECORD_TYPES = S.docs["common.schema.json"]["$defs"]["record_type"]["enum"]
+RECORD_EXAMPLES = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "examples" / "records").glob("*.json")}
+
+
+def test_every_record_type_has_an_example():
+    assert sorted(RECORD_EXAMPLES) == sorted(RECORD_TYPES)
+
+
+@pytest.mark.parametrize("rtype", sorted(RECORD_EXAMPLES))
+def test_record_example_is_valid(rtype):
+    """Valid against the schema of its type, and every utc is what raw and encoding give."""
+    record = RECORD_EXAMPLES[rtype]
+    assert record["type"] == rtype
+    assert S.errors(f"{rtype}.schema.json", record) == []
+    encodings = {e["name"]: e for e in REGISTRY["encodings"]}
+    for t in record["times"]:
+        if t["utc"]:
+            assert_converts(encodings[t["encoding"]], t["raw"], t["utc"])
+
+
 # ------------------------------------------------------------------ timestamp encodings
 REGISTRY = json.loads((SCHEMAS / "timestamp-encodings.json").read_text(encoding="utf-8"))
 UNIT_SECONDS = {"s": 1, "ms": 1e-3, "us": 1e-6, "ns": 1e-9, "100ns": 1e-7}
@@ -243,7 +264,10 @@ def test_registry_names_match_schema_enum():
 
 @pytest.mark.parametrize("enc", REGISTRY["encodings"], ids=[e["name"] for e in REGISTRY["encodings"]])
 def test_registry_examples_convert_to_their_utc(enc):
-    raw, utc = enc["example"]["raw"], enc["example"]["utc"]
+    assert_converts(enc, enc["example"]["raw"], enc["example"]["utc"])
+
+
+def assert_converts(enc, raw, utc):
     expected = dt.datetime.fromisoformat(utc.replace("Z", "+00:00"))
     if enc["epoch"]:
         epoch = dt.datetime.fromisoformat(enc["epoch"].replace("Z", "+00:00"))

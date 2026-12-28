@@ -13,22 +13,26 @@
         "properties": {
           "role": {"anyOf": [{"enum": ["start", "connected", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. connected = the call was answered"}
         }
-      }
+      },
+      "description": "When the call started, was answered and ended"
     },
     "parties": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["from", "to", "participant"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Role in this call, e.g. from = caller, to = called party"}
         }
-      }
+      },
+      "description": "Caller, called party and other participants"
     },
     "files": {
       "items": {
         "properties": {
           "role": {"anyOf": [{"enum": ["recording", "voicemail", "avatar"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "What the file is for the call, e.g. recording"}
         }
-      }
+      },
+      "description": "Files of the call, e.g. a voicemail or a recording"
     },
+    "text": {"description": "Text for the call, e.g. the transcription of a voicemail. Empty for most calls"},
     "attrs": {
       "type": "object",
       "properties": {

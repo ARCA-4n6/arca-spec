@@ -1,0 +1,12 @@
+{
+  "type": "other",
+  "times": [
+    {"role": "x-modified", "raw": 1700001000, "encoding": "unix_seconds", "utc": "2023-11-14T22:30:00Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {"table": "settings"},
+  "sources": [{"path": "data/data/com.example.chat/databases/chat.db", "tables": ["settings"], "row": "_id: 2"}],
+  "locator": "table=settings;rowid=2",
+  "raw": {"rowid": 2, "key": "theme", "value": "dark", "modified": 1700001000}
+}

@@ -8,6 +8,6 @@
   "type": "object",
   "properties": {
     "type": {"const": "other"},
-    "attrs": {"type": "object"}
+    "attrs": {"type": "object", "description": "Any fields; for this type there is no fixed list"}
   }
 }

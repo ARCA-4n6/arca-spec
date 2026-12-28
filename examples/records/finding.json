@@ -1,0 +1,16 @@
+{
+  "type": "finding",
+  "times": [
+    {"role": "detected", "raw": "2026-12-20T16:40:00Z", "encoding": "iso8601", "utc": "2026-12-20T16:40:00Z"}
+  ],
+  "parties": [],
+  "text": "Keyword 'picture' found in a message",
+  "files": [],
+  "attrs": {
+    "category": "keyword", "value": "picture", "rule": "example-keywords", "rule_version": "1.2", "confidence": 1,
+    "records": ["3f7a4fb5ae98d2eb9a3fba3d85ab7e6c"]
+  },
+  "locator": "table=hits;rowid=5",
+  "raw": {"rowid": 5, "list": "example-keywords 1.2", "keyword": "picture", "table": "messages", "row": 4711,
+          "found": "2026-12-20T16:40:00Z"}
+}

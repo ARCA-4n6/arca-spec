@@ -1,0 +1,17 @@
+{
+  "type": "web_visit",
+  "times": [
+    {"role": "visited", "raw": 13344474200000000, "encoding": "webkit_microseconds", "utc": "2023-11-14T22:23:20Z"}
+  ],
+  "parties": [],
+  "files": [],
+  "attrs": {
+    "scope": "visit", "url": "https://example.invalid/page", "title": "Example page",
+    "browser": "ExampleBrowser", "profile": "Default", "transition": "link", "duration_s": 42,
+    "source_visit_id": "301", "from_visit_id": "300", "from_url": "https://example.invalid/"
+  },
+  "sources": [{"path": "data/data/com.example.browser/History", "tables": ["visits", "urls"], "row": "id: 301"}],
+  "locator": "table=visits;rowid=301",
+  "raw": {"rowid": 301, "visit_time": 13344474200000000, "url": "https://example.invalid/page", "title": "Example page",
+          "visit_duration": 42, "transition": "link", "from_visit": 300}
+}
