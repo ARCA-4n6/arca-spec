@@ -346,3 +346,19 @@ The repository contains the JSON Schemas, a reference validator (`tools/arca_val
 The specification and its schemas are released together under one version. `format_version` in the manifest names the folder `schemas/<major.minor>/` a package is validated against. The `version` in each schema shows in which release that schema last changed. A reader MUST refuse a major version it does not know and SHOULD read newer minor versions, ignoring unknown fields.
 
 ARCA complements CASE/UCO (exchange as linked data) and AFF4-L (container for logical evidence). Mappings to both are planned as separate documents.
+
+## 11. Open question: storage format
+
+How should the records be stored inside a package? Version 0.1 as written here uses option A. The question is open until the first release. The fields are the same in both options, and pictures, videos and other files stay in the ZIP either way.
+
+**Option A: JSON lines in the ZIP (as specified today).** One line of text per record.
+
+- Can be read with any programming language, if need be with a text editor.
+- An importer only writes text, one line per record.
+- Errors are found by the validator, or while writing if the importer checks each line against the schema. To search or filter, a reader has to load the records first.
+
+**Option B: records in an SQLite database next to the ZIP.** Predefined tables, several rows per record.
+
+- Can be searched and filtered with SQL directly in the package.
+- The database itself rejects missing required fields, unknown values and duplicate IDs. References between tables are checked only if the importer switches this on, and a file missing in the ZIP is not noticed, so a validator is still needed.
+- Needs SQLite to read and write, and takes more space than compressed text.
