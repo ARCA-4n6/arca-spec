@@ -31,7 +31,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "Which moment the time describes, e.g. visited = the page was opened"
           }
         }
       },
@@ -50,7 +51,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "Role for this visit, e.g. user = the person or account that browsed"
           }
         }
       }
@@ -70,7 +72,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "What the file is for the visit, e.g. favicon = the icon of the website"
           }
         }
       }
@@ -84,7 +87,8 @@
       "properties": {
         "url": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Address of the page as stored, e.g. https://example.invalid/page"
         },
         "scope": {
           "enum": [
@@ -97,7 +101,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "Title of the page as stored, e.g. Example page"
         },
         "browser": {
           "type": [
@@ -118,14 +123,16 @@
             "integer",
             "null"
           ],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Number of visits to this URL as stored, e.g. 5"
         },
         "typed_count": {
           "type": [
             "integer",
             "null"
           ],
-          "minimum": 0
+          "minimum": 0,
+          "description": "How often the URL was typed in, as stored, e.g. 2"
         },
         "typed": {
           "type": [
@@ -202,7 +209,8 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "true if the tool reports the entry as deleted, false if it reports it as not deleted, null if it does not say"
         },
         "deleted_how": {
           "type": [

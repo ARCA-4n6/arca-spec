@@ -11,21 +11,21 @@
     "times": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["recorded", "start", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["recorded", "start", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. recorded = the position was stored; start and end = a stay"}
         }
       }
     },
     "parties": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["owner"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["owner"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Role for this position, e.g. owner = the person the position belongs to"}
         }
       }
     },
     "files": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["source", "thumbnail"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["source", "thumbnail"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "What the file is for the position, e.g. source = the photo it was read from"}
         }
       }
     },
@@ -36,14 +36,14 @@
         "latitude": {"type": "number", "minimum": -90, "maximum": 90, "description": "WGS 84, decimal degrees"},
         "longitude": {"type": "number", "minimum": -180, "maximum": 180, "description": "WGS 84, decimal degrees"},
         "accuracy_m": {"type": ["number", "null"], "minimum": 0, "description": "Horizontal accuracy in metres as stated by the source"},
-        "altitude_m": {"type": ["number", "null"]},
-        "speed_mps": {"type": ["number", "null"]},
-        "heading_deg": {"type": ["number", "null"]},
+        "altitude_m": {"type": ["number", "null"], "description": "Altitude in metres as stated by the source, e.g. 112.5"},
+        "speed_mps": {"type": ["number", "null"], "description": "Speed in metres per second as stated by the source, e.g. 1.4"},
+        "heading_deg": {"type": ["number", "null"], "description": "Direction of movement in degrees as stated by the source, e.g. 90"},
         "fix_source": {"enum": ["gps", "gnss", "wifi", "cell", "ip", "exif", "manual", "other", "unknown", null], "description": "Source of the fix"},
         "label": {"type": ["string", "null"], "description": "Place name or address as stored"},
         "app": {"type": ["string", "null"], "description": "Bundle or package id of the app that stored the location"},
         "app_name": {"type": ["string", "null"], "description": "Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from"},
-        "deleted": {"type": ["boolean", "null"]},
+        "deleted": {"type": ["boolean", "null"], "description": "true if the tool reports the position as deleted, false if it reports it as not deleted, null if it does not say"},
         "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
         "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}
       },

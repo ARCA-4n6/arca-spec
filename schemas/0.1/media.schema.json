@@ -12,14 +12,14 @@
       "description": "Times stated inside the media or by the tool; file system times belong in files.jsonl",
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["captured", "created", "modified", "added"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["captured", "created", "modified", "added"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. captured = the photo was taken"}
         }
       }
     },
     "parties": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["owner", "author", "depicted"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["owner", "author", "depicted"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Role for this media, e.g. author = the person who made it, depicted = the person shown"}
         }
       }
     },
@@ -31,26 +31,26 @@
       "maxContains": 1,
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["self", "thumbnail", "preview", "sidecar"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["self", "thumbnail", "preview", "sidecar"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "What the file is for the record, e.g. self = the photo itself, thumbnail = its small preview"}
         }
       }
     },
     "attrs": {
       "type": "object",
       "properties": {
-        "media_kind": {"enum": ["image", "video", "audio", "document", "other", null]},
-        "mime": {"type": ["string", "null"]},
-        "width": {"type": ["integer", "null"], "minimum": 0},
-        "height": {"type": ["integer", "null"], "minimum": 0},
-        "duration_s": {"type": ["number", "null"], "minimum": 0},
-        "camera_make": {"type": ["string", "null"]},
-        "camera_model": {"type": ["string", "null"]},
+        "media_kind": {"enum": ["image", "video", "audio", "document", "other", null], "description": "Kind of media, e.g. image"},
+        "mime": {"type": ["string", "null"], "description": "MIME type as stated by the source, e.g. image/jpeg"},
+        "width": {"type": ["integer", "null"], "minimum": 0, "description": "Width in pixels, e.g. 4032"},
+        "height": {"type": ["integer", "null"], "minimum": 0, "description": "Height in pixels, e.g. 3024"},
+        "duration_s": {"type": ["number", "null"], "minimum": 0, "description": "Length of a video or audio in seconds, e.g. 12.5"},
+        "camera_make": {"type": ["string", "null"], "description": "Manufacturer of the camera as stored, e.g. from EXIF: ExampleCam"},
+        "camera_model": {"type": ["string", "null"], "description": "Model of the camera as stored, e.g. from EXIF: EC-100"},
         "latitude": {"type": ["number", "null"], "minimum": -90, "maximum": 90, "description": "WGS 84, decimal degrees, e.g. from EXIF"},
         "longitude": {"type": ["number", "null"], "minimum": -180, "maximum": 180, "description": "WGS 84, decimal degrees, e.g. from EXIF"},
         "app": {"type": ["string", "null"], "description": "Bundle or package id of the app that stored the media"},
         "app_name": {"type": ["string", "null"], "description": "Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from"},
-        "album": {"type": ["string", "null"]},
-        "deleted": {"type": ["boolean", "null"]},
+        "album": {"type": ["string", "null"], "description": "Album or folder name in the gallery as stored, e.g. Screenshots"},
+        "deleted": {"type": ["boolean", "null"], "description": "true if the tool reports the media as deleted, false if it reports it as not deleted, null if it does not say"},
         "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
         "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}
       },

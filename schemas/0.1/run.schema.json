@@ -8,21 +8,21 @@
     "core": {
       "type": "object",
       "properties": {
-        "run_id": {"$ref": "common.schema.json#/$defs/uuid"},
+        "run_id": {"$ref": "common.schema.json#/$defs/uuid", "description": "Unique id of the run, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e"},
         "kind": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_-]*$",
           "description": "Kind of run, e.g. import."
         },
-        "plugin": {"$ref": "common.schema.json#/$defs/name_version"},
+        "plugin": {"$ref": "common.schema.json#/$defs/name_version", "description": "The importer that read the input, e.g. example-importer 0.1.0"},
         "tool": {
           "anyOf": [{"$ref": "common.schema.json#/$defs/name_version"}, {"type": "null"}],
           "description": "Tool that produced the input, as reported by the input; null if there is none"
         },
-        "host": {"$ref": "common.schema.json#/$defs/name_version"},
-        "started_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
-        "finished_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
-        "operator": {"type": ["string", "null"]},
+        "host": {"$ref": "common.schema.json#/$defs/name_version", "description": "The application that wrote the package, e.g. ExampleHost 1.0; it can be the importer itself"},
+        "started_utc": {"$ref": "common.schema.json#/$defs/utc_datetime", "description": "When the run started, e.g. 2026-12-20T17:01:00Z"},
+        "finished_utc": {"$ref": "common.schema.json#/$defs/utc_datetime", "description": "When the run ended, e.g. 2026-12-20T17:09:30Z"},
+        "operator": {"type": ["string", "null"], "description": "Who ran the import, e.g. analyst01; null if not stated"},
         "devices": {
           "type": "array",
           "items": {"$ref": "common.schema.json#/$defs/device"},
@@ -34,14 +34,15 @@
             "type": "object",
             "required": ["name", "size", "sha256"],
             "properties": {
-              "name": {"type": "string", "minLength": 1},
-              "size": {"type": "integer", "minimum": 0},
-              "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+              "name": {"type": "string", "minLength": 1, "description": "File name of the input, e.g. export.db"},
+              "size": {"type": "integer", "minimum": 0, "description": "Size of the input in bytes, e.g. 104857600"},
+              "sha256": {"$ref": "common.schema.json#/$defs/sha256", "description": "SHA-256 of the input, to recognize the file again"},
               "md5": {"anyOf": [{"$ref": "common.schema.json#/$defs/md5"}, {"type": "null"}], "description": "Only when supplied, for comparison with tool reports"},
               "sha1": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha1"}, {"type": "null"}], "description": "Only when supplied, for comparison with tool reports"}
             },
             "additionalProperties": false
-          }
+          },
+          "description": "The files that were imported, e.g. the export of the tool"
         },
         "selection": {
           "anyOf": [{"$ref": "common.schema.json#/$defs/selection"}, {"type": "null"}],
@@ -51,11 +52,12 @@
           "type": "object",
           "required": ["records", "files", "rejected"],
           "properties": {
-            "records": {"type": "integer", "minimum": 0},
-            "files": {"type": "integer", "minimum": 0},
-            "rejected": {"type": "integer", "minimum": 0}
+            "records": {"type": "integer", "minimum": 0, "description": "Number of stored records, e.g. 1250000"},
+            "files": {"type": "integer", "minimum": 0, "description": "Number of stored files, e.g. 84000"},
+            "rejected": {"type": "integer", "minimum": 0, "description": "Number of lines in rejected.jsonl, e.g. 12"}
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "How much the run stored, for checking completeness"
         },
         "prev_hash": {
           "anyOf": [{"$ref": "common.schema.json#/$defs/sha256"}, {"type": "null"}],

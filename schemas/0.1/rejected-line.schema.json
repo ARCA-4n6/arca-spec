@@ -8,9 +8,9 @@
   "required": ["file", "line_number", "line", "reason"],
   "properties": {
     "file": {"type": "string", "minLength": 1, "description": "Output file the line came from, e.g. records.jsonl"},
-    "line_number": {"type": "integer", "minimum": 1},
+    "line_number": {"type": "integer", "minimum": 1, "description": "Number of the line in that file, starting at 1, e.g. 4711"},
     "line": {"type": "string", "description": "The rejected line exactly as delivered"},
-    "reason": {"type": "string", "minLength": 1}
+    "reason": {"type": "string", "minLength": 1, "description": "Why the line was rejected, e.g. locator is missing"}
   },
   "additionalProperties": false
 }

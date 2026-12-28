@@ -30,7 +30,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "Which moment the time describes, e.g. logged = the time in the log line"
           }
         }
       },
@@ -51,7 +52,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "Role in this entry, e.g. user = the account the entry names"
           }
         }
       }
@@ -69,7 +71,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "What the file is for the entry, e.g. source = the log file"
           }
         }
       }
@@ -89,7 +92,8 @@
             "logcat",
             "text",
             "other"
-          ]
+          ],
+          "description": "Kind of log, e.g. evtx = Windows event log"
         },
         "level": {
           "enum": [
@@ -109,7 +113,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "Severity exactly as stored, e.g. info. The normalized value is in level"
         },
         "event_id": {
           "type": [
@@ -151,28 +156,33 @@
                 "integer",
                 "null"
               ],
-              "minimum": 0
+              "minimum": 0,
+              "description": "Process id, e.g. 42"
             },
             "tid": {
               "type": [
                 "integer",
                 "null"
               ],
-              "minimum": 0
+              "minimum": 0,
+              "description": "Thread id, e.g. 7"
             },
             "name": {
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "description": "Name of the process, e.g. exampled"
             },
             "path": {
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "description": "Path of the program, e.g. /usr/bin/exampled"
             }
-          }
+          },
+          "description": "The process that wrote the entry"
         },
         "user_name": {
           "type": [
@@ -234,7 +244,8 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "true if the tool reports the entry as deleted, false if it reports it as not deleted, null if it does not say"
         },
         "deleted_how": {
           "type": [

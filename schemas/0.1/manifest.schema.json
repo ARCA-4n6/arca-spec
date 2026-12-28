@@ -7,11 +7,11 @@
   "type": "object",
   "required": ["format", "format_version", "package_id", "title", "created_utc", "origin", "runs", "signatures"],
   "properties": {
-    "format": {"const": "arca"},
-    "format_version": {"const": "0.1"},
-    "package_id": {"$ref": "common.schema.json#/$defs/uuid"},
-    "title": {"type": "string"},
-    "created_utc": {"$ref": "common.schema.json#/$defs/utc_datetime"},
+    "format": {"const": "arca", "description": "Marks the folder as an ARCA package; always arca"},
+    "format_version": {"const": "0.1", "description": "Version of ARCA the package follows, e.g. 0.1"},
+    "package_id": {"$ref": "common.schema.json#/$defs/uuid", "description": "Unique id of the package, e.g. 0193f4b2-6c1e-7a3d-9f20-5b8e2c1d4a77"},
+    "title": {"type": "string", "description": "Readable name of the package, e.g. Synthetic test case 01"},
+    "created_utc": {"$ref": "common.schema.json#/$defs/utc_datetime", "description": "When the package was created, e.g. 2026-12-20T17:00:00Z"},
     "origin": {
       "description": "For a package derived from another (e.g. a selection): the source package_id and its latest entry_hash",
       "anyOf": [
@@ -27,7 +27,7 @@
         {"type": "null"}
       ]
     },
-    "runs": {"type": "array", "items": {"$ref": "#/$defs/run_entry"}},
+    "runs": {"type": "array", "items": {"$ref": "#/$defs/run_entry"}, "description": "The imports in this package, one entry per import"},
     "signatures": {
       "description": "Detached signatures over the latest entry_hash, algorithm and key identifier per entry [Proposal].",
       "type": "array",
@@ -35,8 +35,8 @@
         "type": "object",
         "required": ["algorithm", "key_id"],
         "properties": {
-          "algorithm": {"type": "string", "minLength": 1},
-          "key_id": {"type": "string", "minLength": 1}
+          "algorithm": {"type": "string", "minLength": 1, "description": "Signature method, e.g. ed25519"},
+          "key_id": {"type": "string", "minLength": 1, "description": "Name of the key the signature was made with, e.g. lab-key-01"}
         }
       }
     }
@@ -60,13 +60,14 @@
                 "pattern": "^containers/r-[0-9a-f-]+-[0-9]{3}\\.zip$",
                 "description": "Segment path relative to the package root"
               },
-              "size": {"type": "integer", "minimum": 0},
-              "sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+              "size": {"type": "integer", "minimum": 0, "description": "Size of the ZIP file in bytes, e.g. 3758096384"},
+              "sha256": {"$ref": "common.schema.json#/$defs/sha256", "description": "SHA-256 of the ZIP file, to detect changes"}
             },
             "additionalProperties": false
-          }
+          },
+          "description": "The ZIP files this run wrote, e.g. containers/r-0193f4b3-000.zip"
         },
-        "entry_hash": {"$ref": "common.schema.json#/$defs/sha256"}
+        "entry_hash": {"$ref": "common.schema.json#/$defs/sha256", "description": "SHA-256 over this run entry, to detect changes (spec section 9.1)"}
       },
       "unevaluatedProperties": false
     }

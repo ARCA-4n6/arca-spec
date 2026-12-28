@@ -95,7 +95,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "Which moment the time describes, e.g. start = the app came to the foreground"
           }
         }
       },
@@ -114,7 +115,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "Role for this usage, e.g. user = the person or account that used the app"
           }
         }
       }
@@ -133,7 +135,8 @@
               {
                 "$ref": "common.schema.json#/$defs/x_role"
               }
-            ]
+            ],
+            "description": "What the file is for the usage, e.g. icon = the icon of the app"
           }
         }
       }
@@ -161,7 +164,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "Version of the app as stored, e.g. 2.1.0"
         },
         "activity": {
           "enum": [
@@ -196,13 +200,15 @@
             "integer",
             "null"
           ],
-          "minimum": 0
+          "minimum": 0,
+          "description": "How often the app was started, as stored, e.g. 3"
         },
         "launch_reason": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "Why the app was started, exactly as stored by the source, e.g. from a notification"
         },
         "component": {
           "type": [
@@ -247,7 +253,8 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "true if the tool reports the entry as deleted, false if it reports it as not deleted, null if it does not say"
         },
         "deleted_how": {
           "type": [

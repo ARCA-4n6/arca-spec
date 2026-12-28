@@ -9,13 +9,13 @@
       "type": "object",
       "required": ["role", "raw", "encoding"],
       "properties": {
-        "role": {"type": "string"},
-        "raw": {"type": ["string", "number"]},
-        "encoding": {"type": "string"},
-        "utc": {"type": ["string", "null"], "format": "date-time"},
+        "role": {"type": "string", "description": "Which moment the time describes, e.g. sent"},
+        "raw": {"type": ["string", "number"], "description": "The time exactly as stored, e.g. 1700000000"},
+        "encoding": {"type": "string", "description": "How raw is to be read, a name from timestamp-encodings.json, e.g. unix_seconds"},
+        "utc": {"type": ["string", "null"], "format": "date-time", "description": "The time converted to UTC, e.g. 2023-11-14T22:13:20Z; null if it cannot be converted"},
         "tz_assumed": {"type": ["string", "null"], "description": "Zone applied to a local-time value; unknown = local time whose zone is not known, utc is then null or absent (spec section 4.4)"},
-        "precision": {"enum": ["s", "ms", "us", "ns", "min", "day", null]},
-        "source_note": {"type": ["string", "null"]}
+        "precision": {"enum": ["s", "ms", "us", "ns", "min", "day", null], "description": "Smallest unit the value states, e.g. s = to the second, day = only a date"},
+        "source_note": {"type": ["string", "null"], "description": "Remark by the importer on where the value comes from, e.g. already converted to UTC by the tool"}
       },
       "additionalProperties": false,
       "if": {"properties": {"tz_assumed": {"const": "unknown"}}, "required": ["tz_assumed"]},
@@ -25,12 +25,12 @@
       "type": "object",
       "required": ["role", "kind", "value"],
       "properties": {
-        "role": {"type": "string"},
-        "kind": {"enum": ["phone", "email", "user_id", "handle", "name", "other"]},
-        "value": {"type": "string", "minLength": 1},
-        "value_norm": {"type": ["string", "null"]},
-        "display_name": {"type": ["string", "null"]},
-        "is_self": {"type": ["boolean", "null"]}
+        "role": {"type": "string", "description": "What the party did in this record, e.g. from = sender"},
+        "kind": {"enum": ["phone", "email", "user_id", "handle", "name", "other"], "description": "What value is, e.g. phone for a phone number"},
+        "value": {"type": "string", "minLength": 1, "description": "The number, address, id or name as stored, e.g. +999 0000001"},
+        "value_norm": {"type": ["string", "null"], "description": "value in a uniform spelling, for comparing, e.g. +9990000001"},
+        "display_name": {"type": ["string", "null"], "description": "Name shown for the party, e.g. Synthetic Person"},
+        "is_self": {"type": ["boolean", "null"], "description": "true if the party is the owner of the device or account, false if not, null if not known"}
       },
       "additionalProperties": false
     },
@@ -43,7 +43,7 @@
         {"required": ["missing"]}
       ],
       "properties": {
-        "role": {"type": "string"},
+        "role": {"type": "string", "description": "What the file is for the record, e.g. attachment"},
         "sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}], "description": "Names the content in files/<sha256>. For a missing file: hash as stated by the source, if any"},
         "missing": {"enum": ["not_in_source", "remote_only", "unreadable", "unknown"], "description": "Only if the content is not in the package. not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say"},
         "original_path": {"type": ["string", "null"], "description": "Path of this file on the source, only as stated by the tool; never a source of the record"},
@@ -96,15 +96,15 @@
       "type": "object",
       "required": ["type", "locator", "times", "parties", "files", "attrs", "raw"],
       "properties": {
-        "type": {"type": "string"},
-        "locator": {"type": "string", "minLength": 1},
-        "times": {"type": "array", "items": {"$ref": "#/$defs/timestamp"}},
-        "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}},
-        "text": {"type": ["string", "null"]},
-        "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}},
-        "sources": {"type": "array", "items": {"$ref": "#/$defs/evidence_source"}, "description": "Where in the evidence the record was read from, only as stated by the tool (spec section 5.2)"},
-        "attrs": {"type": "object"},
-        "raw": {"type": "object"},
+        "type": {"type": "string", "description": "What kind of item the record is, e.g. message"},
+        "locator": {"type": "string", "minLength": 1, "description": "Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1)"},
+        "times": {"type": "array", "items": {"$ref": "#/$defs/timestamp"}, "description": "When: all times the tool states for the record, e.g. sent and read"},
+        "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}, "description": "Who: persons or accounts involved, e.g. sender and recipient"},
+        "text": {"type": ["string", "null"], "description": "What: the text of the record, e.g. the message body"},
+        "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}, "description": "Files that belong to the record, e.g. the picture attached to a message"},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/evidence_source"}, "description": "Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2)"},
+        "attrs": {"type": "object", "description": "Fields of this record type, e.g. the direction of a message"},
+        "raw": {"type": "object", "description": "The complete record as the tool delivered it, with the tool's own field names, e.g. {\"rowid\": 4711, \"date\": 1700000000}"},
         "device_id": {
           "type": "string",
           "minLength": 1,
@@ -144,8 +144,8 @@
       "type": "object",
       "required": ["name", "version"],
       "properties": {
-        "name": {"type": "string", "minLength": 1},
-        "version": {"type": ["string", "null"]}
+        "name": {"type": "string", "minLength": 1, "description": "Name of the program, e.g. ExampleTool"},
+        "version": {"type": ["string", "null"], "description": "Version as the program states it, e.g. 1.0; null if not known"}
       },
       "additionalProperties": false
     },
@@ -154,8 +154,8 @@
       "description": "Device or data source (spec section 3.2): one entry of a run's devices.",
       "required": ["device_id"],
       "properties": {
-        "device_id": {"type": "string", "minLength": 1},
-        "label": {"type": ["string", "null"]},
+        "device_id": {"type": "string", "minLength": 1, "description": "Short id of the device inside the package, e.g. dev-01. Records refer to it"},
+        "label": {"type": ["string", "null"], "description": "Readable name of the device, e.g. Phone A"},
         "identifiers": {
           "type": ["object", "null"],
           "description": "Identifiers as reported, e.g. serial number or IMEI; values as strings",
@@ -178,13 +178,13 @@
       "type": "object",
       "required": ["source_sha256", "locator", "tool", "tool_version", "plugin", "plugin_version", "run_id"],
       "properties": {
-        "source_sha256": {"$ref": "#/$defs/sha256"},
-        "locator": {"type": "string", "minLength": 1},
-        "tool": {"type": ["string", "null"]},
-        "tool_version": {"type": ["string", "null"]},
-        "plugin": {"type": "string", "minLength": 1},
-        "plugin_version": {"type": "string", "minLength": 1},
-        "run_id": {"$ref": "#/$defs/uuid"}
+        "source_sha256": {"$ref": "#/$defs/sha256", "description": "SHA-256 of the imported file the record was read from"},
+        "locator": {"type": "string", "minLength": 1, "description": "Where in that file the record was read, same value as locator of the record, e.g. table=messages;rowid=4711"},
+        "tool": {"type": ["string", "null"], "description": "Tool that produced the imported file, e.g. ExampleTool; null if not known"},
+        "tool_version": {"type": ["string", "null"], "description": "Version of that tool as it states it, e.g. 1.0; null if not known"},
+        "plugin": {"type": "string", "minLength": 1, "description": "Importer that read the file, e.g. example-importer"},
+        "plugin_version": {"type": "string", "minLength": 1, "description": "Version of the importer, e.g. 0.1.0"},
+        "run_id": {"$ref": "#/$defs/uuid", "description": "Run (import) the record came in with, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e"}
       },
       "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
       "additionalProperties": false
@@ -194,9 +194,9 @@
       "type": "object",
       "required": ["record_id", "run_id", "provenance"],
       "properties": {
-        "record_id": {"$ref": "#/$defs/record_id"},
-        "run_id": {"$ref": "#/$defs/uuid"},
-        "provenance": {"$ref": "#/$defs/provenance"}
+        "record_id": {"$ref": "#/$defs/record_id", "description": "Id of the record, computed from source_sha256, locator and type, e.g. 3f7a4fb5ae98d2eb9a3fba3d85ab7e6c. Importing the same file again gives the same id"},
+        "run_id": {"$ref": "#/$defs/uuid", "description": "Run (import) the record came in with, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e"},
+        "provenance": {"$ref": "#/$defs/provenance", "description": "Which imported file, tool and importer the record came from, e.g. ExampleTool 1.0 read by example-importer 0.1.0"}
       }
     }
   }

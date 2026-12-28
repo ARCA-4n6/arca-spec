@@ -65,10 +65,24 @@ One line of `records.jsonl`, here a chat message with two pictures, one of which
 | `times`, `parties`, `text` | When, who, what |
 | `attrs` | Fields of this record type, e.g. the direction of a message |
 | `files` | Files that **belong to** the record, e.g. attachments (section 4.3) |
-| `locator` | Where the record is **in the tool's output** that was imported (section 5.1) |
-| `sources` | Where the record was **in the evidence**, e.g. in which database of the phone (section 5.2) |
+| `locator` | Where the importer read the record **in the tool's output** (section 5.1) |
+| `sources` | Where the item was **in the evidence**, e.g. in which database of the phone (section 5.2) |
 | `raw` | The complete record as the tool delivered it |
 | `provenance` | Which input, tool and importer it came from (section 5.1) |
+
+**`locator` and `sources`** point to two different stations on the way of the message:
+
+```
+extraction of the phone  -->  output of the tool  -->  ARCA
+        sources                    locator
+```
+
+| Field | In the example | What it lets you check |
+| --- | --- | --- |
+| `sources` | Row `_id: 7` of table `message` in `chat.db` on the phone | Did the tool read the message correctly from the extraction? |
+| `locator` | Row 4711 of table `messages` in the output of ExampleTool | Did ARCA take the message over correctly from the tool? |
+
+`locator` is always there. `sources` is there only if the tool names the place.
 
 All fields with their allowed values are listed in [`fields.md`](fields.md), generated from the JSON Schemas in `schemas/0.1/`.
 

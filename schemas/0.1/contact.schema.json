@@ -13,7 +13,7 @@
     "times": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["created", "modified", "last_contacted"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["created", "modified", "last_contacted"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. created = the contact was saved"}
         }
       }
     },
@@ -27,7 +27,7 @@
     "files": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["avatar", "attachment"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["avatar", "attachment"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "What the file is for the contact, e.g. avatar = the contact's picture"}
         }
       }
     },
@@ -35,14 +35,14 @@
       "type": "object",
       "properties": {
         "name": {"type": ["string", "null"], "description": "Display name as stored"},
-        "given_name": {"type": ["string", "null"]},
-        "family_name": {"type": ["string", "null"]},
-        "organization": {"type": ["string", "null"]},
-        "notes": {"type": ["string", "null"]},
+        "given_name": {"type": ["string", "null"], "description": "First name as stored, e.g. Synthetic"},
+        "family_name": {"type": ["string", "null"], "description": "Last name as stored, e.g. Person"},
+        "organization": {"type": ["string", "null"], "description": "Company or organization as stored, e.g. Example Org"},
+        "notes": {"type": ["string", "null"], "description": "Notes on the contact as stored, e.g. met at the test lab"},
         "app": {"type": ["string", "null"], "description": "Bundle or package id of the app that stored the contact"},
         "app_name": {"type": ["string", "null"], "description": "Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from"},
         "account": {"type": ["string", "null"], "description": "Account the contact belongs to, as stored"},
-        "deleted": {"type": ["boolean", "null"]},
+        "deleted": {"type": ["boolean", "null"], "description": "true if the tool reports the contact as deleted, false if it reports it as not deleted, null if it does not say"},
         "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
         "source_contact_id": {"type": ["string", "null"], "description": "The app's own id for the contact"},
         "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}

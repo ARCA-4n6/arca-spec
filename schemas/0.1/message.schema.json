@@ -35,7 +35,8 @@
               {
                 "pattern": "^x-[a-z0-9_.-]+$"
               }
-            ]
+            ],
+            "description": "Which moment the time describes, e.g. read = when the message was read. message = the tool shows a time without saying which moment it is"
           }
         }
       }
@@ -57,7 +58,8 @@
               {
                 "pattern": "^x-[a-z0-9_.-]+$"
               }
-            ]
+            ],
+            "description": "Role in this message, e.g. from = sender, to = recipient"
           }
         }
       }
@@ -72,7 +74,8 @@
               "voice_note",
               "sticker",
               "avatar"
-            ]
+            ],
+            "description": "What the file is for the message, e.g. attachment = a picture sent with it"
           }
         }
       }
@@ -88,7 +91,8 @@
             "incoming",
             "outgoing",
             "unknown"
-          ]
+          ],
+          "description": "From the device owner's point of view, e.g. incoming = received by the owner"
         },
         "service": {
           "type": [
@@ -121,7 +125,8 @@
             "system",
             "other",
             null
-          ]
+          ],
+          "description": "Nature of the message, e.g. text, or system for a notice such as \"X joined the group\""
         },
         "thread": {
           "type": [
@@ -133,22 +138,26 @@
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "description": "Id of the conversation, unique within the source, e.g. 17"
             },
             "label": {
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "description": "Name of the conversation as shown, e.g. Test chat"
             },
             "is_group": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "true for a group, false for a conversation of two, null if not known"
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "The conversation the message belongs to, e.g. a chat or group"
         },
         "source_message_id": {
           "type": [
@@ -174,13 +183,15 @@
             "failed",
             "unknown",
             null
-          ]
+          ],
+          "description": "Delivery state as stored, e.g. delivered"
         },
         "deleted": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "true if the tool reports the message as deleted, false if it reports it as not deleted, null if it does not say"
         },
         "deleted_how": {
           "type": [
@@ -193,19 +204,22 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "true if the source marks the message as edited, null if it does not say"
         },
         "forwarded": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "true if the source marks the message as forwarded, null if it does not say"
         },
         "subject": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "Subject line, e.g. of an e-mail"
         },
         "source_artifact": {
           "type": [

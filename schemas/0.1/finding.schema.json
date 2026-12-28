@@ -13,14 +13,14 @@
     "times": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["detected", "occurred"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["detected", "occurred"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. detected = the tool found it"}
         }
       }
     },
     "parties": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["subject", "mentioned"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["subject", "mentioned"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Role in this finding, e.g. subject = the party the finding is about"}
         }
       }
     },
@@ -36,10 +36,10 @@
       "required": ["category"],
       "properties": {
         "category": {"type": "string", "minLength": 1, "description": "Lowercase category, e.g. crypto_address, keyword, rule_match"},
-        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "How sure the tool is, from 0 to 1, e.g. 0.87"},
         "records": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/record_id"}, "description": "record_ids of linked records"},
         "rule": {"type": ["string", "null"], "description": "Name of the rule, keyword list or detector"},
-        "rule_version": {"type": ["string", "null"]},
+        "rule_version": {"type": ["string", "null"], "description": "Version of the rule, keyword list or detector, e.g. 1.2"},
         "value": {"type": ["string", "null"], "description": "Matched value, e.g. the keyword or address"},
         "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}
       },

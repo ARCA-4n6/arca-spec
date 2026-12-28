@@ -16,42 +16,42 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"message"` |  |
-| `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp) |  |
-| `times[].role` | yes |  | `message`, `sent`, `received`, `read`, `delivered`, `played`, `edited`, `deleted`, `expires`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `from`, `to`, `cc`, `bcc`, `mentioned`, `x-…` |  |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `files[].role` | yes |  | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `type` | yes |  | `"message"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times[].role` | yes |  | `message`, `sent`, `received`, `read`, `delivered`, `played`, `edited`, `deleted`, `expires`, `x-…` | Which moment the time describes, e.g. read = when the message was read. message = the tool shows a time without saying which moment it is |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `from`, `to`, `cc`, `bcc`, `mentioned`, `x-…` | Role in this message, e.g. from = sender, to = recipient |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files[].role` | yes |  | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` | What the file is for the message, e.g. attachment = a picture sent with it |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
-| `attrs.direction` | yes |  | `incoming`, `outgoing`, `unknown` |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs.direction` | yes |  | `incoming`, `outgoing`, `unknown` | From the device owner's point of view, e.g. incoming = received by the owner |
 | `attrs.service` | no | yes | string | Lowercase service name, e.g. sms, mms, rcs, imessage, whatsapp, signal, telegram, email |
 | `attrs.app` | no | yes | string | Bundle or package id of the app, if known |
 | `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
-| `attrs.kind` | no | yes | `text`, `media`, `location`, `contact`, `call_event`, `system`, `other` |  |
-| `attrs.thread` | no | yes | object |  |
-| `attrs.thread.id` | no | yes | string |  |
-| `attrs.thread.label` | no | yes | string |  |
-| `attrs.thread.is_group` | no | yes | boolean |  |
+| `attrs.kind` | no | yes | `text`, `media`, `location`, `contact`, `call_event`, `system`, `other` | Nature of the message, e.g. text, or system for a notice such as "X joined the group" |
+| `attrs.thread` | no | yes | object | The conversation the message belongs to, e.g. a chat or group |
+| `attrs.thread.id` | no | yes | string | Id of the conversation, unique within the source, e.g. 17 |
+| `attrs.thread.label` | no | yes | string | Name of the conversation as shown, e.g. Test chat |
+| `attrs.thread.is_group` | no | yes | boolean | true for a group, false for a conversation of two, null if not known |
 | `attrs.source_message_id` | no | yes | string | The app's own id, e.g. a GUID |
 | `attrs.reply_to` | no | yes | string | source_message_id of the message replied to |
-| `attrs.status` | no | yes | `draft`, `pending`, `sent`, `delivered`, `read`, `failed`, `unknown` |  |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.status` | no | yes | `draft`, `pending`, `sent`, `delivered`, `read`, `failed`, `unknown` | Delivery state as stored, e.g. delivered |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the message as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
-| `attrs.edited` | no | yes | boolean |  |
-| `attrs.forwarded` | no | yes | boolean |  |
-| `attrs.subject` | no | yes | string |  |
+| `attrs.edited` | no | yes | boolean | true if the source marks the message as edited, null if it does not say |
+| `attrs.forwarded` | no | yes | boolean | true if the source marks the message as forwarded, null if it does not say |
+| `attrs.subject` | no | yes | string | Subject line, e.g. of an e-mail |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `call`
@@ -62,36 +62,36 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"call"` |  |
-| `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp) |  |
-| `times[].role` | yes |  | `start`, `connected`, `end`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `from`, `to`, `participant`, `x-…` |  |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `files[].role` | yes |  | `recording`, `voicemail`, `avatar`, `x-…` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `type` | yes |  | `"call"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times[].role` | yes |  | `start`, `connected`, `end`, `x-…` | Which moment the time describes, e.g. connected = the call was answered |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `from`, `to`, `participant`, `x-…` | Role in this call, e.g. from = caller, to = called party |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files[].role` | yes |  | `recording`, `voicemail`, `avatar`, `x-…` | What the file is for the call, e.g. recording |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
 | `attrs.direction` | no | yes | `incoming`, `outgoing`, `unknown` | From the device owner's point of view |
 | `attrs.duration_s` | no | yes | number, ≥ 0 | Duration in seconds as stated by the source |
 | `attrs.service` | no | yes | string | Lowercase service name, e.g. phone, facetime, whatsapp, signal |
 | `attrs.app` | no | yes | string | Bundle or package id of the app, if known |
 | `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
-| `attrs.status` | no | yes | `answered`, `missed`, `rejected`, `blocked`, `cancelled`, `failed`, `unknown` |  |
-| `attrs.media` | no | yes | `audio`, `video`, `unknown` |  |
-| `attrs.is_group` | no | yes | boolean |  |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.status` | no | yes | `answered`, `missed`, `rejected`, `blocked`, `cancelled`, `failed`, `unknown` | How the call ended up, e.g. missed |
+| `attrs.media` | no | yes | `audio`, `video`, `unknown` | Audio or video call, e.g. audio |
+| `attrs.is_group` | no | yes | boolean | true for a call with several participants, false if not, null if not known |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the call as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_call_id` | no | yes | string | The app's own id for the call |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `contact`
@@ -102,36 +102,36 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"contact"` |  |
-| `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp) |  |
-| `times[].role` | yes |  | `created`, `modified`, `last_contacted`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
+| `type` | yes |  | `"contact"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times[].role` | yes |  | `created`, `modified`, `last_contacted`, `x-…` | Which moment the time describes, e.g. created = the contact was saved |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
 | `parties[].role` | yes |  | `contact`, `owner`, `x-…` | contact = identifier of the contact; owner = owner of the address book |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `files[].role` | yes |  | `avatar`, `attachment`, `x-…` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files[].role` | yes |  | `avatar`, `attachment`, `x-…` | What the file is for the contact, e.g. avatar = the contact's picture |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
 | `attrs.name` | no | yes | string | Display name as stored |
-| `attrs.given_name` | no | yes | string |  |
-| `attrs.family_name` | no | yes | string |  |
-| `attrs.organization` | no | yes | string |  |
-| `attrs.notes` | no | yes | string |  |
+| `attrs.given_name` | no | yes | string | First name as stored, e.g. Synthetic |
+| `attrs.family_name` | no | yes | string | Last name as stored, e.g. Person |
+| `attrs.organization` | no | yes | string | Company or organization as stored, e.g. Example Org |
+| `attrs.notes` | no | yes | string | Notes on the contact as stored, e.g. met at the test lab |
 | `attrs.app` | no | yes | string | Bundle or package id of the app that stored the contact |
 | `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
 | `attrs.account` | no | yes | string | Account the contact belongs to, as stored |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the contact as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_contact_id` | no | yes | string | The app's own id for the contact |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `location`
@@ -142,37 +142,37 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"location"` |  |
-| `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp) |  |
-| `times[].role` | yes |  | `recorded`, `start`, `end`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `owner`, `x-…` |  |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `files[].role` | yes |  | `source`, `thumbnail`, `x-…` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `type` | yes |  | `"location"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times[].role` | yes |  | `recorded`, `start`, `end`, `x-…` | Which moment the time describes, e.g. recorded = the position was stored; start and end = a stay |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `owner`, `x-…` | Role for this position, e.g. owner = the person the position belongs to |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files[].role` | yes |  | `source`, `thumbnail`, `x-…` | What the file is for the position, e.g. source = the photo it was read from |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
 | `attrs.latitude` | yes |  | number, -90 to 90 | WGS 84, decimal degrees |
 | `attrs.longitude` | yes |  | number, -180 to 180 | WGS 84, decimal degrees |
 | `attrs.accuracy_m` | no | yes | number, ≥ 0 | Horizontal accuracy in metres as stated by the source |
-| `attrs.altitude_m` | no | yes | number |  |
-| `attrs.speed_mps` | no | yes | number |  |
-| `attrs.heading_deg` | no | yes | number |  |
+| `attrs.altitude_m` | no | yes | number | Altitude in metres as stated by the source, e.g. 112.5 |
+| `attrs.speed_mps` | no | yes | number | Speed in metres per second as stated by the source, e.g. 1.4 |
+| `attrs.heading_deg` | no | yes | number | Direction of movement in degrees as stated by the source, e.g. 90 |
 | `attrs.fix_source` | no | yes | `gps`, `gnss`, `wifi`, `cell`, `ip`, `exif`, `manual`, `other`, `unknown` | Source of the fix |
 | `attrs.label` | no | yes | string | Place name or address as stored |
 | `attrs.app` | no | yes | string | Bundle or package id of the app that stored the location |
 | `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the position as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `media`
@@ -183,39 +183,39 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"media"` |  |
-| `locator` | yes |  | string, non-empty |  |
+| `type` | yes |  | `"media"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
 | `times` | yes |  | array of [Timestamp](#timestamp) | Times stated inside the media or by the tool; file system times belong in files.jsonl |
-| `times[].role` | yes |  | `captured`, `created`, `modified`, `added`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `owner`, `author`, `depicted`, `x-…` |  |
-| `text` | no | yes | string |  |
+| `times[].role` | yes |  | `captured`, `created`, `modified`, `added`, `x-…` | Which moment the time describes, e.g. captured = the photo was taken |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `owner`, `author`, `depicted`, `x-…` | Role for this media, e.g. author = the person who made it, depicted = the person shown |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference), at least 1 | Exactly one file has the role self; its content is in the package |
-| `files[].role` | yes |  | `self`, `thumbnail`, `preview`, `sidecar`, `x-…` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `files[].role` | yes |  | `self`, `thumbnail`, `preview`, `sidecar`, `x-…` | What the file is for the record, e.g. self = the photo itself, thumbnail = its small preview |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
-| `attrs.media_kind` | no | yes | `image`, `video`, `audio`, `document`, `other` |  |
-| `attrs.mime` | no | yes | string |  |
-| `attrs.width` | no | yes | integer, ≥ 0 |  |
-| `attrs.height` | no | yes | integer, ≥ 0 |  |
-| `attrs.duration_s` | no | yes | number, ≥ 0 |  |
-| `attrs.camera_make` | no | yes | string |  |
-| `attrs.camera_model` | no | yes | string |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs.media_kind` | no | yes | `image`, `video`, `audio`, `document`, `other` | Kind of media, e.g. image |
+| `attrs.mime` | no | yes | string | MIME type as stated by the source, e.g. image/jpeg |
+| `attrs.width` | no | yes | integer, ≥ 0 | Width in pixels, e.g. 4032 |
+| `attrs.height` | no | yes | integer, ≥ 0 | Height in pixels, e.g. 3024 |
+| `attrs.duration_s` | no | yes | number, ≥ 0 | Length of a video or audio in seconds, e.g. 12.5 |
+| `attrs.camera_make` | no | yes | string | Manufacturer of the camera as stored, e.g. from EXIF: ExampleCam |
+| `attrs.camera_model` | no | yes | string | Model of the camera as stored, e.g. from EXIF: EC-100 |
 | `attrs.latitude` | no | yes | number, -90 to 90 | WGS 84, decimal degrees, e.g. from EXIF |
 | `attrs.longitude` | no | yes | number, -180 to 180 | WGS 84, decimal degrees, e.g. from EXIF |
 | `attrs.app` | no | yes | string | Bundle or package id of the app that stored the media |
 | `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
-| `attrs.album` | no | yes | string |  |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.album` | no | yes | string | Album or folder name in the gallery as stored, e.g. Screenshots |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the media as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `web_visit`
@@ -226,29 +226,29 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"web_visit"` |  |
-| `locator` | yes |  | string, non-empty |  |
+| `type` | yes |  | `"web_visit"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
 | `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
-| `times[].role` | yes |  | `visited`, `last_visited`, `first_visited`, `recorded`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `user`, `x-…` |  |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `times[].role` | yes |  | `visited`, `last_visited`, `first_visited`, `recorded`, `x-…` | Which moment the time describes, e.g. visited = the page was opened |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `user`, `x-…` | Role for this visit, e.g. user = the person or account that browsed |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` | What the file is for the visit, e.g. favicon = the icon of the website |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
-| `attrs.url` | yes |  | string, non-empty |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs.url` | yes |  | string, non-empty | Address of the page as stored, e.g. https://example.invalid/page |
 | `attrs.scope` | yes |  | `visit`, `url` | visit = one row per single visit (e.g. Chromium visits, Firefox moz_historyvisits, Safari history_visits); url = one row per URL with counters and last visit (e.g. Chromium urls, Firefox moz_places) |
-| `attrs.title` | no | yes | string |  |
+| `attrs.title` | no | yes | string | Title of the page as stored, e.g. Example page |
 | `attrs.browser` | no | yes | string | Browser or app as stored or as named by the tool, e.g. Chrome, Safari, Firefox |
 | `attrs.profile` | no | yes | string | Browser profile as stored |
-| `attrs.visit_count` | no | yes | integer, ≥ 0 |  |
-| `attrs.typed_count` | no | yes | integer, ≥ 0 |  |
+| `attrs.visit_count` | no | yes | integer, ≥ 0 | Number of visits to this URL as stored, e.g. 5 |
+| `attrs.typed_count` | no | yes | integer, ≥ 0 | How often the URL was typed in, as stored, e.g. 2 |
 | `attrs.typed` | no | yes | boolean | The source states that the URL was typed |
 | `attrs.hidden` | no | yes | boolean | Hidden flag as stored |
 | `attrs.transition` | no | yes | string | Transition or visit type exactly as stored or as shown by the tool; not normalized |
@@ -259,11 +259,11 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | `attrs.redirect_to_visit_id` | no | yes | string | The source's id of the visit this one redirected to |
 | `attrs.synced` | no | yes | boolean | true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated |
 | `attrs.source_device` | no | yes | string | Identifier of the device the entry originated on, as stored, if the source names one |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the entry as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `app_usage`
@@ -274,40 +274,40 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"app_usage"` |  |
-| `locator` | yes |  | string, non-empty |  |
+| `type` | yes |  | `"app_usage"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
 | `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
-| `times[].role` | yes |  | `start`, `end`, `occurred`, `last_used`, `recorded`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `user`, `x-…` |  |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `files[].role` | yes |  | `icon`, `screenshot`, `x-…` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `times[].role` | yes |  | `start`, `end`, `occurred`, `last_used`, `recorded`, `x-…` | Which moment the time describes, e.g. start = the app came to the foreground |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `user`, `x-…` | Role for this usage, e.g. user = the person or account that used the app |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files[].role` | yes |  | `icon`, `screenshot`, `x-…` | What the file is for the usage, e.g. icon = the icon of the app |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
 | `attrs.app` | yes |  | string, non-empty | Bundle id, package name or executable as stored |
 | `attrs.app_name` | no | yes | string | Display name, if the source has one |
-| `attrs.app_version` | no | yes | string |  |
+| `attrs.app_version` | no | yes | string | Version of the app as stored, e.g. 2.1.0 |
 | `attrs.activity` | yes |  | `in_focus`, `launch`, `foreground`, `background`, `stop`, `visible`, `summary`, `other` | in_focus = interval in which the app was used (start/end); launch, foreground, background, stop, visible = a single state change; summary = usage aggregated over a period (e.g. Screen Time, Android usagestats daily) |
 | `attrs.activity_as_stored` | no | yes | string | Event or state value exactly as stored, e.g. MOVE_TO_FOREGROUND |
 | `attrs.duration_s` | no | yes | number, ≥ 0 | Usage time in seconds as stated by the source |
-| `attrs.launch_count` | no | yes | integer, ≥ 0 |  |
-| `attrs.launch_reason` | no | yes | string |  |
+| `attrs.launch_count` | no | yes | integer, ≥ 0 | How often the app was started, as stored, e.g. 3 |
+| `attrs.launch_reason` | no | yes | string | Why the app was started, exactly as stored by the source, e.g. from a notification |
 | `attrs.component` | no | yes | string | Activity or class name inside the app, e.g. Android component |
 | `attrs.period` | no | yes | `day`, `week`, `month`, `year`, `other` | Aggregation period of a summary |
 | `attrs.user` | no | yes | string | Device user, Android user id or account as stored |
 | `attrs.synced` | no | yes | boolean | true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated |
 | `attrs.source_device` | no | yes | string | Identifier of the device the entry originated on, as stored, if the source names one |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the entry as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 Additional rules:
@@ -323,34 +323,34 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"log_entry"` |  |
-| `locator` | yes |  | string, non-empty |  |
+| `type` | yes |  | `"log_entry"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
 | `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
-| `times[].role` | yes |  | `logged`, `occurred`, `recorded`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `user`, `actor`, `target`, `x-…` |  |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `files[].role` | yes |  | `source`, `x-…` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `times[].role` | yes |  | `logged`, `occurred`, `recorded`, `x-…` | Which moment the time describes, e.g. logged = the time in the log line |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `user`, `actor`, `target`, `x-…` | Role in this entry, e.g. user = the account the entry names |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files[].role` | yes |  | `source`, `x-…` | What the file is for the entry, e.g. source = the log file |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
-| `attrs.log_format` | yes |  | `evtx`, `journald`, `unified_log`, `syslog`, `logcat`, `text`, `other` |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `attrs.log_format` | yes |  | `evtx`, `journald`, `unified_log`, `syslog`, `logcat`, `text`, `other` | Kind of log, e.g. evtx = Windows event log |
 | `attrs.level` | no | yes | `critical`, `error`, `warning`, `notice`, `info`, `debug`, `trace`, `unknown` | Normalized level; the mapping MUST be documented by the producer |
-| `attrs.level_as_stored` | no | yes | string |  |
+| `attrs.level_as_stored` | no | yes | string | Severity exactly as stored, e.g. info. The normalized value is in level |
 | `attrs.event_id` | no | yes | string | Event id as stored, e.g. EVTX EventID, journald MESSAGE_ID |
 | `attrs.provider` | no | yes | string | Emitting component, e.g. EVTX Provider, journald SYSLOG_IDENTIFIER, unified log subsystem, logcat tag |
 | `attrs.channel` | no | yes | string | Log or category, e.g. EVTX Channel, unified log category, syslog facility |
 | `attrs.host` | no | yes | string | Computer or host name as stored |
-| `attrs.process` | no | yes | object |  |
-| `attrs.process.pid` | no | yes | integer, ≥ 0 |  |
-| `attrs.process.tid` | no | yes | integer, ≥ 0 |  |
-| `attrs.process.name` | no | yes | string |  |
-| `attrs.process.path` | no | yes | string |  |
+| `attrs.process` | no | yes | object | The process that wrote the entry |
+| `attrs.process.pid` | no | yes | integer, ≥ 0 | Process id, e.g. 42 |
+| `attrs.process.tid` | no | yes | integer, ≥ 0 | Thread id, e.g. 7 |
+| `attrs.process.name` | no | yes | string | Name of the process, e.g. exampled |
+| `attrs.process.path` | no | yes | string | Path of the program, e.g. /usr/bin/exampled |
 | `attrs.user_name` | no | yes | string | User name as stored or resolved by the tool |
 | `attrs.user_id` | no | yes | string | SID, UID or other user id as stored |
 | `attrs.boot_id` | no | yes | string | Boot or session id, e.g. journald _BOOT_ID, unified log boot UUID |
@@ -359,11 +359,11 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | `attrs.recovered` | no | yes | boolean | The tool recovered the entry from slack or unallocated space |
 | `attrs.synced` | no | yes | boolean | true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated |
 | `attrs.source_device` | no | yes | string | Identifier of the device the entry originated on, as stored, if the source names one |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the entry as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `event`
@@ -374,28 +374,28 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"event"` |  |
-| `locator` | yes |  | string, non-empty |  |
+| `type` | yes |  | `"event"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
 | `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
-| `times[].role` | yes |  | `occurred`, `start`, `end`, `first_seen`, `last_seen`, `recorded`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `user`, `actor`, `target`, `x-…` |  |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `times[].role` | yes |  | `occurred`, `start`, `end`, `first_seen`, `last_seen`, `recorded`, `x-…` | Which moment the time describes, e.g. occurred = the event happened |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `user`, `actor`, `target`, `x-…` | Role in this event, e.g. actor = who triggered it |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` | What the file is for the event, e.g. attachment |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
 | `attrs.category` | yes |  | `device_state`, `power`, `connectivity`, `notification`, `media_playback`, `search`, `download`, `security`, `account`, `system`, `other`, `x-…` | Fixed list; producer-specific categories as x-<producer>.<name> |
 | `attrs.subject` | no | yes | string | What the event is about, e.g. screen, battery, wifi, bluetooth, an app id |
 | `attrs.state_as_stored` | no | yes | string | State or action exactly as stored, e.g. Locked, Plugged In |
 | `attrs.value` | no | yes | boolean or number or string | Value as stored, e.g. battery percent, search term |
-| `attrs.url` | no | yes | string |  |
-| `attrs.title` | no | yes | string |  |
+| `attrs.url` | no | yes | string | URL that belongs to the event, e.g. of a download: https://example.invalid/file.zip |
+| `attrs.title` | no | yes | string | Title as stored, e.g. of a notification: New message |
 | `attrs.app` | no | yes | string | Bundle or package id of the app, if known |
 | `attrs.app_name` | no | yes | string | Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from |
 | `attrs.user` | no | yes | string | User or account name as stored |
@@ -403,11 +403,11 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `attrs.count` | no | yes | integer, ≥ 0 | Repetition count as stated by the source |
 | `attrs.synced` | no | yes | boolean | true if the source marks the entry as synced from another device (e.g. Safari history origin, knowledgeC/Biome sync); null = not stated |
 | `attrs.source_device` | no | yes | string | Identifier of the device the entry originated on, as stored, if the source names one |
-| `attrs.deleted` | no | yes | boolean |  |
+| `attrs.deleted` | no | yes | boolean | true if the tool reports the entry as deleted, false if it reports it as not deleted, null if it does not say |
 | `attrs.deleted_how` | no | yes | string | e.g. recoverable, carved, wal, as reported by the tool |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `finding`
@@ -418,31 +418,31 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"finding"` |  |
-| `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp) |  |
-| `times[].role` | yes |  | `detected`, `occurred`, `x-…` |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `parties[].role` | yes |  | `subject`, `mentioned`, `x-…` |  |
+| `type` | yes |  | `"finding"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `times[].role` | yes |  | `detected`, `occurred`, `x-…` | Which moment the time describes, e.g. detected = the tool found it |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `parties[].role` | yes |  | `subject`, `mentioned`, `x-…` | Role in this finding, e.g. subject = the party the finding is about |
 | `text` | yes | yes | string, non-empty | Short text describing the finding |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `evidence`, `report`, `x-…` | evidence = file the finding refers to |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
 | `attrs.category` | yes |  | string, non-empty | Lowercase category, e.g. crypto_address, keyword, rule_match |
-| `attrs.confidence` | no | yes | number, 0 to 1 |  |
+| `attrs.confidence` | no | yes | number, 0 to 1 | How sure the tool is, from 0 to 1, e.g. 0.87 |
 | `attrs.records` | no |  | array of record_id (32 hex) | record_ids of linked records |
 | `attrs.rule` | no | yes | string | Name of the rule, keyword list or detector |
-| `attrs.rule_version` | no | yes | string |  |
+| `attrs.rule_version` | no | yes | string | Version of the rule, keyword list or detector, e.g. 1.2 |
 | `attrs.value` | no | yes | string | Matched value, e.g. the keyword or address |
 | `attrs.source_artifact` | no | yes | string | Name of the tool's artifact the record came from |
 | `attrs.x-<producer>.<field>` | no |  | any | Producer extension field |
-| `raw` | yes |  | object |  |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ### `other`
@@ -453,20 +453,20 @@ Version **0.1.0** · Schema: `schemas/0.1/other.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `type` | yes |  | `"other"` |  |
-| `locator` | yes |  | string, non-empty |  |
-| `times` | yes |  | array of [Timestamp](#timestamp) |  |
-| `parties` | yes |  | array of [Party](#party) |  |
-| `text` | no | yes | string |  |
-| `files` | yes |  | array of [File reference](#file-reference) |  |
-| `sources` | no |  | array of object | Where in the evidence the record was read from, only as stated by the tool (spec section 5.2) |
+| `type` | yes |  | `"other"` | What kind of item the record is, e.g. message |
+| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
+| `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
+| `text` | no | yes | string | What: the text of the record, e.g. the message body |
+| `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
+| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
 | `sources[].offset` | no |  | integer, ≥ 0 | Offset as the tool states it. Not a statement that the record starts there |
 | `sources[].position` | no |  | string, non-empty | Position exactly as the tool states it, if the other fields do not hold all of it, e.g. an XPath or JSON path |
-| `attrs` | yes |  | object |  |
-| `raw` | yes |  | object |  |
+| `attrs` | yes |  | object | Fields of this record type, e.g. the direction of a message |
+| `raw` | yes |  | object | The complete record as the tool delivered it, with the tool's own field names, e.g. {"rowid": 4711, "date": 1700000000} |
 | `device_id` | no |  | string, non-empty | Device of the record, one of the run's devices (spec section 3.2). Optional if the run has exactly one device, required if it has several, absent if it has none. |
 
 ## Shared objects
@@ -477,13 +477,13 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `role` | yes |  | string |  |
-| `raw` | yes |  | number or string |  |
-| `encoding` | yes |  | string |  |
-| `utc` | no | yes | string |  |
+| `role` | yes |  | string | Which moment the time describes, e.g. sent |
+| `raw` | yes |  | number or string | The time exactly as stored, e.g. 1700000000 |
+| `encoding` | yes |  | string | How raw is to be read, a name from timestamp-encodings.json, e.g. unix_seconds |
+| `utc` | no | yes | string | The time converted to UTC, e.g. 2023-11-14T22:13:20Z; null if it cannot be converted |
 | `tz_assumed` | no | yes | string | Zone applied to a local-time value; unknown = local time whose zone is not known, utc is then null or absent (spec section 4.4) |
-| `precision` | no | yes | `s`, `ms`, `us`, `ns`, `min`, `day` |  |
-| `source_note` | no | yes | string |  |
+| `precision` | no | yes | `s`, `ms`, `us`, `ns`, `min`, `day` | Smallest unit the value states, e.g. s = to the second, day = only a date |
+| `source_note` | no | yes | string | Remark by the importer on where the value comes from, e.g. already converted to UTC by the tool |
 
 Additional rules:
 
@@ -495,12 +495,12 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `role` | yes |  | string |  |
-| `kind` | yes |  | `phone`, `email`, `user_id`, `handle`, `name`, `other` |  |
-| `value` | yes |  | string, non-empty |  |
-| `value_norm` | no | yes | string |  |
-| `display_name` | no | yes | string |  |
-| `is_self` | no | yes | boolean |  |
+| `role` | yes |  | string | What the party did in this record, e.g. from = sender |
+| `kind` | yes |  | `phone`, `email`, `user_id`, `handle`, `name`, `other` | What value is, e.g. phone for a phone number |
+| `value` | yes |  | string, non-empty | The number, address, id or name as stored, e.g. +999 0000001 |
+| `value_norm` | no | yes | string | value in a uniform spelling, for comparing, e.g. +9990000001 |
+| `display_name` | no | yes | string | Name shown for the party, e.g. Synthetic Person |
+| `is_self` | no | yes | boolean | true if the party is the owner of the device or account, false if not, null if not known |
 
 ### File reference
 
@@ -510,7 +510,7 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `role` | yes |  | string |  |
+| `role` | yes |  | string | What the file is for the record, e.g. attachment |
 | `sha256` | no | yes | SHA-256 (64 hex) | Names the content in files/<sha256>. For a missing file: hash as stated by the source, if any |
 | `missing` | no |  | `not_in_source`, `remote_only`, `unreadable`, `unknown` | Only if the content is not in the package. not_in_source = the input names the file but does not contain it; remote_only = the input has only a URL; unreadable = the content is there but cannot be read; unknown = the input does not say |
 | `original_path` | no | yes | string | Path of this file on the source, only as stated by the tool; never a source of the record |
@@ -531,13 +531,13 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `source_sha256` | yes |  | SHA-256 (64 hex) |  |
-| `locator` | yes |  | string, non-empty |  |
-| `tool` | yes | yes | string |  |
-| `tool_version` | yes | yes | string |  |
-| `plugin` | yes |  | string, non-empty |  |
-| `plugin_version` | yes |  | string, non-empty |  |
-| `run_id` | yes |  | UUID |  |
+| `source_sha256` | yes |  | SHA-256 (64 hex) | SHA-256 of the imported file the record was read from |
+| `locator` | yes |  | string, non-empty | Where in that file the record was read, same value as locator of the record, e.g. table=messages;rowid=4711 |
+| `tool` | yes | yes | string | Tool that produced the imported file, e.g. ExampleTool; null if not known |
+| `tool_version` | yes | yes | string | Version of that tool as it states it, e.g. 1.0; null if not known |
+| `plugin` | yes |  | string, non-empty | Importer that read the file, e.g. example-importer |
+| `plugin_version` | yes |  | string, non-empty | Version of the importer, e.g. 0.1.0 |
+| `run_id` | yes |  | UUID | Run (import) the record came in with, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e |
 | `x-<producer>.<field>` | no |  | any | Producer extension field |
 
 ### Name and version
@@ -546,8 +546,8 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `name` | yes |  | string, non-empty |  |
-| `version` | yes | yes | string |  |
+| `name` | yes |  | string, non-empty | Name of the program, e.g. ExampleTool |
+| `version` | yes | yes | string | Version as the program states it, e.g. 1.0; null if not known |
 
 ### Host fields
 
@@ -557,9 +557,9 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `record_id` | yes |  | record_id (32 hex) |  |
-| `run_id` | yes |  | UUID |  |
-| `provenance` | yes |  | [Provenance](#provenance) |  |
+| `record_id` | yes |  | record_id (32 hex) | Id of the record, computed from source_sha256, locator and type, e.g. 3f7a4fb5ae98d2eb9a3fba3d85ab7e6c. Importing the same file again gives the same id |
+| `run_id` | yes |  | UUID | Run (import) the record came in with, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e |
+| `provenance` | yes |  | [Provenance](#provenance) | Which imported file, tool and importer the record came from, e.g. ExampleTool 1.0 read by example-importer 0.1.0 |
 
 ## Package files
 
@@ -571,48 +571,48 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `format` | yes |  | `"arca"` |  |
-| `format_version` | yes |  | `"0.1"` |  |
-| `package_id` | yes |  | UUID |  |
-| `title` | yes |  | string |  |
-| `created_utc` | yes |  | UTC date-time (…Z) |  |
+| `format` | yes |  | `"arca"` | Marks the folder as an ARCA package; always arca |
+| `format_version` | yes |  | `"0.1"` | Version of ARCA the package follows, e.g. 0.1 |
+| `package_id` | yes |  | UUID | Unique id of the package, e.g. 0193f4b2-6c1e-7a3d-9f20-5b8e2c1d4a77 |
+| `title` | yes |  | string | Readable name of the package, e.g. Synthetic test case 01 |
+| `created_utc` | yes |  | UTC date-time (…Z) | When the package was created, e.g. 2026-12-20T17:00:00Z |
 | `origin` | yes | yes | object | For a package derived from another (e.g. a selection): the source package_id and its latest entry_hash |
-| `runs` | yes |  | array of object |  |
-| `runs[].run_id` | yes |  | UUID |  |
+| `runs` | yes |  | array of object | The imports in this package, one entry per import |
+| `runs[].run_id` | yes |  | UUID | Unique id of the run, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e |
 | `runs[].kind` | yes |  | string, pattern `^[a-z][a-z0-9_-]*$` | Kind of run, e.g. import. |
-| `runs[].plugin` | yes |  | [Name and version](#name-and-version) |  |
+| `runs[].plugin` | yes |  | [Name and version](#name-and-version) | The importer that read the input, e.g. example-importer 0.1.0 |
 | `runs[].tool` | yes | yes | [Name and version](#name-and-version) | Tool that produced the input, as reported by the input; null if there is none |
-| `runs[].host` | yes |  | [Name and version](#name-and-version) |  |
-| `runs[].started_utc` | yes |  | UTC date-time (…Z) |  |
-| `runs[].finished_utc` | yes |  | UTC date-time (…Z) |  |
-| `runs[].operator` | yes | yes | string |  |
+| `runs[].host` | yes |  | [Name and version](#name-and-version) | The application that wrote the package, e.g. ExampleHost 1.0; it can be the importer itself |
+| `runs[].started_utc` | yes |  | UTC date-time (…Z) | When the run started, e.g. 2026-12-20T17:01:00Z |
+| `runs[].finished_utc` | yes |  | UTC date-time (…Z) | When the run ended, e.g. 2026-12-20T17:09:30Z |
+| `runs[].operator` | yes | yes | string | Who ran the import, e.g. analyst01; null if not stated |
 | `runs[].devices` | no |  | array of object | Devices or data sources in the run's input, each device_id once; empty if the run has none. A record names its device with device_id; with exactly one device it MAY omit it. |
-| `runs[].devices[].device_id` | yes |  | string, non-empty |  |
-| `runs[].devices[].label` | no | yes | string |  |
+| `runs[].devices[].device_id` | yes |  | string, non-empty | Short id of the device inside the package, e.g. dev-01. Records refer to it |
+| `runs[].devices[].label` | no | yes | string | Readable name of the device, e.g. Phone A |
 | `runs[].devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
 | `runs[].devices[].evidence_ref` | no | yes | string | Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known |
 | `runs[].devices[].parent_device_id` | no | yes | string | device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own |
 | `runs[].devices[].x-<producer>.<field>` | no |  | any | Producer extension field |
-| `runs[].inputs` | yes |  | array of object |  |
-| `runs[].inputs[].name` | yes |  | string, non-empty |  |
-| `runs[].inputs[].size` | yes |  | integer, ≥ 0 |  |
-| `runs[].inputs[].sha256` | yes |  | SHA-256 (64 hex) |  |
+| `runs[].inputs` | yes |  | array of object | The files that were imported, e.g. the export of the tool |
+| `runs[].inputs[].name` | yes |  | string, non-empty | File name of the input, e.g. export.db |
+| `runs[].inputs[].size` | yes |  | integer, ≥ 0 | Size of the input in bytes, e.g. 104857600 |
+| `runs[].inputs[].sha256` | yes |  | SHA-256 (64 hex) | SHA-256 of the input, to recognize the file again |
 | `runs[].inputs[].md5` | no | yes | MD5 (32 hex) | Only when supplied, for comparison with tool reports |
 | `runs[].inputs[].sha1` | no | yes | SHA-1 (40 hex) | Only when supplied, for comparison with tool reports |
 | `runs[].selection` | no | yes | object | Set if the run took only a part of its input (spec section 9.2); absent or null = everything the plugin supports |
-| `runs[].counts` | yes |  | object |  |
-| `runs[].counts.records` | yes |  | integer, ≥ 0 |  |
-| `runs[].counts.files` | yes |  | integer, ≥ 0 |  |
-| `runs[].counts.rejected` | yes |  | integer, ≥ 0 |  |
+| `runs[].counts` | yes |  | object | How much the run stored, for checking completeness |
+| `runs[].counts.records` | yes |  | integer, ≥ 0 | Number of stored records, e.g. 1250000 |
+| `runs[].counts.files` | yes |  | integer, ≥ 0 | Number of stored files, e.g. 84000 |
+| `runs[].counts.rejected` | yes |  | integer, ≥ 0 | Number of lines in rejected.jsonl, e.g. 12 |
 | `runs[].prev_hash` | yes | yes | SHA-256 (64 hex) | entry_hash of the previous run in the manifest; null for the first run |
-| `runs[].containers` | yes |  | array of object, at least 1 |  |
+| `runs[].containers` | yes |  | array of object, at least 1 | The ZIP files this run wrote, e.g. containers/r-0193f4b3-000.zip |
 | `runs[].containers[].name` | yes |  | string, pattern `^containers/r-[0-9a-f-]+-[0-9]{3}\.zip$` | Segment path relative to the package root |
-| `runs[].containers[].size` | yes |  | integer, ≥ 0 |  |
-| `runs[].containers[].sha256` | yes |  | SHA-256 (64 hex) |  |
-| `runs[].entry_hash` | yes |  | SHA-256 (64 hex) |  |
+| `runs[].containers[].size` | yes |  | integer, ≥ 0 | Size of the ZIP file in bytes, e.g. 3758096384 |
+| `runs[].containers[].sha256` | yes |  | SHA-256 (64 hex) | SHA-256 of the ZIP file, to detect changes |
+| `runs[].entry_hash` | yes |  | SHA-256 (64 hex) | SHA-256 over this run entry, to detect changes (spec section 9.1) |
 | `signatures` | yes |  | array of object | Detached signatures over the latest entry_hash, algorithm and key identifier per entry [Proposal]. |
-| `signatures[].algorithm` | yes |  | string, non-empty |  |
-| `signatures[].key_id` | yes |  | string, non-empty |  |
+| `signatures[].algorithm` | yes |  | string, non-empty | Signature method, e.g. ed25519 |
+| `signatures[].key_id` | yes |  | string, non-empty | Name of the key the signature was made with, e.g. lab-key-01 |
 
 ### run.json (container entry)
 
@@ -622,32 +622,32 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `run_id` | yes |  | UUID |  |
+| `run_id` | yes |  | UUID | Unique id of the run, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e |
 | `kind` | yes |  | string, pattern `^[a-z][a-z0-9_-]*$` | Kind of run, e.g. import. |
-| `plugin` | yes |  | [Name and version](#name-and-version) |  |
+| `plugin` | yes |  | [Name and version](#name-and-version) | The importer that read the input, e.g. example-importer 0.1.0 |
 | `tool` | yes | yes | [Name and version](#name-and-version) | Tool that produced the input, as reported by the input; null if there is none |
-| `host` | yes |  | [Name and version](#name-and-version) |  |
-| `started_utc` | no |  | UTC date-time (…Z) |  |
-| `finished_utc` | no |  | UTC date-time (…Z) |  |
-| `operator` | no | yes | string |  |
+| `host` | yes |  | [Name and version](#name-and-version) | The application that wrote the package, e.g. ExampleHost 1.0; it can be the importer itself |
+| `started_utc` | no |  | UTC date-time (…Z) | When the run started, e.g. 2026-12-20T17:01:00Z |
+| `finished_utc` | no |  | UTC date-time (…Z) | When the run ended, e.g. 2026-12-20T17:09:30Z |
+| `operator` | no | yes | string | Who ran the import, e.g. analyst01; null if not stated |
 | `devices` | no |  | array of object | Devices or data sources in the run's input, each device_id once; empty if the run has none. A record names its device with device_id; with exactly one device it MAY omit it. |
-| `devices[].device_id` | yes |  | string, non-empty |  |
-| `devices[].label` | no | yes | string |  |
+| `devices[].device_id` | yes |  | string, non-empty | Short id of the device inside the package, e.g. dev-01. Records refer to it |
+| `devices[].label` | no | yes | string | Readable name of the device, e.g. Phone A |
 | `devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
 | `devices[].evidence_ref` | no | yes | string | Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known |
 | `devices[].parent_device_id` | no | yes | string | device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own |
 | `devices[].x-<producer>.<field>` | no |  | any | Producer extension field |
-| `inputs` | yes |  | array of object |  |
-| `inputs[].name` | yes |  | string, non-empty |  |
-| `inputs[].size` | yes |  | integer, ≥ 0 |  |
-| `inputs[].sha256` | yes |  | SHA-256 (64 hex) |  |
+| `inputs` | yes |  | array of object | The files that were imported, e.g. the export of the tool |
+| `inputs[].name` | yes |  | string, non-empty | File name of the input, e.g. export.db |
+| `inputs[].size` | yes |  | integer, ≥ 0 | Size of the input in bytes, e.g. 104857600 |
+| `inputs[].sha256` | yes |  | SHA-256 (64 hex) | SHA-256 of the input, to recognize the file again |
 | `inputs[].md5` | no | yes | MD5 (32 hex) | Only when supplied, for comparison with tool reports |
 | `inputs[].sha1` | no | yes | SHA-1 (40 hex) | Only when supplied, for comparison with tool reports |
 | `selection` | no | yes | object | Set if the run took only a part of its input (spec section 9.2); absent or null = everything the plugin supports |
-| `counts` | yes |  | object |  |
-| `counts.records` | yes |  | integer, ≥ 0 |  |
-| `counts.files` | yes |  | integer, ≥ 0 |  |
-| `counts.rejected` | yes |  | integer, ≥ 0 |  |
+| `counts` | yes |  | object | How much the run stored, for checking completeness |
+| `counts.records` | yes |  | integer, ≥ 0 | Number of stored records, e.g. 1250000 |
+| `counts.files` | yes |  | integer, ≥ 0 | Number of stored files, e.g. 84000 |
+| `counts.rejected` | yes |  | integer, ≥ 0 | Number of lines in rejected.jsonl, e.g. 12 |
 | `prev_hash` | no | yes | SHA-256 (64 hex) | entry_hash of the previous run in the manifest; null for the first run |
 
 ### files.jsonl line
@@ -659,19 +659,19 @@ Version **0.1.0** · Schema: `schemas/0.1/files-line.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `device_id` | no |  | string, non-empty | Device the file name belongs to, one of the run's devices; same rules as for records (spec section 3.2) |
-| `sha256` | yes |  | SHA-256 (64 hex) |  |
-| `size` | yes |  | integer, ≥ 0 |  |
+| `sha256` | yes |  | SHA-256 (64 hex) | SHA-256 of the content; the stored file has this name |
+| `size` | yes |  | integer, ≥ 0 | Size of the content in bytes, e.g. 204800 |
 | `name` | yes |  | string, non-empty | File name as found |
 | `original_path` | no | yes | string | Path on the source, as reported; null if unknown (e.g. carved) |
-| `mime` | no | yes | string |  |
-| `md5` | no | yes | MD5 (32 hex) |  |
-| `sha1` | no | yes | SHA-1 (40 hex) |  |
-| `times` | no |  | array of [Timestamp](#timestamp) |  |
-| `times[].role` | yes |  | `created`, `modified`, `accessed`, `changed`, `added`, `deleted`, `x-…` |  |
-| `deleted` | no | yes | boolean |  |
+| `mime` | no | yes | string | MIME type of the file, e.g. image/jpeg |
+| `md5` | no | yes | MD5 (32 hex) | MD5 of the content, e.g. for comparison with tool reports |
+| `sha1` | no | yes | SHA-1 (40 hex) | SHA-1 of the content, e.g. for comparison with tool reports |
+| `times` | no |  | array of [Timestamp](#timestamp) | File system times of the file, e.g. created and modified |
+| `times[].role` | yes |  | `created`, `modified`, `accessed`, `changed`, `added`, `deleted`, `x-…` | Which file system time it is, e.g. modified = the content was last changed |
+| `deleted` | no | yes | boolean | true if the tool reports the file as deleted, false if it reports it as not deleted, null if it does not say |
 | `locator` | no | yes | string | Position of the file in its input, scheme defined per plugin |
-| `run_id` | no |  | UUID |  |
-| `provenance` | no |  | [Provenance](#provenance) |  |
+| `run_id` | no |  | UUID | Run (import) the file came in with, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e |
+| `provenance` | no |  | [Provenance](#provenance) | Which imported file, tool and importer the file came from, e.g. ExampleTool 1.0 read by example-importer 0.1.0 |
 | `x-<producer>.<field>` | no |  | any | Producer extension field |
 
 ### log line
@@ -682,9 +682,9 @@ Version **0.1.0** · Schema: `schemas/0.1/log-line.schema.json`
 
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
-| `ts_utc` | yes |  | UTC date-time (…Z) |  |
-| `level` | yes |  | `debug`, `info`, `warning`, `error` |  |
-| `msg` | yes |  | string |  |
+| `ts_utc` | yes |  | UTC date-time (…Z) | When the line was written, e.g. 2026-12-20T17:01:05Z |
+| `level` | yes |  | `debug`, `info`, `warning`, `error` | Severity, e.g. warning |
+| `msg` | yes |  | string | The log message, e.g. 12 lines rejected |
 | `progress` | no | yes | number, 0 to 1 | Fraction done, 0 to 1 |
 
 ### rejected.jsonl line
@@ -696,9 +696,9 @@ Version **0.1.0** · Schema: `schemas/0.1/rejected-line.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `file` | yes |  | string, non-empty | Output file the line came from, e.g. records.jsonl |
-| `line_number` | yes |  | integer, ≥ 1 |  |
+| `line_number` | yes |  | integer, ≥ 1 | Number of the line in that file, starting at 1, e.g. 4711 |
 | `line` | yes |  | string | The rejected line exactly as delivered |
-| `reason` | yes |  | string, non-empty |  |
+| `reason` | yes |  | string, non-empty | Why the line was rejected, e.g. locator is missing |
 
 ## Timestamp encodings
 

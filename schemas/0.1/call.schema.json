@@ -11,21 +11,21 @@
     "times": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["start", "connected", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["start", "connected", "end"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which moment the time describes, e.g. connected = the call was answered"}
         }
       }
     },
     "parties": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["from", "to", "participant"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["from", "to", "participant"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Role in this call, e.g. from = caller, to = called party"}
         }
       }
     },
     "files": {
       "items": {
         "properties": {
-          "role": {"anyOf": [{"enum": ["recording", "voicemail", "avatar"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["recording", "voicemail", "avatar"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "What the file is for the call, e.g. recording"}
         }
       }
     },
@@ -37,10 +37,10 @@
         "service": {"type": ["string", "null"], "description": "Lowercase service name, e.g. phone, facetime, whatsapp, signal"},
         "app": {"type": ["string", "null"], "description": "Bundle or package id of the app, if known"},
         "app_name": {"type": ["string", "null"], "description": "Display name of the app, as the source or the tool names it, e.g. WhatsApp. Not the name of the log or database the entry was read from"},
-        "status": {"enum": ["answered", "missed", "rejected", "blocked", "cancelled", "failed", "unknown", null]},
-        "media": {"enum": ["audio", "video", "unknown", null]},
-        "is_group": {"type": ["boolean", "null"]},
-        "deleted": {"type": ["boolean", "null"]},
+        "status": {"enum": ["answered", "missed", "rejected", "blocked", "cancelled", "failed", "unknown", null], "description": "How the call ended up, e.g. missed"},
+        "media": {"enum": ["audio", "video", "unknown", null], "description": "Audio or video call, e.g. audio"},
+        "is_group": {"type": ["boolean", "null"], "description": "true for a call with several participants, false if not, null if not known"},
+        "deleted": {"type": ["boolean", "null"], "description": "true if the tool reports the call as deleted, false if it reports it as not deleted, null if it does not say"},
         "deleted_how": {"type": ["string", "null"], "description": "e.g. recoverable, carved, wal, as reported by the tool"},
         "source_call_id": {"type": ["string", "null"], "description": "The app's own id for the call"},
         "source_artifact": {"type": ["string", "null"], "description": "Name of the tool's artifact the record came from"}

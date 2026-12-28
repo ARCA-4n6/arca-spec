@@ -12,26 +12,27 @@
       "minLength": 1,
       "description": "Device the file name belongs to, one of the run's devices; same rules as for records (spec section 3.2)"
     },
-    "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
-    "size": {"type": "integer", "minimum": 0},
+    "sha256": {"$ref": "common.schema.json#/$defs/sha256", "description": "SHA-256 of the content; the stored file has this name"},
+    "size": {"type": "integer", "minimum": 0, "description": "Size of the content in bytes, e.g. 204800"},
     "name": {"type": "string", "minLength": 1, "description": "File name as found"},
     "original_path": {"type": ["string", "null"], "description": "Path on the source, as reported; null if unknown (e.g. carved)"},
-    "mime": {"type": ["string", "null"]},
-    "md5": {"anyOf": [{"$ref": "common.schema.json#/$defs/md5"}, {"type": "null"}]},
-    "sha1": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha1"}, {"type": "null"}]},
+    "mime": {"type": ["string", "null"], "description": "MIME type of the file, e.g. image/jpeg"},
+    "md5": {"anyOf": [{"$ref": "common.schema.json#/$defs/md5"}, {"type": "null"}], "description": "MD5 of the content, e.g. for comparison with tool reports"},
+    "sha1": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha1"}, {"type": "null"}], "description": "SHA-1 of the content, e.g. for comparison with tool reports"},
     "times": {
       "type": "array",
       "items": {
         "allOf": [{"$ref": "common.schema.json#/$defs/timestamp"}],
         "properties": {
-          "role": {"anyOf": [{"enum": ["created", "modified", "accessed", "changed", "added", "deleted"]}, {"$ref": "common.schema.json#/$defs/x_role"}]}
+          "role": {"anyOf": [{"enum": ["created", "modified", "accessed", "changed", "added", "deleted"]}, {"$ref": "common.schema.json#/$defs/x_role"}], "description": "Which file system time it is, e.g. modified = the content was last changed"}
         }
-      }
+      },
+      "description": "File system times of the file, e.g. created and modified"
     },
-    "deleted": {"type": ["boolean", "null"]},
+    "deleted": {"type": ["boolean", "null"], "description": "true if the tool reports the file as deleted, false if it reports it as not deleted, null if it does not say"},
     "locator": {"type": ["string", "null"], "description": "Position of the file in its input, scheme defined per plugin"},
-    "run_id": {"$ref": "common.schema.json#/$defs/uuid"},
-    "provenance": {"$ref": "common.schema.json#/$defs/provenance"}
+    "run_id": {"$ref": "common.schema.json#/$defs/uuid", "description": "Run (import) the file came in with, e.g. 0193f4b3-0a11-7c42-8d5e-1f2a3b4c5d6e"},
+    "provenance": {"$ref": "common.schema.json#/$defs/provenance", "description": "Which imported file, tool and importer the file came from, e.g. ExampleTool 1.0 read by example-importer 0.1.0"}
   },
   "patternProperties": {"^x-[a-z0-9_-]+\\.[a-z0-9_.-]+$": {}},
   "additionalProperties": false
