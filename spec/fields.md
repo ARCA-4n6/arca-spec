@@ -17,7 +17,7 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"message"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
 | `times[].role` | yes |  | `message`, `sent`, `received`, `read`, `delivered`, `played`, `edited`, `deleted`, `expires`, `x-…` | Which moment the time describes, e.g. read = when the message was read. message = the tool shows a time without saying which moment it is |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -25,7 +25,7 @@ Version **0.1.0** · Schema: `schemas/0.1/message.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `voice_note`, `sticker`, `avatar` | What the file is for the message, e.g. attachment = a picture sent with it |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -63,7 +63,7 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"call"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
 | `times[].role` | yes |  | `start`, `connected`, `end`, `x-…` | Which moment the time describes, e.g. connected = the call was answered |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -71,7 +71,7 @@ Version **0.1.0** · Schema: `schemas/0.1/call.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `recording`, `voicemail`, `avatar`, `x-…` | What the file is for the call, e.g. recording |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -103,7 +103,7 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"contact"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
 | `times[].role` | yes |  | `created`, `modified`, `last_contacted`, `x-…` | Which moment the time describes, e.g. created = the contact was saved |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -111,7 +111,7 @@ Version **0.1.0** · Schema: `schemas/0.1/contact.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `avatar`, `attachment`, `x-…` | What the file is for the contact, e.g. avatar = the contact's picture |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -143,7 +143,7 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"location"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
 | `times[].role` | yes |  | `recorded`, `start`, `end`, `x-…` | Which moment the time describes, e.g. recorded = the position was stored; start and end = a stay |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -151,7 +151,7 @@ Version **0.1.0** · Schema: `schemas/0.1/location.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `source`, `thumbnail`, `x-…` | What the file is for the position, e.g. source = the photo it was read from |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -184,7 +184,7 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"media"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp) | Times stated inside the media or by the tool; file system times belong in files.jsonl |
 | `times[].role` | yes |  | `captured`, `created`, `modified`, `added`, `x-…` | Which moment the time describes, e.g. captured = the photo was taken |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -192,7 +192,7 @@ Version **0.1.0** · Schema: `schemas/0.1/media.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference), at least 1 | Exactly one file has the role self; its content is in the package |
 | `files[].role` | yes |  | `self`, `thumbnail`, `preview`, `sidecar`, `x-…` | What the file is for the record, e.g. self = the photo itself, thumbnail = its small preview |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -227,7 +227,7 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"web_visit"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
 | `times[].role` | yes |  | `visited`, `last_visited`, `first_visited`, `recorded`, `x-…` | Which moment the time describes, e.g. visited = the page was opened |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -235,7 +235,7 @@ Version **0.1.0** · Schema: `schemas/0.1/web_visit.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `favicon`, `thumbnail`, `snapshot`, `x-…` | What the file is for the visit, e.g. favicon = the icon of the website |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -275,7 +275,7 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"app_usage"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
 | `times[].role` | yes |  | `start`, `end`, `occurred`, `last_used`, `recorded`, `x-…` | Which moment the time describes, e.g. start = the app came to the foreground |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -283,7 +283,7 @@ Version **0.1.0** · Schema: `schemas/0.1/app_usage.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `icon`, `screenshot`, `x-…` | What the file is for the usage, e.g. icon = the icon of the app |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -324,7 +324,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"log_entry"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
 | `times[].role` | yes |  | `logged`, `occurred`, `recorded`, `x-…` | Which moment the time describes, e.g. logged = the time in the log line |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -332,7 +332,7 @@ Version **0.1.0** · Schema: `schemas/0.1/log_entry.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `source`, `x-…` | What the file is for the entry, e.g. source = the log file |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -375,7 +375,7 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"event"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp), at least 1 | Time role recorded = when the source wrote the entry (e.g. knowledgeC ZCREATIONDATE, Biome SEGB timestamp), as opposed to when the activity happened. |
 | `times[].role` | yes |  | `occurred`, `start`, `end`, `first_seen`, `last_seen`, `recorded`, `x-…` | Which moment the time describes, e.g. occurred = the event happened |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -383,7 +383,7 @@ Version **0.1.0** · Schema: `schemas/0.1/event.schema.json`
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `attachment`, `thumbnail`, `source`, `x-…` | What the file is for the event, e.g. attachment |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -419,7 +419,7 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"finding"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
 | `times[].role` | yes |  | `detected`, `occurred`, `x-…` | Which moment the time describes, e.g. detected = the tool found it |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
@@ -427,7 +427,7 @@ Version **0.1.0** · Schema: `schemas/0.1/finding.schema.json`
 | `text` | yes | yes | string, non-empty | Short text describing the finding |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
 | `files[].role` | yes |  | `evidence`, `report`, `x-…` | evidence = file the finding refers to |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -454,12 +454,12 @@ Version **0.1.0** · Schema: `schemas/0.1/other.schema.json`
 | Field | Required | Null | Values | Meaning |
 | --- | --- | --- | --- | --- |
 | `type` | yes |  | `"other"` | What kind of item the record is, e.g. message |
-| `locator` | yes |  | string, non-empty | Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1) |
+| `locator` | yes |  | string, non-empty | Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2) |
 | `times` | yes |  | array of [Timestamp](#timestamp) | When: all times the tool states for the record, e.g. sent and read |
 | `parties` | yes |  | array of [Party](#party) | Who: persons or accounts involved, e.g. sender and recipient |
 | `text` | no | yes | string | What: the text of the record, e.g. the message body |
 | `files` | yes |  | array of [File reference](#file-reference) | Files that belong to the record, e.g. the picture attached to a message |
-| `sources` | no |  | array of object | Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2) |
+| `sources` | no |  | array of object | Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1) |
 | `sources[].path` | no |  | string, non-empty | Path of the source file as the tool states it |
 | `sources[].tables` | no |  | array of string, non-empty, at least 1 | Database tables the tool names for this file |
 | `sources[].row` | no |  | string, non-empty | Row with the name of its key, as the tool states it, e.g. _id: 7 |
@@ -525,7 +525,7 @@ Additional rules:
 
 ### Provenance
 
-Spec section 5.1. Added by the host when a run is committed; plugins do not deliver it.
+Spec section 5.2. Added by the host when a run is committed; plugins do not deliver it.
 
 Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
@@ -551,7 +551,7 @@ Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
 ### Host fields
 
-Fields the host adds to a record before it is stored in a container (spec section 5.1). Validate stored records against the record type schema and this definition.
+Fields the host adds to a record before it is stored in a container (spec section 5.2). Validate stored records against the record type schema and this definition.
 
 Version **0.1.0** · Schema: `schemas/0.1/common.schema.json`
 
@@ -591,6 +591,15 @@ Version **0.1.0** · Schema: `schemas/0.1/manifest.schema.json`
 | `runs[].devices[].label` | no | yes | string | Readable name of the device, e.g. Phone A |
 | `runs[].devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
 | `runs[].devices[].evidence_ref` | no | yes | string | Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known |
+| `runs[].devices[].acquisition` | no | yes | object | The acquisition (extraction or image) of this device the input was made from, as the input states it or as given by hand at import; null if not known (spec section 3.2) |
+| `runs[].devices[].acquisition.name` | no | yes | string | Name of the acquisition, e.g. its file name phone_a.zip |
+| `runs[].devices[].acquisition.sha256` | no | yes | SHA-256 (64 hex) | SHA-256 of the acquisition, as stated in the input or the acquisition report |
+| `runs[].devices[].acquisition.md5` | no | yes | MD5 (32 hex) | MD5 of the acquisition, if that is what is stated |
+| `runs[].devices[].acquisition.sha1` | no | yes | SHA-1 (40 hex) | SHA-1 of the acquisition, if that is what is stated |
+| `runs[].devices[].acquisition.type` | no | yes | string | Type of the acquisition as stated, e.g. full file system |
+| `runs[].devices[].acquisition.time` | no | yes | [Timestamp](#timestamp) | When the acquisition was made, e.g. 2026-12-18T09:30:00Z |
+| `runs[].devices[].acquisition.time.role` | yes |  | `"acquired"` | Always acquired |
+| `runs[].devices[].acquisition.tool` | no | yes | [Name and version](#name-and-version) | Tool the acquisition was made with, e.g. ExampleAcquire 3.1 |
 | `runs[].devices[].parent_device_id` | no | yes | string | device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own |
 | `runs[].devices[].x-<producer>.<field>` | no |  | any | Producer extension field |
 | `runs[].inputs` | yes |  | array of object | The files that were imported, e.g. the export of the tool |
@@ -635,6 +644,15 @@ Version **0.1.0** · Schema: `schemas/0.1/run.schema.json`
 | `devices[].label` | no | yes | string | Readable name of the device, e.g. Phone A |
 | `devices[].identifiers` | no | yes | object | Identifiers as reported, e.g. serial number or IMEI; values as strings |
 | `devices[].evidence_ref` | no | yes | string | Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known |
+| `devices[].acquisition` | no | yes | object | The acquisition (extraction or image) of this device the input was made from, as the input states it or as given by hand at import; null if not known (spec section 3.2) |
+| `devices[].acquisition.name` | no | yes | string | Name of the acquisition, e.g. its file name phone_a.zip |
+| `devices[].acquisition.sha256` | no | yes | SHA-256 (64 hex) | SHA-256 of the acquisition, as stated in the input or the acquisition report |
+| `devices[].acquisition.md5` | no | yes | MD5 (32 hex) | MD5 of the acquisition, if that is what is stated |
+| `devices[].acquisition.sha1` | no | yes | SHA-1 (40 hex) | SHA-1 of the acquisition, if that is what is stated |
+| `devices[].acquisition.type` | no | yes | string | Type of the acquisition as stated, e.g. full file system |
+| `devices[].acquisition.time` | no | yes | [Timestamp](#timestamp) | When the acquisition was made, e.g. 2026-12-18T09:30:00Z |
+| `devices[].acquisition.time.role` | yes |  | `"acquired"` | Always acquired |
+| `devices[].acquisition.tool` | no | yes | [Name and version](#name-and-version) | Tool the acquisition was made with, e.g. ExampleAcquire 3.1 |
 | `devices[].parent_device_id` | no | yes | string | device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own |
 | `devices[].x-<producer>.<field>` | no |  | any | Producer extension field |
 | `inputs` | yes |  | array of object | The files that were imported, e.g. the export of the tool |

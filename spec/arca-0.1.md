@@ -46,8 +46,8 @@ One line of `records.jsonl`, here a chat message with two pictures, one of which
      "original_path": "data/media/0/Pictures/IMG_0001.jpg"},
     {"role": "attachment", "missing": "not_in_source", "name": "IMG_0002.jpg"}
   ],
-  "locator": "table=messages;rowid=4711",
   "sources": [{"path": "data/data/com.example.chat/databases/chat.db", "tables": ["message"], "row": "_id: 7"}],
+  "locator": "table=messages;rowid=4711",
   "raw": {"rowid": 4711, "date": 1700000000, "text": "Synthetic test message"},
   "provenance": {
     "source_sha256": "d3e4acabea044e0021faae84bb174e33ea597afeec8da7fdbb11f67ef691067d",
@@ -65,24 +65,12 @@ One line of `records.jsonl`, here a chat message with two pictures, one of which
 | `times`, `parties`, `text` | When, who, what |
 | `attrs` | Fields of this record type, e.g. the direction of a message |
 | `files` | Files that **belong to** the record, e.g. attachments (section 4.3) |
-| `locator` | Where the importer read the record **in the tool's output** (section 5.1) |
-| `sources` | Where the item was **in the evidence**, e.g. in which database of the phone (section 5.2) |
+| `sources` | Where the item was **in the evidence**, e.g. in which database of the phone (section 5.1) |
 | `raw` | The complete record as the tool delivered it |
-| `provenance` | Which input, tool and importer it came from (section 5.1) |
+| `provenance` | Which input, tool and importer it came from (section 5.2) |
+| `locator` | Technical field: position in the imported file (section 5.2) |
 
-**`locator` and `sources`** point to two different stations on the way of the message:
-
-```
-extraction of the phone  -->  output of the tool  -->  ARCA
-        sources                    locator
-```
-
-| Field | In the example | What it lets you check |
-| --- | --- | --- |
-| `sources` | Row `_id: 7` of table `message` in `chat.db` on the phone | Did the tool read the message correctly from the extraction? |
-| `locator` | Row 4711 of table `messages` in the output of ExampleTool | Did ARCA take the message over correctly from the tool? |
-
-`locator` is always there. `sources` is there only if the tool names the place.
+**The way back:** `sources` leads back to the evidence: here row `_id: 7` of table `message` in `chat.db` on the phone. It is there only if the tool names the place. `locator` is a technical field: the position in the imported file, from which the record ID is computed.
 
 All fields with their allowed values are listed in [`fields.md`](fields.md), generated from the JSON Schemas in `schemas/0.1/`.
 
@@ -117,7 +105,11 @@ Names inside the package MUST be ASCII, MUST NOT depend on case sensitivity and 
       "finished_utc": "2026-12-20T17:09:30Z",
       "operator": "analyst01",
       "devices": [{"device_id": "dev-01", "label": "Phone A", "identifiers": {"imei": "<as reported>"},
-                   "evidence_ref": "<exhibit number>", "parent_device_id": null}],
+                   "evidence_ref": "<exhibit number>", "parent_device_id": null,
+                   "acquisition": {"name": "phone_a.zip", "sha256": "...", "type": "full file system",
+                                   "time": {"role": "acquired", "raw": "2026-12-18T09:30:00Z", "encoding": "iso8601",
+                                            "utc": "2026-12-18T09:30:00Z"},
+                                   "tool": {"name": "ExampleAcquire", "version": "3.1"}}}],
       "inputs": [{"name": "export.db", "size": 104857600, "sha256": "...", "md5": null, "sha1": null}],
       "containers": [{"name": "containers/r-0193f4b3-000.zip", "size": 3758096384, "sha256": "..."}],
       "counts": {"records": 1250000, "files": 84000, "rejected": 12},
@@ -143,6 +135,7 @@ Names inside the package MUST be ASCII, MUST NOT depend on case sensitivity and 
 **Devices.**
 
 - `evidence_ref` (optional) is the exhibit number in the lab's own scheme. It leads back to the seized item.
+- `acquisition` (optional) describes the acquisition the input was made from: name, hash (`sha256`, `md5` or `sha1`, whichever is stated), type, time and acquisition tool. All of these are optional. The values come from the input or are given by hand at import; what is not known stays empty.
 - `parent_device_id` (optional) names the device this one belongs to, e.g. the phone of a SIM card. Whether SIM cards, memory cards or several extractions are devices of their own is the choice of the lab and the importer.
 - Each `device_id` is listed once. A record names its device in `device_id`. With exactly one device it MAY be omitted, with several it is required, with none it MUST be absent. The same applies to lines of `files.jsonl`.
 - An importer MUST NOT guess the device. For records the input does not assign, it lists an extra device, e.g. with the label `unassigned`, and says so in its log **\[Proposal\]**.
@@ -236,23 +229,26 @@ Every time keeps the original value next to the converted one:
 
 ## 5. Where a record comes from
 
-There are two different places: the place in the tool's output, and the place in the evidence.
+The chain leads from the exhibit to the record:
 
-### 5.1 In the tool's output: `provenance` and `locator`
+```
+exhibit  -->  acquisition  -->  output of the tool  -->  ARCA
+```
 
-| Field | Meaning | Example |
+**For the whole input**, the run in the manifest holds the chain:
+
+| Step | Field | Known from |
 | --- | --- | --- |
-| `source_sha256` | Hash of the imported file the record was read from | `9f86d0...` |
-| `locator` | Position in that file. The importer defines the form | `table=messages;rowid=4711`, `xpath=/report/...[12]` |
-| `tool`, `tool_version` | Tool that produced this file, as it reports itself | |
-| `plugin`, `plugin_version` | Importer that read it | `example-importer 0.1.0` |
-| `run_id` | Run the record belongs to | |
+| Exhibit | `devices[].evidence_ref` | The input, or given by hand at import |
+| Acquisition | `devices[].acquisition` | The input, or given by hand at import |
+| Output of the tool | `inputs` with its hash, `tool` | Always there; `tool` is null if the input names none |
+| ARCA | `plugin`, `host` and the times of the run | Always there |
 
-Every record MUST carry these fields. If the imported file was itself made from another one (e.g. by decryption), its own provenance leads on to that one, back to the original input.
+**For a single record**, `sources` names the exact place in the acquisition, but only if the tool states it.
 
-**Record ID.** `record_id` = first 32 hex characters of SHA-256 over `source_sha256 \x00 locator \x00 type` **\[Proposal\]**. Importing the same file again gives the same IDs. An importer that changes the form of its locators MUST bump its major version (the minor version while the major version is 0) and SHOULD ship a mapping from old to new locators.
+**Example:** a CSV file with messages often says nothing about where they come from. Exhibit and acquisition are then given by hand at import, so the chain is complete for the file. For the single message it ends at the line of the CSV file, and `sources` is absent.
 
-### 5.2 In the evidence: `sources`
+### 5.1 In the evidence: `sources`
 
 The optional list `sources[]` says where the item was in the evidence, e.g. in which file of the extraction. It shows, for example, that one of two equal messages comes from the live database and the other from a backup.
 
@@ -269,6 +265,20 @@ The optional list `sources[]` says where the item was in the evidence, e.g. in w
 - An `offset` is the tool's statement. It does not mean that the record starts there.
 
 **Duplicates.** The same item from two sources stays two records. Grouping them is left to the reader.
+
+### 5.2 In the tool's output: `provenance` and `locator`
+
+| Field | Meaning | Example |
+| --- | --- | --- |
+| `source_sha256` | Hash of the imported file the record was read from | `9f86d0...` |
+| `locator` | Position in that file. The importer defines the form | `table=messages;rowid=4711`, `xpath=/report/...[12]` |
+| `tool`, `tool_version` | Tool that produced this file, as it reports itself | |
+| `plugin`, `plugin_version` | Importer that read it | `example-importer 0.1.0` |
+| `run_id` | Run the record belongs to | |
+
+Every record MUST carry these fields. If the imported file was itself made from another one (e.g. by decryption), its own provenance leads on to that one, back to the original input.
+
+**Record ID.** `record_id` = first 32 hex characters of SHA-256 over `source_sha256 \x00 locator \x00 type` **\[Proposal\]**. Importing the same file again gives the same IDs. An importer that changes the form of its locators MUST bump its major version (the minor version while the major version is 0) and SHOULD ship a mapping from old to new locators.
 
 ## 6. Messages
 

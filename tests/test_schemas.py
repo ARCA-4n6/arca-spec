@@ -122,6 +122,21 @@ def test_record_example_in_the_specification_is_valid():
     assert record["record_id"] == record_id(prov["source_sha256"], record["locator"], record["type"])
 
 
+def test_acquisition_of_a_device():
+    """Spec 3.2: optional, every field in it is optional; the time uses the timestamp object with the role acquired."""
+    def errors(acquisition):
+        device = {"device_id": "dev-01", "evidence_ref": "EXHIBIT-1", "acquisition": acquisition}
+        return S.errors("manifest.schema.json", {**SPEC_MANIFEST, "runs": [{**SPEC_RUN, "devices": [device]}]})
+
+    time = {"role": "acquired", "raw": "2026-12-18T09:30:00Z", "encoding": "iso8601", "utc": "2026-12-18T09:30:00Z"}
+    full = {"name": "phone_a.zip", "sha256": SHA, "md5": None, "sha1": None, "type": "full file system", "time": time,
+            "tool": {"name": "ExampleAcquire", "version": "3.1"}}
+    for ok in (None, full, {"name": "phone_a.zip"}, {"time": None, "tool": None}):
+        assert errors(ok) == [], ok
+    for bad in ({"sha256": "abc"}, {"time": {**time, "role": "sent"}}, {"time": "2026-12-18"}, {"examiner": "analyst01"}):
+        assert errors(bad) != [], bad
+
+
 def test_media_needs_the_content_of_its_file():
     media = {"type": "media", "locator": "file=1", "times": [], "parties": [], "attrs": {}, "raw": {},
              "files": [{"role": "self", "sha256": SHA}]}
@@ -205,7 +220,7 @@ def test_missing_file_role_follows_files_role_of_type(role, ok):
     ({"path": "data/chat.db", "column": "body"}, False),
 ])
 def test_source_in_the_evidence(entry, ok):
-    """Spec 5.2: every field is optional, an entry has at least one. The same for every record type."""
+    """Spec 5.1: every field is optional, an entry has at least one. The same for every record type."""
     for rtype in ("other", "call"):
         record = {"type": rtype, "locator": "hit=1", "times": [], "parties": [], "files": [], "sources": [entry],
                   "attrs": {}, "raw": {}}

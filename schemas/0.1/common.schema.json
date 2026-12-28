@@ -80,7 +80,7 @@
       "additionalProperties": false
     },
     "evidence_source": {
-      "description": "One place in the evidence (e.g. a file of the extraction) the tool names as source of a record (spec section 5.2). At least one field.",
+      "description": "One place in the evidence (e.g. a file of the extraction) the tool names as source of a record (spec section 5.1). At least one field.",
       "type": "object",
       "minProperties": 1,
       "properties": {
@@ -97,12 +97,12 @@
       "required": ["type", "locator", "times", "parties", "files", "attrs", "raw"],
       "properties": {
         "type": {"type": "string", "description": "What kind of item the record is, e.g. message"},
-        "locator": {"type": "string", "minLength": 1, "description": "Where the importer read the record in the output of the tool, e.g. table=messages;rowid=4711. Leads back to the entry in the tool's output, to check that ARCA took it over correctly. The place in the evidence is in sources (spec section 5.1)"},
+        "locator": {"type": "string", "minLength": 1, "description": "Technical field: position of the record in the imported file, e.g. table=messages;rowid=4711. The record id is computed from it (spec section 5.2)"},
         "times": {"type": "array", "items": {"$ref": "#/$defs/timestamp"}, "description": "When: all times the tool states for the record, e.g. sent and read"},
         "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}, "description": "Who: persons or accounts involved, e.g. sender and recipient"},
         "text": {"type": ["string", "null"], "description": "What: the text of the record, e.g. the message body"},
         "files": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}, "description": "Files that belong to the record, e.g. the picture attached to a message"},
-        "sources": {"type": "array", "items": {"$ref": "#/$defs/evidence_source"}, "description": "Where the item was in the evidence, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool. Leads back to the extraction, to check that the tool read it correctly. The place in the tool's output is in locator (spec section 5.2)"},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/evidence_source"}, "description": "Way back to the evidence: where the item was in the acquisition, e.g. row _id: 7 of table message in chat.db on the phone, only as stated by the tool (spec section 5.1)"},
         "attrs": {"type": "object", "description": "Fields of this record type, e.g. the direction of a message"},
         "raw": {"type": "object", "description": "The complete record as the tool delivered it, with the tool's own field names, e.g. {\"rowid\": 4711, \"date\": 1700000000}"},
         "device_id": {
@@ -126,7 +126,7 @@
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
     },
     "record_id": {
-      "description": "Spec section 5.1: first 32 hex characters of SHA-256 over source_sha256 \\x00 locator \\x00 type [Proposal].",
+      "description": "Spec section 5.2: first 32 hex characters of SHA-256 over source_sha256 \\x00 locator \\x00 type [Proposal].",
       "type": "string",
       "pattern": "^[0-9a-f]{32}$"
     },
@@ -165,6 +165,25 @@
           "type": ["string", "null"],
           "description": "Exhibit or evidence item number as the lab uses it, free text in any scheme; null if not known"
         },
+        "acquisition": {
+          "type": ["object", "null"],
+          "description": "The acquisition (extraction or image) of this device the input was made from, as the input states it or as given by hand at import; null if not known (spec section 3.2)",
+          "properties": {
+            "name": {"type": ["string", "null"], "description": "Name of the acquisition, e.g. its file name phone_a.zip"},
+            "sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}], "description": "SHA-256 of the acquisition, as stated in the input or the acquisition report"},
+            "md5": {"anyOf": [{"$ref": "#/$defs/md5"}, {"type": "null"}], "description": "MD5 of the acquisition, if that is what is stated"},
+            "sha1": {"anyOf": [{"$ref": "#/$defs/sha1"}, {"type": "null"}], "description": "SHA-1 of the acquisition, if that is what is stated"},
+            "type": {"type": ["string", "null"], "description": "Type of the acquisition as stated, e.g. full file system"},
+            "time": {
+              "anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}],
+              "description": "When the acquisition was made, e.g. 2026-12-18T09:30:00Z",
+              "required": ["role"],
+              "properties": {"role": {"const": "acquired", "description": "Always acquired"}}
+            },
+            "tool": {"anyOf": [{"$ref": "#/$defs/name_version"}, {"type": "null"}], "description": "Tool the acquisition was made with, e.g. ExampleAcquire 3.1"}
+          },
+          "additionalProperties": false
+        },
         "parent_device_id": {
           "type": ["string", "null"],
           "description": "device_id of a device this one belongs to, e.g. a SIM or memory card in a phone; it MUST be a device of the package. null: the device stands on its own"
@@ -174,7 +193,7 @@
       "additionalProperties": false
     },
     "provenance": {
-      "description": "Spec section 5.1. Added by the host when a run is committed; plugins do not deliver it.",
+      "description": "Spec section 5.2. Added by the host when a run is committed; plugins do not deliver it.",
       "type": "object",
       "required": ["source_sha256", "locator", "tool", "tool_version", "plugin", "plugin_version", "run_id"],
       "properties": {
@@ -190,7 +209,7 @@
       "additionalProperties": false
     },
     "host_fields": {
-      "description": "Fields the host adds to a record before it is stored in a container (spec section 5.1). Validate stored records against the record type schema and this definition.",
+      "description": "Fields the host adds to a record before it is stored in a container (spec section 5.2). Validate stored records against the record type schema and this definition.",
       "type": "object",
       "required": ["record_id", "run_id", "provenance"],
       "properties": {
